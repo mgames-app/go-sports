@@ -7,8 +7,63 @@
 <link rel="icon" href="../icone/icona-192.png"><link rel="apple-touch-icon" href="../icone/icona-180.png">
 <meta name="theme-color" content="#1d84ee"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Sports">
 <meta property="og:title" content="Go Sports: Volley"><meta property="og:description" content="2 vs 2 volleyball: nine characters, special moves and an island tournament."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../font.css">
-<script src="../aggiorna.js?v=37902d67" data-versione="7817ab0a" data-su="../"></script>
+<style>@font-face{font-family:"Dela Gothic One";src:url(../font/dela.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(../font/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(../font/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(../font/barlow-800.woff2) format("woff2");font-weight:800;font-display:swap}
+#aggiorna{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;align-items:center;background:#17131f;color:#fff;border:3px solid #fff;font:700 18px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;white-space:nowrap;user-select:none;-webkit-user-select:none}
+#aggiorna[hidden]{display:none}
+#aggiorna span{padding:0 14px}
+#aggiorna button{border:0;height:44px;font:inherit;cursor:pointer;touch-action:manipulation;background:none;color:#fff;width:44px;padding:0;display:grid;place-items:center}
+#aggiorna button[data-a=si]{background:#ffe100;color:#17131f;width:auto;padding:0 18px}
+#aggiorna button:focus-visible{outline:3px solid #1d84ee;outline-offset:-3px}
+#g #aggiorna{position:absolute;left:auto;right:10px;top:10px;bottom:auto;transform:none}
+</style>
+<script>window.Attesa ??= (() => {
+  const CSS = `#attesa{position:fixed;inset:0;z-index:40;background:#1d84ee;color:#fff;overflow:hidden;transition:opacity .18s;touch-action:none}
+#attesa .in{position:absolute;left:50%;top:50%;width:260px;margin:-118px 0 0 -130px;text-align:center;animation:at-su .2s .25s both}
+#attesa.gira .in{rotate:90deg}
+#attesa.esce{opacity:0;pointer-events:none}
+#attesa svg{display:block;width:150px;height:150px;margin:0 auto;overflow:visible}
+#attesa .palla{animation:at-salta .46s cubic-bezier(.2,.6,.4,1) infinite alternate;transform-origin:75px 128px}
+#attesa .ombra{animation:at-ombra .46s cubic-bezier(.2,.6,.4,1) infinite alternate;transform-origin:75px 136px}
+#attesa .coda{animation:at-coda .23s ease-in-out infinite alternate;transform-origin:108px 62px}
+#attesa p{margin:14px 0 12px;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+#attesa .barra{height:16px;background:#17131f;border:3px solid #17131f;transform:skewX(-14deg);overflow:hidden}
+#attesa .barra i{display:block;height:100%;background:#ffe100;transform-origin:0 0;transition:transform .2s}
+#attesa .barra.scorre i{width:35%;animation:at-scorre 1s linear infinite}
+@keyframes at-su{from{opacity:0}}
+@keyframes at-salta{from{transform:scale(1.12,.86)}18%{transform:none}to{transform:translateY(-44px)}}
+@keyframes at-ombra{from{transform:scaleX(1.1)}to{transform:scaleX(.6);opacity:.5}}
+@keyframes at-coda{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes at-scorre{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media (prefers-reduced-motion:reduce){#attesa .palla,#attesa .ombra,#attesa .coda{animation:none}}`;
+  // palla gialla con la fascia rossa del logo
+  const PALLA = `<svg viewBox="0 0 150 150" aria-hidden="true"><ellipse class="ombra" cx="75" cy="136" rx="40" ry="7" fill="#17131f" opacity=".35"/><g class="palla"><g class="coda" fill="#e3202a" stroke="#17131f" stroke-width="5" stroke-linejoin="round"><path d="M106 62L146 38 138 58 116 70Z"/><path d="M106 64L148 74 132 86 110 74Z"/></g><circle cx="75" cy="86" r="41" fill="#ffd800" stroke="#17131f" stroke-width="6"/><path d="M50 104A34 34 0 0 0 100 104 40 40 0 0 1 50 104Z" fill="#e39a16" opacity=".7"/><path d="M36.500 72A41 41 0 0 1 42 61Q75 74 108 61A41 41 0 0 1 113.500 72Q75 92 36.500 72Z" fill="#e3202a" stroke="#17131f" stroke-width="5" stroke-linejoin="round"/><path d="M54 57Q62 50 72 50" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".85"/></g></svg>`;
+  let el = null, t0 = 0, timer = 0;
+  const parti = s => el?.querySelector(s);
+  function quota(u) { const b = parti('.barra'); if (!b) return; const si = typeof u === 'number'; b.classList.toggle('scorre', !si); b.firstChild.style.transform = si ? `scaleX(${Math.max(.03, Math.min(1, u))})` : ''; }
+  function testo(s) { const p = parti('p'); if (p) p.textContent = s || ''; }
+  const verso = () => el?.classList.toggle('gira', !!el.gira && innerHeight > innerWidth && matchMedia('(pointer:coarse)').matches);
+  function crea(o) {
+    clearTimeout(timer); timer = 0;
+    if (!el) {
+      if (!document.getElementById('attesa-stile')) { const s = document.createElement('style'); s.id = 'attesa-stile'; s.textContent = CSS; (document.head || document.documentElement).append(s); }
+      el = document.createElement('div'); el.id = 'attesa'; el.setAttribute('role', 'status'); el.innerHTML = `<div class="in">${PALLA}<p></p><div class="barra scorre"><i></i></div></div>`;
+      (document.body || document.documentElement).append(el); t0 = performance.now(); addEventListener('resize', verso);
+    }
+    if ('gira' in o) el.gira = o.gira; verso(); if ('testo' in o) testo(o.testo); quota(o.quota);
+  }
+  function mostra(o = {}) { if (o.ritardo && !el) { clearTimeout(timer); timer = setTimeout(crea, o.ritardo, o); } else crea(o); }
+  function togli() {
+    clearTimeout(timer); timer = 0; if (!el) return; const e = el, d = performance.now() - t0; el = null; if (d < 280) e.firstChild.hidden = true; removeEventListener('resize', verso);
+    // se la palla si è già vista resta almeno mezzo secondo, così non lampeggia
+    setTimeout(() => { e.classList.add('esce'); setTimeout(() => e.remove(), 200); }, d < 280 ? 0 : Math.max(0, 750 - d));
+  }
+  return { mostra, quota, testo, togli, get aperta() { return !!el; } };
+})();
+Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Volley':'Loading Volley',gira:true})</script>
+<script src="../aggiorna.js?v=8d611b25" defer data-versione="fa5ed4ad" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
 <style>
@@ -102,6 +157,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 <script src="torneo.js?v=aae1838e"></script>
 <script src="scena.js?v=dd92a37e"></script>
 <script src="schermate.js?v=01f1b7c7"></script>
-<script src="online.js?v=2b0b731c"></script>
+<script src="online.js?v=f69ee3d7"></script>
 <script src="gioco.js?v=1f7ee7a3"></script>
 </body></html>

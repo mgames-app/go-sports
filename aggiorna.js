@@ -19,7 +19,7 @@
     try { const [q, t] = (sessionStorage.getItem('gosports-aggiornata') || '').split(' '); if (nuova && q === nuova && Date.now() - t < 120000) { nuova = ''; ultimo = 0; } } catch {}
     if (nuova && !giro) giro = setInterval(vedi, 700); vedi();
   }
-  b.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'no') { chiusa = nuova; return vedi(); } try { sessionStorage.setItem('gosports-aggiornata', nuova + ' ' + Date.now()); } catch {} location.reload(); });
+  b.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'no') { chiusa = nuova; return vedi(); } try { sessionStorage.setItem('gosports-aggiornata', nuova + ' ' + Date.now()); } catch {} window.Attesa?.mostra({ testo: T('Updating', 'Aggiornamento in corso'), gira: !!window.volleyProva }); requestAnimationFrame(() => setTimeout(() => location.reload(), 30)); });
   document.addEventListener('visibilitychange', chiedi); addEventListener('online', chiedi); addEventListener('pageshow', chiedi); setInterval(chiedi, 180000);
   window.goAggiorna = { chiedi: () => { ultimo = 0; return chiedi(); } };
 }
