@@ -3,7 +3,7 @@
 const EN = {
   // menu
   'Volley<br>2 contro 2': 'Volley<br>2 vs 2', 'Volley 2 contro 2': 'Volley 2 vs 2', 'Torneo delle isole': 'Island tournament', 'Riprendi il torneo': 'Resume tournament', 'Ricomincia': 'Restart', 'Partita libera': 'Quick match', 'Impara la battuta': 'Learn to serve', 'Comandi': 'Controls',
-  'Aiuti: sì': 'Assist: on', 'Aiuti: no': 'Assist: off', 'Suoni: sì': 'Sound: on', 'Suoni: no': 'Sound: off', 'Lingua: IT': 'Language: EN', 'Indietro': 'Back', 'Pronti': 'Ready', 'Esci': 'Exit', 'Gioca': 'Play', 'Pausa': 'Pause', 'Menu': 'Menu',
+  'Aiuti: sì': 'Assist: on', 'Aiuti: no': 'Assist: off', 'Suoni: sì': 'Sound: on', 'Suoni: no': 'Sound: off', 'Lingua: IT': 'Language: EN', 'Vibrazione: sì': 'Vibration: on', 'Vibrazione: no': 'Vibration: off', 'Scossa schermo: sì': 'Screen shake: on', 'Scossa schermo: no': 'Screen shake: off', 'Indietro': 'Back', 'Pronti': 'Ready', 'Esci': 'Exit', 'Gioca': 'Play', 'Pausa': 'Pause', 'Menu': 'Menu',
   'Velocità': 'Speed', 'Salto': 'Jump', 'Potenza': 'Power', 'Mira': 'Aim', 'Difesa': 'Defense', 'Facile': 'Easy', 'Medio': 'Medium', 'Difficile': 'Hard',
   'Forte': 'Strong', 'Debole': 'Weak', '1 tacca': '1 bar', '2 tacche': '2 bars', '6 partite a 7 punti, 3 vite. Dopo ogni vittoria scegli un potere.': '6 matches to 7 points, 3 lives. Choose a power after every win.',
   // personaggi

@@ -112,7 +112,7 @@
         S.pulisci();
         const f = g.palla.fuoco, blu = g.palla.cometa; S.sabbia(e.x, 0, 22, '#ffe2a0', 1.4); S.scuoti(f ? 20 : 7); S.effetto(f ? 'scoppio' : 'sabbia', e.x, 6, f ? 330 : 150, f ? .7 : .45); if (f) { S.sabbia(e.x, 10, 34, blu ? '#8fe3ff' : '#ff7a1a', 2, .5); S.sabbia(e.x, 10, 16, '#ffe100', 1.6, .4); suona(70, .5, 'sawtooth', .22, 30); }
         S.scrivi({ battuta: tr('Battuta sbagliata'), fuori: tr('Palla fuori'), ace: tr('Ace!'), terra: e.sq ? tr('Punto al computer') : tr('Punto tuo!') }[e.motivo], null, 0, 40, e.sq ? '#fff' : '#ffe100', 1.4);
-        (e.sq ? [330, 247] : [523, 659, 784]).forEach((f, i) => suona(f, .2, 'triangle', .18, f, .1 + i * .1)); if (!e.sq && stato === 'gioca') navigator.vibrate?.(40); break;
+        (e.sq ? [330, 247] : [523, 659, 784]).forEach((f, i) => suona(f, .2, 'triangle', .18, f, .1 + i * .1)); if (!e.sq && stato === 'gioca') Effetti.colpo(40); break;
       }
     }
   }
@@ -206,7 +206,7 @@
   const AZIONI = {
     home, torneo: () => torneo && (torneo.vinte.length || torneo.vite < 3) ? conferma() : scelta(true), azzera: () => scelta(true), libera: () => scelta(false), riprenditorneo: mappa, impara, guida: comandi, allenati: () => allenati([mia, altri], home), riprovacarico: () => ancora?.(),
     lingua: () => { cambiaLingua(lingua === 'it' ? 'en' : 'it'); fissi(); ridisegna?.(); },
-    aiuti: () => { aiuti = !aiuti; salva('aiuti', +aiuti); ridisegna?.(); }, suono: () => { suoni = !suoni; salva('suoni', +suoni); ridisegna?.(); audio(); },
+    aiuti: () => { aiuti = !aiuti; salva('aiuti', +aiuti); ridisegna?.(); }, vibra: () => { Effetti.vibrazione = !Effetti.vibrazione; Effetti.colpo(40); ridisegna?.(); }, scossa: () => { Effetti.scossa = !Effetti.scossa; ridisegna?.(); }, suono: () => { suoni = !suoni; salva('suoni', +suoni); ridisegna?.(); audio(); },
     // tocchi un personaggio libero: entra al posto indicato; tocchi uno già scelto: resta, e si cambia l'altro
     eroe: k => { const i = mia.indexOf(k); if (i >= 0) posto = 1 - i; else { mia = [...mia]; mia[posto] = k; salva('coppia', JSON.stringify(mia)); if (altri.includes(k)) aCaso(); } guarda = k; vediScelta(); if (i < 0) posto = 1 - posto; },
     liv: k => { livello = k; salva('livello', k); vediScelta(); },

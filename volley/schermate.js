@@ -16,11 +16,12 @@ const Schermate = (() => {
     return `${fascia(-900, 1330, '#e02b2b')}${fascia(-900, 1330, righe)}${fascia(430, 1500, '#5a2bb0')}${fascia(424, 12, '#ffe100')}
     ${grande(c[1], 0, 'left:636px;top:44px;height:390px')}${grande(c[0], 0, 'left:462px;top:66px;height:390px')}
     <h1 class="t" id="titolo" style="left:24px;top:14px;font-size:40px;line-height:1">${tr('Volley<br>2 contro 2')}</h1>
-    ${torneo ? bt('riprenditorneo', tr('Riprendi il torneo'), 24, 112, 330, 62) + bt('torneo', tr('Ricomincia'), 24, 184, 160, 50, 'scuro') + bt('libera', tr('Partita libera'), 194, 184, 190, 50, 'scuro') : bt('torneo', tr('Torneo delle isole'), 24, 112, 330, 62) + bt('libera', tr('Partita libera'), 24, 184, 250, 50, 'scuro')}
-    ${bt('impara', tr('Impara la battuta'), 24, 244, 230, 50, nuovo ? 'bianco' : 'scuro')}${bt('guida', tr('Comandi'), 264, 244, 130, 50, 'scuro')}
-    ${opzioni(24, 316, aiuti, suoni)}`;
+    ${torneo ? bt('riprenditorneo', tr('Riprendi il torneo'), 24, 104, 330, 58) + bt('torneo', tr('Ricomincia'), 24, 170, 160, 48, 'scuro') + bt('libera', tr('Partita libera'), 194, 170, 190, 48, 'scuro') : bt('torneo', tr('Torneo delle isole'), 24, 104, 330, 58) + bt('libera', tr('Partita libera'), 24, 170, 250, 48, 'scuro')}
+    ${bt('impara', tr('Impara la battuta'), 24, 226, 230, 48, nuovo ? 'bianco' : 'scuro')}${bt('guida', tr('Comandi'), 264, 226, 130, 48, 'scuro')}
+    ${opzioni(24, 288, aiuti, suoni)}`;
   }
-  const opzioni = (x, y, aiuti, suoni) => bt('aiuti', tr(aiuti ? 'Aiuti: sì' : 'Aiuti: no'), x, y, 114, 48, 'piccolo ' + (aiuti ? 'acceso' : ''), '').replace('data-fa', `aria-pressed="${aiuti}" data-fa`) + bt('suono', tr(suoni ? 'Suoni: sì' : 'Suoni: no'), x + 121, y, 114, 48, 'piccolo ' + (suoni ? 'acceso' : '')).replace('data-fa', `aria-pressed="${suoni}" data-fa`) + bt('lingua', tr('Lingua: IT'), x + 242, y, 114, 48, 'piccolo lingua');
+  const opzioni = (x, y, aiuti, suoni) => bt('aiuti', tr(aiuti ? 'Aiuti: sì' : 'Aiuti: no'), x, y, 114, 44, 'piccolo ' + (aiuti ? 'acceso' : ''), '').replace('data-fa', `aria-pressed="${aiuti}" data-fa`) + bt('suono', tr(suoni ? 'Suoni: sì' : 'Suoni: no'), x + 121, y, 114, 44, 'piccolo ' + (suoni ? 'acceso' : '')).replace('data-fa', `aria-pressed="${suoni}" data-fa`) + bt('lingua', tr('Lingua: IT'), x + 242, y, 114, 44, 'piccolo lingua')
+    + [...(Effetti.vibra ? [['vibra', Effetti.vibrazione ? 'Vibrazione: sì' : 'Vibrazione: no', Effetti.vibrazione]] : []), ['scossa', Effetti.scossa ? 'Scossa schermo: sì' : 'Scossa schermo: no', Effetti.scossa]].map(([id, n, v], i) => bt(id, tr(n), x + i * 181, y + 51, 175, 44, 'piccolo ' + (v ? 'acceso' : '')).replace('data-fa', `aria-pressed="${v}" data-fa`)).join('');
 
   function scelta({ torneo, mia, guarda, posto, altri, livello, NOMI }) {
     const T = TIPI[guarda], M = MOSSE[T.mossa];

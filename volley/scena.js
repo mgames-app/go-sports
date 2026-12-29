@@ -1,4 +1,14 @@
 // Disegno: spiaggia, giocatori, palla, effetti.
+// Vibrazione del telefono e scossa dello schermo: scelte comuni a tutto Go Sports (go-vibrazione, go-scossa: 1 o 0, accese se mancano)
+const Effetti = (() => {
+  const mem = {}, leggi = (k, d) => { try { return (localStorage.getItem(k) ?? mem[k] ?? d) === '1'; } catch { return (mem[k] ?? d) === '1'; } }, scrivi = (k, v) => { mem[k] = v ? '1' : '0'; try { localStorage.setItem(k, mem[k]); } catch {} };
+  return {
+    get vibrazione() { return leggi('go-vibrazione', '1'); }, set vibrazione(v) { scrivi('go-vibrazione', v); },
+    get scossa() { return leggi('go-scossa', matchMedia('(prefers-reduced-motion:reduce)').matches ? '0' : '1'); }, set scossa(v) { scrivi('go-scossa', v); },
+    get vibra() { return !!navigator.vibrate && matchMedia('(pointer:coarse)').matches; },      // iPhone e PC non vibrano: lì l'interruttore non serve
+    colpo(ms) { if (this.vibrazione) navigator.vibrate?.(ms); },
+  };
+})();
 const Scena = (() => {
   const cv = document.getElementById('c'), c = cv.getContext('2d');
   let W, H, k, ox, oy, sfondo, tempo = 0, scossa = 0, scritte = [], polvere = [], scia = [], film = null;
@@ -146,7 +156,7 @@ const Scena = (() => {
   }
   function onda(g) {
     const o = g.onda; if (!o) return; const L = o.sq ? 1 : -1;
-    if (Math.abs(o.x - (o.fumo ?? -99)) > 85) { o.fumo = o.x; effetto('sabbia', o.x * L, 8, 170, .45); scossa = Math.max(scossa, 9); }
+    if (Math.abs(o.x - (o.fumo ?? -99)) > 85) { o.fumo = o.x; effetto('sabbia', o.x * L, 8, 170, .45); if (Effetti.scossa) scossa = Math.max(scossa, 9); }
     for (const [w, col] of [[13, INK], [6, '#ff8a00']]) { c.strokeStyle = col; c.lineWidth = w * k + 1; c.lineJoin = 'miter'; c.beginPath(); for (let i = 0; i < 12; i++) c[i ? 'lineTo' : 'moveTo'](X(Math.max(0, o.x - i * 26) * L), oy + (i % 2 ? 9 : -5) * k); c.stroke(); }
   }
   const effetto = (n, x, y, w, d, gira = 0) => foto.push({ n, x, y, w, d, t: 0, gira });
@@ -197,7 +207,7 @@ const Scena = (() => {
   function disegna(g, dt, opz) {
     tempo += dt; dts = dt; scossa *= Math.pow(.002, dt);
     c.save(); c.drawImage(sfondo, 0, 0, W, H);
-    if (scossa > .4) c.translate((Math.random() - .5) * scossa, (Math.random() - .5) * scossa);
+    if (dt && scossa > .4 && Effetti.scossa) c.translate((Math.random() - .5) * scossa, (Math.random() - .5) * scossa);
     if (film && (film.t -= dt) <= 0) film = null;
     if (film) {                                  // mossa speciale: la scena si oscura e i raggi partono dal giocatore
       const u = Math.min(1, film.t / .35), fx = X(film.x), fy = Y(film.y);
@@ -265,7 +275,7 @@ const Scena = (() => {
     get palla() { return dove; }, scorda: () => { for (const f in attese) if (!img[f]) delete attese[f]; },
     libera, misura, disegna, carica, img, squadre, effetto, dimentica: () => { scia = []; polvere = []; film = null; }, cinema: (s, col, x, y) => { film = { s, col, x, y, t: .75 }; }, pulisci: () => { scritte = []; foto = []; },
     scrivi: (s, x, y, g = 24, col = '#fff', d = .9) => scritte.push({ s, x, y, g, col, d, t: 0 }),
-    scuoti: n => { scossa = Math.max(scossa, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : n); },
+    scuoti: n => { if (Effetti.scossa) scossa = Math.max(scossa, n); else scossa = 0; },
     sabbia: (x, y, n, col = '#ffe2a0', f = 1, g = 1) => { for (let i = 0; i < n; i++) polvere.push({ x, y: y + 4, vx: (Math.random() - .5) * 420 * f, vy: Math.random() * 330 * f, r: 3 + Math.random() * 6, t: .3 + Math.random() * .4, col, g }); },
   };
 })();
