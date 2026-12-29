@@ -90,6 +90,8 @@
       case 'furia': suona(70, 1.1, 'sawtooth', .3, 35); suona(140, .9, 'square', .16, 60, .1); S.scuoti(26); S.sabbia(e.x, 10, 30, '#ff8a00', 1.6, .3); S.scrivi('Oni si infuria!', null, 0, 42, '#ff8a00', 1.5); break;
       case 'terremoto': suona(60, .7, 'sawtooth', .28, 28); suona(110, .4, 'square', .2, 40); S.scuoti(24); S.sabbia(e.x, e.y, 22, '#ff8a00', 1.5, .3); S.cinema('Terremoto!', '#ff8a00', e.x, e.y); fermo = .3; break;
       case 'stordito': S.effetto('stella', e.x, 190, 110, .4); suona(240, .3, 'triangle', .14, 90); if (mio) S.scrivi('Stordito!', e.x, 260, 22, '#ff8a00'); break;
+      case 'grido': suona(150, .55, 'sawtooth', .24, 420); suona(300, .45, 'square', .13, 620, .05); suona(75, .5, 'square', .2, 50); S.scuoti(14); S.sabbia(e.x, 20, 22, '#ffb13d', 1.4, .2); S.cinema('Grido di guerra!', '#ffb13d', e.x, e.y + 130); fermo = .2; break;
+      case 'salda': S.effetto('sabbia', e.x, 14, 110, .3); suona(120, .15, 'square', .14, 80); if (mio) S.scrivi('Non si muove!', e.x, 270, 24, '#ffb13d'); break;
       case 'clone': S.effetto('fumo', e.x, 80, 190, .45); suona(420, .22, 'sine', .18, 900); S.scrivi('Clone!', e.x, 230, 26, '#fff'); break;
       case 'lingua': suona(260, .16, 'square', .14, 760); suona(760, .16, 'sine', .14, 300, .16); S.scrivi('Lingua!', e.p.x, e.p.y + 250, 28, '#ff8fb0'); break;
       case 'fuoco': suona(90, .5, 'sawtooth', .25, 700); suona(160, .3, 'square', .2, 40); S.scuoti(18); S.sabbia(e.x, e.y, 26, '#ff7a1a', 1.6, .2); S.cinema('Vite di fuoco!', '#ff7a1a', e.x, e.y); fermo = .3; break;

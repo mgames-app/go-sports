@@ -2,8 +2,8 @@
  "id": "/go-sports/",
  "name": "Go Sports",
  "short_name": "Go Sports",
- "description": "Giochi di sport arcade",
- "lang": "it",
+ "description": "Arcade sports games",
+ "lang": "en",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
@@ -26,6 +26,12 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://mgames-app.github.io/go-sports/manifest.webmanifest"
   }
  ]
 }

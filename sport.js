@@ -1,6 +1,6 @@
 // Elenco degli sport del menu. Per aggiungerne uno: una riga qui e la sua cartella accanto a volley/.
-// pronto: true = si gioca (cartella id/); false = «In arrivo». figure: file in home/, da sinistra a destra.
+// pronto: true = si gioca (cartella id/); false = in arrivo. figure: file in home/, da sinistra a destra. Testi: [inglese, italiano].
 window.SPORT = [
-  { id: 'volley', nome: 'Volley', sotto: '2 contro 2, torneo delle isole', colore: '#5a2bb0', pronto: true, figure: ['volpe', 'panda'] },
-  { id: 'kart', nome: 'Kart', colore: '#e39a16', pronto: false },
+  { id: 'volley', nome: ['Volley', 'Volley'], sotto: ['2 vs 2, island tournament', '2 contro 2, torneo delle isole'], colore: '#5a2bb0', pronto: true, figure: ['volpe', 'panda'] },
+  { id: 'kart', nome: ['Kart', 'Kart'], colore: '#e39a16', pronto: false },
 ];

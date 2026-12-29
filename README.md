@@ -1,5 +1,5 @@
 # Go Sports
 
-Giochi di sport arcade per telefono e PC: https://mgames-app.github.io/go-sports/
+Arcade sports games for phone and PC: https://mgames-app.github.io/go-sports/
 
-- `volley/`: pallavolo 2 contro 2
+- `volley/`: 2 vs 2 volleyball

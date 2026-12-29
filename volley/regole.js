@@ -15,6 +15,7 @@ const R = {
   capriola: { salto: 620, dura: .42, pronta: .16, forza: 1.18 },   // secondo salto: si colpisce solo a giro quasi finito
   furia: { corsa: 1.12, tiro: 1.06, carica: 1.4 }, stanco: { dura: .5, corsa: .4 },      // boss: furia a metà partita; dopo una schiacciata torna piano
   scossa: { tiro: 1180, corre: 1500, dura: .5 },                       // terremoto: velocità della palla, dell'onda, tempo a terra
+  grido: { dura: 8, corsa: 1.25, salto: 1.1 },                       // grido di guerra: secondi di gioco, corsa e salto della coppia
   cometa: { sale: .62, quota: 1000, scende: 1100, presa: .74 },    // sparisce in alto, poi piomba: si riprende solo con tempismo
   fuoco: 1650, tripla: 1480, murone: 125,  // mosse speciali: velocità, velocità, ampiezza del muro
   battuta: { barra: 1.5, contatto: .87, perfetta: .03, buona: .07, lunga: .055, difficoltaForte: .24, difficoltaMedia: .1, forte: 1380, media: 1120 },
@@ -32,7 +33,7 @@ function difficolta(t) {
   return k;
 }
 // Personaggi: 1 = normale. mira: errore del tiro (basso = preciso); ric: aggiunta alla ricezione; giro: forza dopo la capriola; batt: margine in battuta
-const BASE = { corsa: 1, salto: 1, tiro: 1, mira: 1, ric: 0, muro: 1, tuffo: 1, giro: R.capriola.forza, batt: 1, carica: 1, costo: 1, alto: 0 };
+const BASE = { corsa: 1, salto: 1, tiro: 1, mira: 1, ric: 0, muro: 1, tuffo: 1, giro: R.capriola.forza, batt: 1, carica: 1, costo: 1, alto: 0, salda: false };      // salda: niente la travolge né la stordisce
 const TIPI = {
   blu:      { nome: 'Ninja blu', forte: 'Capriola devastante', debole: 'Nessuno, ma niente eccelle', mossa: 'scatto', barre: [3, 3, 3, 3, 3], col: '#4a4386', giro: 1.26, carica: .7 },
   ninja:    { nome: 'Ninja', forte: 'Battuta in salto', debole: 'Mura male', mossa: 'clone', barre: [3, 3, 3, 3, 2], col: '#c8322f', batt: 1.35, muro: .75, carica: .7 },
@@ -42,6 +43,7 @@ const TIPI = {
   gatto:    { nome: 'Gatto', forte: 'Mira perfetta', debole: 'Soffre le palle forti', mossa: 'tripla', barre: [4, 3, 3, 5, 1], col: '#8b5cc7', mira: .3, corsa: 1.12, ric: -.08, carica: 1.3 },
   gorilla:  { nome: 'Gorilla', forte: 'Schiacciata potente', debole: 'Lento e impreciso', mossa: 'terremoto', barre: [1, 2, 5, 1, 3], col: '#7a4c33', tiro: 1.14, corsa: .8, salto: .96, mira: 1.8, muro: 1.1, carica: 1.2 },
   rana:     { nome: 'Rana', forte: 'Tuffi lunghissimi', debole: 'Muro basso', mossa: 'lingua', barre: [4, 4, 2, 3, 4], col: '#7bb62d', tuffo: 1.5, corsa: 1.04, muro: .65, tiro: .92, carica: .7 },
+  runa:     { nome: 'Runa', forte: 'Niente la travolge né la stordisce', debole: 'Salta poco', mossa: 'grido', barre: [3, 1, 3, 3, 4], col: '#b9832f', salto: .95, ric: .06, tiro: 1.05, salda: true },
   oni:      { nome: 'Oni', forte: 'Enorme, tocca tre volte di fila', debole: 'Lento a tornare', mossa: 'terremoto', barre: [3, 4, 5, 3, 4], col: '#a3182a', solo: true, corsa: 1.35, salto: 1.08, tiro: 1.06, muro: 1.15, tuffo: 1.3, ric: .1, carica: 1.5, alto: 34 },
 };
 const EROI = Object.keys(TIPI).filter(k => !TIPI[k].solo);
@@ -49,6 +51,7 @@ const MOSSE = {
   scatto:    { nome: 'Scatto', costo: 1, dove: 'difesa', che: 'Appare dove cade la palla e la riceve bene.' },
   clone:     { nome: 'Clone', costo: 1, dove: 'difesa', che: 'Una copia riceve al posto suo: lui resta libero di colpire.' },
   lingua:    { nome: 'Lingua', costo: 1, dove: 'difesa', che: 'Prende la palla al volo da lontano.' },
+  grido:     { nome: 'Grido di guerra', costo: 2, dove: 'sempre', che: 'Per 8 secondi la coppia corre e salta di più.' },
   muro:      { nome: 'Muro gigante', costo: 1, dove: 'rete', che: 'Mani enormi: ferma quasi ogni schiacciata.' },
   vite:      { nome: 'Vite di fuoco', costo: 2, dove: 'attacco', che: 'Palla infuocata: chi la prende male viene travolto.' },
   cometa:    { nome: 'Cometa', costo: 2, dove: 'attacco', che: 'La palla sparisce in cielo e poi piomba.' },
@@ -74,7 +77,7 @@ function tratti(tipo, poteri = []) {
   return T;
 }
 const ritocca = (b, p) => b.ultimo !== p || p.T.solo;                 // chi gioca da solo può toccare di seguito
-const salto = p => R.salto * p.T.salto, SALITA = p => salto(p) / R.gravitaSalto;
+const salto = p => R.salto * p.T.salto * (p.grido > 0 ? R.grido.salto : 1), SALITA = p => salto(p) / R.gravitaSalto;
 const quota = p => salto(p) ** 2 / (2 * R.gravitaSalto) + 151 + p.T.alto;       // altezza a cui conviene schiacciare
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const gauss = () => (Math.random() + Math.random() + Math.random()) * 2 / 3 - 1;
@@ -120,7 +123,8 @@ function mossa(g, s, p) {
   const tipo = p.T.mossa, M = MOSSE[tipo], b = g.palla, m = { tipo, nome: M.nome, dove: M.dove, costo: M.costo * p.T.costo, ok: false };
   if (g.fase !== 'gioco' || p.tuffo || p.stordito > 0 || g.lingua || g.clone) return m;
   const mia = nostra(g, s) && ritocca(b, p);
-  if (M.dove === 'attacco') m.ok = mia && (p.y > 30 || toccaA(g, s) === 2);
+  if (M.dove === 'sempre') m.ok = !(p.grido > 0);
+  else if (M.dove === 'attacco') m.ok = mia && (p.y > 30 || toccaA(g, s) === 2);
   else if (M.dove === 'rete') m.ok = !nostra(g, s) && Math.abs(p.x) < 230;
   else {
     const c = mia && toccaA(g, s) < 2 && previsione(b, 108);
@@ -230,8 +234,8 @@ function colpisci(g, p, q, inp) {
   } else {
     p.posa = b.y > 135 ? 'alza' : 'bagher'; p.posaT = .28;
     ev.tipo = 'tocco';
-    if ((eraCometa ? pulito < R.cometa.presa : eraFuoco && (liv ? Math.random() < R.difesa.travolge : pulito < R.difesa.fuoco)) && !p.magia) { lancia(b, b.x + L * (280 + Math.random() * 380), 0, 320); ev.tipo = 'travolto'; p.posa = 'travolto'; p.posaT = .45; p.tuffo = L; p.colpo = 0; p.aTerra = .45; p.vx = L * 620; }
-    else if (bomba && (liv ? Math.random() < R.difesa.travolge : pulito < R.difesa.bomba) && !p.magia) { lancia(b, b.x + (Math.random() < .5 ? L : -L) * (260 + Math.random() * 300), 0, 300); ev.tipo = 'travolto'; }
+    if ((eraCometa ? pulito < R.cometa.presa : eraFuoco && (liv ? Math.random() < R.difesa.travolge : pulito < R.difesa.fuoco)) && !p.magia && !T.salda) { lancia(b, b.x + L * (280 + Math.random() * 380), 0, 320); ev.tipo = 'travolto'; p.posa = 'travolto'; p.posaT = .45; p.tuffo = L; p.colpo = 0; p.aTerra = .45; p.vx = L * 620; }
+    else if (bomba && (liv ? Math.random() < R.difesa.travolge : pulito < R.difesa.bomba) && !p.magia && !T.salda) { lancia(b, b.x + (Math.random() < .5 ? L : -L) * (260 + Math.random() * 300), 0, 300); ev.tipo = 'travolto'; }
     else if (n >= 3) lancia(b, -L * clamp((forza === null ? inp.y < -.45 ? 260 : 540 : P.rinvio[0] + P.rinvio[1] * forza) + gauss() * 240 * (1 - q), 120, 800), 0, 470);
     else {
       const e = gauss() * 430 * Math.max(0, .82 - q);
@@ -248,8 +252,9 @@ function colpisci(g, p, q, inp) {
 }
 
 function comanda(g, s, p, inp, dt) {
-  const liv = R.livelli[s.livello], T = p.T, vmax = (liv ? liv.corsa : R.corsa) * T.corsa * (p.stanco > 0 ? R.stanco.corsa : 1), terra = p.y <= 0, b = g.palla;
+  const liv = R.livelli[s.livello], T = p.T, vmax = (liv ? liv.corsa : R.corsa) * T.corsa * (p.stanco > 0 ? R.stanco.corsa : 1) * (p.grido > 0 ? R.grido.corsa : 1), terra = p.y <= 0, b = g.palla;
   if (p.stanco > 0 && terra) p.stanco -= dt;
+  if (p.grido > 0 && g.fase === 'gioco') p.grido -= dt;
   if (p.stordito > 0) { p.stordito -= dt; p.vx *= Math.pow(.001, dt); p.colpo = 0; p.vuoleSalto = 0; return; }
   if (p.tuffo) {                          // in volo radente, poi scivola e si rialza
     if (p.colpo <= 0) { p.vx *= Math.pow(.004, dt); p.aTerra -= dt; if (p.aTerra <= 0) p.tuffo = 0; }
@@ -277,6 +282,7 @@ function comanda(g, s, p, inp, dt) {
     } else if (ok) {
       s.energia -= m.costo;
       if (m.tipo === 'muro') { p.magia = 'muro'; if (terra) { p.vy = salto(p); p.y = 1; p.sosp = 0; } g.eventi.push({ tipo: 'murone', x: p.x, y: p.y, p }); }
+      else if (m.tipo === 'grido') { for (const q of s.g) q.grido = R.grido.dura; if (terra) { p.posa = 'grida'; p.posaT = .5; } g.eventi.push({ tipo: 'grido', x: p.x, y: p.y, p }); }
       else if (m.tipo === 'scatto') { g.eventi.push({ tipo: 'scatto', x: p.x, a: c.x, p }); p.x = c.x + s.lato * 12; p.vx = 0; p.magia = 'scatto'; p.colpo = c.t + .3; p.colpoT = 0; }
       else if (m.tipo === 'clone') { g.clone = { p, sq: s.i, x: c.x + s.lato * 12, t: 0, fine: c.t }; g.eventi.push({ tipo: 'clone', x: g.clone.x, p }); }
       else { g.lingua = { p, t: 0, x: b.x, y: b.y }; p.vx = 0; g.eventi.push({ tipo: 'lingua', x: b.x, y: b.y, p }); }
@@ -332,7 +338,7 @@ function aggiornaColpo(g, s, p, inp, dt) {
 
 // ---- Computer (e compagno che si sposta da solo) ----
 function computer(g, s) {
-  const L = R.livelli[s.livello], b = g.palla, p = s.g[s.attivo], T = p.T, corsa = L.corsa * T.corsa, su = SALITA(p), M = MOSSE[T.mossa], o = { x: 0, y: 0 }, lato = s.lato;
+  const L = R.livelli[s.livello], b = g.palla, p = s.g[s.attivo], T = p.T, corsa = L.corsa * T.corsa * (p.grido > 0 ? R.grido.corsa : 1), su = SALITA(p), M = MOSSE[T.mossa], o = { x: 0, y: 0 }, lato = s.lato;
   const pi = s.piano;
   if (g.fase === 'battuta') {
     if (g.serve === s.i) { pi.forza ??= .775 + gauss() * L.errore / 260; pi.salta ??= Math.random() < L.salto; pi.tempo ??= R.battuta.contatto + gauss() * L.tempo; pi.mira ??= Math.random();
@@ -347,6 +353,7 @@ function computer(g, s) {
     muro: Math.random() < L.muro, capriola: Math.random() < L.capriola, inganna: Math.random() < .3, magia: Math.random() < L.speciale, mira: Math.random(), tocco: Math.random() < .14, dPrima: 1e9,
     finta: Math.random() < L.inganno ? g.finte[Math.random() * 2 | 0] : null,
   });
+  if (M.dove === 'sempre' && pi.magia && s.energia >= M.costo * T.costo && !(p.grido > 0)) o.speciale = true;
   const vai = x => { const d = x - p.x; o.x = Math.abs(d) < 8 ? 0 : clamp(d / 45, -1, 1); };
   if (!nostra(g, s)) {
     vai(lato * (T.solo ? b.sq === s.i || b.tocchi < 2 ? 420 : pi.muro ? 110 : 430 : 78));
@@ -484,7 +491,7 @@ function passo(g, inpUmano, dt) {
   }
   if (g.onda) {                               // la scossa: chi è a terra quando passa resta fermo un attimo
     const o = g.onda, L = o.sq ? 1 : -1, prima = o.x; o.x += R.scossa.corre * dt;
-    for (const p of g.squadre[o.sq].g) if (p.x * L >= prima && p.x * L < o.x && p.y < 25) { p.stordito = R.scossa.dura; p.colpo = 0; p.tuffo = 0; p.vy = 0; p.y = 0; g.eventi.push({ tipo: 'stordito', x: p.x, y: 0, p }); }
+    for (const p of g.squadre[o.sq].g) if (p.x * L >= prima && p.x * L < o.x && p.y < 25) { if (p.T.salda) { g.eventi.push({ tipo: 'salda', x: p.x, y: 0, p }); continue; } p.stordito = R.scossa.dura; p.colpo = 0; p.tuffo = 0; p.vy = 0; p.y = 0; g.eventi.push({ tipo: 'stordito', x: p.x, y: 0, p }); }
     if (o.x > 950) g.onda = null;
   }
   if (g.lingua) {                             // la lingua raggiunge la palla, poi la tira a sé
@@ -567,7 +574,7 @@ function addosso(g, p) {
   const b = g.palla, L = p.lato, v = Math.min(1, Math.abs(b.vx) / 1300), ev = { tipo: 'addosso', x: b.x, y: b.y, p };
   g.tocchiScambio++;
   Object.assign(b, { sq: p.sq, tocchi: 1, ultimo: p, attacco: false, fuoco: false, potente: false, vx: L * (230 + 420 * v + Math.random() * 160), vy: 130 + Math.random() * 190, deviata: true });
-  p.posa = 'colpito'; p.posaT = .4; p.colpo = 0; p.tenuto = false; p.attesa = .3; if (!p.tuffo) p.vx = L * 260 * v;
+  p.posa = 'colpito'; p.posaT = .4; p.colpo = 0; p.tenuto = false; p.attesa = .3; if (!p.tuffo && !p.T.salda) p.vx = L * 260 * v;
   volo(g, ev);
 }
 

@@ -8,7 +8,7 @@ const Scena = (() => {
   const TINTA = { vite: '#ff7a1a', cometa: '#8fe3ff', tripla: '#5ff0d0', terremoto: '#ff8a00' };
   const img = {}, FILE = ['baia', 'palla', 'fuoco', 'cometa', 'scoppio', 'sabbia', 'fumo', 'mano', 'stella'];
   const attese = {};
-  const prendi = f => attese[f] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = `img-5487704a/${f}.webp`; });
+  const prendi = f => attese[f] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = `img-0391e2d0/${f}.webp`; });
   const carica = (avanti, file = FILE) => { let n = 0; return Promise.all(file.map(f => prendi(f).then(() => avanti(++n / file.length)))); };
   const squadre = (tipi, avanti = () => {}) => carica(avanti, tipi.flatMap((t, i) => t.map(k => `${k}-${COLORI[i]}`)));      // solo chi è in campo
   let foto = [];      // effetti disegnati: sabbia, fumo, scoppio, stella
@@ -71,6 +71,7 @@ const Scena = (() => {
     if (p.posa === 'schiaccia') return T('battuta3', -10);
     if (p.posa === 'alza') return T('terra6', -22);
     if (p.posa === 'bagher') return T('terra4', -26);
+    if (p.posa === 'grida') return { ...T('battuta4'), gira: Math.sin(tempo * 60) * .02 };
     if (Math.abs(p.vx) > 70) return T('corsa' + (1 + Math.floor(p.passo / 38) % 8));
     if (p.armata) return T('battuta4');
     if (g.fase === 'gioco' && attivoOra(g, p) && b.y < 340 && Math.abs(b.x - p.x) < 180) return toccaA(g, s) === 1 && b.y > 150 ? T('terra5', -14) : T('terra3', -18);
@@ -100,6 +101,10 @@ const Scena = (() => {
     if (p.giro > 0 || p.magia || p.tuffo || p.posa === 'rovescia') { if (!o.length || Math.hypot(o[o.length - 1].x - q.x, o[o.length - 1].y - q.y) > 16) o.push({ ...q, t: .22 }); }
     for (const z of o) z.t -= dts; while (o.length && (o[0].t <= 0 || o.length > 6)) o.shift();
     for (const z of o) figura(z, colore, z.t * 1.5);
+    if (p.grido > 0) {      // grido di guerra: anello a terra e fiammate che salgono, svaniscono verso la fine
+      const u = Math.min(1, p.grido / 1.2), x = X(p.x); c.strokeStyle = '#ffb13d'; c.lineCap = 'round'; c.globalAlpha = .9 * u; c.lineWidth = 5 * k; c.beginPath(); c.ellipse(x, oy + 4 * k, (62 + Math.sin(tempo * 10) * 6) * k, 13 * k, 0, 0, 7); c.stroke();
+      for (let i = 0; i < 6; i++) { const h = (tempo * 1.7 + i * .37) % 1, a = x + (i - 2.5) * 25 * k, y = Y(p.y + 10 + h * 190); c.globalAlpha = (1 - h) * .85 * u; c.beginPath(); c.moveTo(a, y); c.lineTo(a, y - 34 * k); c.stroke(); } c.globalAlpha = 1;
+    }
     figura(q, colore);
     if (p.armata) { c.strokeStyle = TINTA[p.T.mossa] || '#ffe100'; c.lineWidth = 5 * k; for (const n of [0, 1, 2]) { const a = tempo * 7 + n * 2.1; c.beginPath(); c.arc(X(p.x), Y(p.y + 95), (100 + n * 7) * k, a, a + 1.2); c.stroke(); } }
     if (p.tenuto && p.forza > .05 && g.fase === 'gioco') {      // quanto è carico il colpo
@@ -212,7 +217,7 @@ const Scena = (() => {
     }
     scritte = scritte.filter(s => (s.t += dt) < s.d);
     for (const s of scritte) { const u = Math.min(1, s.t / .12), z = 1.5 - u * .5; c.globalAlpha = Math.min(1, (s.d - s.t) * 4); testo(s.s, s.x === null ? W / 2 : Math.max(20 + s.s.length * s.g * .34, Math.min(W - 20 - s.s.length * s.g * .34, X(s.x))), (s.x === null ? H * .33 : Math.max(76, Y(s.y))) - s.t * 26, s.g * z, s.col); } c.globalAlpha = 1;
-    if (film) testo(film.s, Math.max(170, Math.min(W - 170, X(film.x + (film.x < 0 ? -300 : 300)))), Math.max(100, Y(film.y) - 70 * k), 46 * (1 + Math.max(0, film.t - .6) * 3), film.col);
+    if (film) testo(film.s, Math.max(24 + film.s.length * 16.5, Math.min(W - 24 - film.s.length * 16.5, X(film.x + (film.x < 0 ? -300 : 300)))), Math.max(100, Y(film.y) - 70 * k), 46 * (1 + Math.max(0, film.t - .6) * 3), film.col);
     c.restore();
   }
   function testo(s, x, y, g, col) { c.font = `${g * .84}px ${CARTELLO}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = g * .24; c.strokeStyle = INK; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
