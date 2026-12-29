@@ -183,7 +183,7 @@ const Scena = (() => {
       if (q && q.t > .05) {
         const fu = Math.abs(q.x) > R.campo + 12, x = X(Math.max(-815, Math.min(815, q.x)));
         c.strokeStyle = fu ? '#fff' : q.x < 0 ? '#e02b2b' : '#6a35c9'; c.lineWidth = 4;
-        if (fu) { c.beginPath(); c.moveTo(x - 10, oy - 5); c.lineTo(x + 10, oy + 11); c.moveTo(x + 10, oy - 5); c.lineTo(x - 10, oy + 11); c.stroke(); if (io && opz.aiuti && q.x < 0 && b.sq === 1) testo('Fuori, lasciala', x + 44, oy - 22, 17, '#fff'); }
+        if (fu) { c.beginPath(); c.moveTo(x - 10, oy - 5); c.lineTo(x + 10, oy + 11); c.moveTo(x + 10, oy - 5); c.lineTo(x - 10, oy + 11); c.stroke(); if (io && opz.aiuti && q.x < 0 && b.sq === 1) testo(tr('Fuori, lasciala'), x + 44, oy - 22, 17, '#fff'); }
         else { c.beginPath(); c.ellipse(x, oy + 4 * k, (22 + q.t * 26) * k, (7 + q.t * 7) * k, 0, 0, 7); c.stroke(); }
       }
       const p = s0.g[s0.attivo];
@@ -207,13 +207,13 @@ const Scena = (() => {
       const e = R.battuta.contatto - g.lancio.t, r = R.palla * k, ok = Math.abs(e) <= R.battuta.perfetta * 1.4;
       c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(X(b.x), Y(b.y), r + 5 + Math.max(0, e) * 130, 0, 7); c.stroke(); c.strokeStyle = ok ? '#ffe100' : e < 0 ? '#e02b2b' : '#fff'; c.lineWidth = 5; c.stroke();
       c.fillStyle = '#ffe100'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X(opz.y > .45 ? 670 : opz.y < -.45 ? 320 : 560), oy + 4 * k, 46 * k, 13 * k, 0, 0, 7); c.fill(); c.stroke();
-      if (e > .1 && !g.scuola) testo('Batti quando il cerchio si chiude', Math.max(200, X(-560)), Y(480), 18, '#fff');
+      if (e > .1 && !g.scuola) testo(tr('Batti quando il cerchio si chiude'), Math.max(200, X(-560)), Y(480), 18, '#fff');
     } else if (g.fase === 'battuta' && g.serve === 0 && io && !g.scenetta && !(g.scuola && g.scuola.salto)) {
       const x = Math.max(16, X(-715) - 60 * k), w = 200 * k + 40, y = Y(310), f = barra(g);
       c.fillStyle = INK; c.beginPath(); c.roundRect(x - 5, y - 5, w + 10, 28, 10); c.fill();
       c.fillStyle = '#6fd6d2'; c.fillRect(x, y, w, 18); c.fillStyle = '#e02b2b'; c.fillRect(x, y, w * CORTA, 18); c.fillStyle = '#ffe100'; c.fillRect(x + w * BUONA[0], y, w * (BUONA[1] - BUONA[0]), 18); c.fillStyle = '#e02b2b'; c.fillRect(x + w * FUORI, y, w * (1 - FUORI), 18);
       c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x + w * f - 4, y - 9, 8, 36, 4); c.fill(); c.stroke();
-      if (!g.scuola) testo('Batti sul giallo, o Lancia', Math.max(150, x + w / 2 + 8), y - 18, 18, '#fff');
+      if (!g.scuola) testo(tr('Batti sul giallo, o Lancia'), Math.max(150, x + w / 2 + 8), y - 18, 18, '#fff');
     }
     scritte = scritte.filter(s => (s.t += dt) < s.d);
     for (const s of scritte) { const u = Math.min(1, s.t / .12), z = 1.5 - u * .5; c.globalAlpha = Math.min(1, (s.d - s.t) * 4); testo(s.s, s.x === null ? W / 2 : Math.max(20 + s.s.length * s.g * .34, Math.min(W - 20 - s.s.length * s.g * .34, X(s.x))), (s.x === null ? H * .33 : Math.max(76, Y(s.y))) - s.t * 26, s.g * z, s.col); } c.globalAlpha = 1;

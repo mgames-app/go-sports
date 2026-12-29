@@ -1,7 +1,8 @@
 // Aggiunto da Go Sports, fuori dai file del volley: pulsante per tornare al menu degli sport.
 {
+  const italiano = () => { try { return localStorage.getItem('go-lingua') === 'it'; } catch { return false; } };
   const casa = Schermate.home;
-  Schermate.home = o => casa(o) + '<a class="bt t piccolo" id="altrisport" href="../" style="left:304px;top:316px;width:84px;height:48px;display:grid;place-items:center;text-decoration:none"><span>' + (localStorage.getItem('go-lingua') === 'it' ? 'Altri sport' : 'All sports') + '</span></a>';
+  Schermate.home = o => casa(o) + '<a class="bt t piccolo" id="altrisport" href="../" style="left:300px;top:24px;width:120px;height:48px;display:grid;place-items:center;text-decoration:none"><span>' + (italiano() ? 'Altri sport' : 'All sports') + '</span></a>';
 }
 // Cominciata la prima partita, scarica con calma le figure che mancano: le partite dopo partono subito, anche senza rete.
 {
