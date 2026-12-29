@@ -20,10 +20,13 @@ const R = {
   fuoco: 1650, tripla: 1480, murone: 125,  // mosse speciali: velocità, velocità, ampiezza del muro
   battuta: { barra: 1.5, contatto: .87, perfetta: .03, buona: .07, lunga: .055, difficoltaForte: .24, difficoltaMedia: .1, forte: 1380, media: 1120 },
   puntiSet: 11, tettoSet: 15,
+  // barra: velocità della lineetta in battuta; giallo: larghezza della zona buona; fuori: da dove è lunga;
+  // presa: qualità del tocco se non si preme in tempo; anticipo: secondi di anticipo perdonati;
+  // aria: in salto, quante volte su una parte comunque un colpo se il tempo è sbagliato
   livelli: {
-    facile:    { corsa: 295, reazione: .42, errore: 56, muro: .15, speciale: .3, forza: .78, lascia: .5, tuffo: .05, salto: 0, capriola: 0, tempo: .2, tiene: 0.35, buco: 130, inganno: .92 },
-    medio:     { corsa: 385, reazione: .25, errore: 41, muro: .4, speciale: .7, forza: .97, lascia: .85, tuffo: .2, salto: .4, capriola: .2, tempo: .17, tiene: 0.45, buco: 90, inganno: .8 },
-    difficile: { corsa: 425, reazione: .17, errore: 28, muro: .55, speciale: 1,  forza: 1.08, lascia: .95, tuffo: .32, salto: .75, capriola: .45, tempo: .14, tiene: 0.55, buco: 50, inganno: .65 },
+    facile:    { corsa: 295, reazione: .42, errore: 56, muro: .15, speciale: .3, forza: .78, lascia: .5, tuffo: .05, salto: 0, capriola: 0, tempo: .2, tiene: 0.35, buco: 130, inganno: .92, barra: .9, giallo: .16, fuori: .94, presa: .6, anticipo: .3, aria: .5 },
+    medio:     { corsa: 385, reazione: .25, errore: 41, muro: .4, speciale: .7, forza: .97, lascia: .85, tuffo: .2, salto: .4, capriola: .2, tempo: .17, tiene: 0.45, buco: 90, inganno: .8, barra: 1.2, giallo: .13, fuori: .9, presa: .56, anticipo: .2, aria: .2 },
+    difficile: { corsa: 425, reazione: .17, errore: 28, muro: .55, speciale: 1,  forza: 1.08, lascia: .95, tuffo: .32, salto: .75, capriola: .45, tempo: .14, tiene: 0.55, buco: 50, inganno: .65, barra: 1.5, giallo: .1, fuori: .87, presa: .42, anticipo: .12, aria: 0 },
   },
 };
 // Difficoltà continua per il torneo: 0 = facile, 1 = medio, 2 = difficile, oltre = ancora di più
@@ -115,8 +118,9 @@ function preparaBattuta(g) {
 }
 
 // Forza della battuta: la barra va avanti e indietro
-const barra = g => { const k = (Math.max(0, g.t - .35) * R.battuta.barra) % 2; return k < 1 ? k : 2 - k; };
-const BUONA = [.74, .84], FUORI = .87, CORTA = .3;   // zone della barra: gialla, rossa in fondo (fuori), rossa all'inizio (rete)
+const gradino = g => R.livelli[g.squadre[1].livello] || R.livelli.medio;      // difficoltà della partita
+const barra = g => { const k = (Math.max(0, g.t - .35) * gradino(g).barra) % 2; return k < 1 ? k : 2 - k; };
+const zone = g => ({ giallo: [.84 - gradino(g).giallo, .84], fuori: gradino(g).fuori }), CORTA = .3;   // zone della barra: gialla, rossa in fondo (fuori), rossa all'inizio (rete)
 
 // Mossa speciale: ogni personaggio ha la sua. ok = si può usare adesso (energia a parte)
 function mossa(g, s, p) {
@@ -301,8 +305,8 @@ function comanda(g, s, p, inp, dt) {
 }
 
 // Contro bombe e fuoco tenere premuto non perdona l'anticipo: conta il momento
-function qualita(p, b) {
-  const margine = p.forza > .5 && !b.fuoco && b.potente !== R.battuta.difficoltaForte ? .42 : .12;
+function qualita(p, b, anticipo = .12) {
+  const margine = p.forza > .5 && !b.fuoco && b.potente !== R.battuta.difficoltaForte ? .42 : anticipo;
   return 1.08 - Math.min(80, distanza(p, b)) / R.portata * .62 - Math.max(0, p.colpoT - margine) * .9;
 }
 
@@ -310,11 +314,11 @@ function aggiornaColpo(g, s, p, inp, dt) {
   if (p.stordito > 0) return;
   if (p.attesa > 0) p.attesa -= dt;
   if (p.colpo <= 0) {
-    // aiuto: chi non preme in tempo tocca comunque la palla, ma male
-    if (s.livello === null && g.aiuti && g.fase === 'gioco' && p === s.g[s.attivo] && p.y <= 0 && !g.lingua && !g.clone && ritocca(g.palla, p) && nostra(g, s)
+    // aiuto: chi non preme in tempo tocca comunque la palla, ma male (in Facile anche in salto)
+    if (s.livello === null && g.aiuti && !g.scuola && g.fase === 'gioco' && p === s.g[s.attivo] && (p.y <= 0 || gradino(g).aria > 0 && p.posa !== 'schiaccia') && !g.lingua && !g.clone && ritocca(g.palla, p) && nostra(g, s)
       && !(toccaA(g, s) === 0 && vaFuori(g.palla))) {
       const d = distanza(p, g.palla);
-      if (d < 88 && d > p.dAiuto && g.palla.vy < 0) { p.dAiuto = 1e9; return colpisci(g, p, .42, { ...inp, auto: true }); }
+      if (d < (p.y > 0 ? 60 : 88) && d > p.dAiuto && (g.palla.vy < 0 || p.y > 0)) { p.dAiuto = 1e9; const gia = p.provato === g.palla.volo; p.provato = g.palla.volo; if (p.y <= 0 || !gia && Math.random() < gradino(g).aria) return colpisci(g, p, gradino(g).presa, { ...inp, auto: true }); return; }
       p.dAiuto = d;
     }
     return;
@@ -330,7 +334,7 @@ function aggiornaColpo(g, s, p, inp, dt) {
     const d = distanza(p, b), por = R.portata + (p.magia ? 25 : 0);
     // aspetta il momento migliore: tocca quando la palla è vicina o ricomincia ad allontanarsi
     if (d < por && (d < 34 || d > (p.dPrima ?? 1e9) || p.colpo < .02)) {
-      return colpisci(g, p, qualita(p, b), inp);
+      return colpisci(g, p, qualita(p, b, s.livello === null ? gradino(g).anticipo : .12), inp);
     }
     p.dPrima = d;
   }
@@ -403,13 +407,27 @@ function metaCompagno(g, s, p) {
   return s.lato * (n === 0 ? 150 : n === 1 ? 300 : 280);
 }
 
-// Aiuto per la persona: quale tasto conviene premere adesso
+// Aiuto per la persona, con largo anticipo: quale tasto servirà e fra quanti secondi. null = niente da premere
+function aiuto(g, s) {
+  const p = s.g[s.attivo], b = g.palla, n = toccaA(g, s); if (g.fase !== 'gioco' || !nostra(g, s) || !ritocca(b, p) || g.lingua || g.clone || p.tuffo || p.stordito > 0 || b.cometa === 1 || n === 0 && vaFuori(b)) return null;
+  const corsa = R.corsa * p.T.corsa * (p.grido > 0 ? R.grido.corsa : 1);
+  if (p.y > 30) {                              // in aria: il momento in cui la palla passa più vicina alla mano
+    if (p.posa === 'schiaccia') return null;
+    let m = 1e9, t = 0; for (let u = 0; u < .8; u += .02) { const d = distanza({ ...p, x: p.x + p.vx * u, y: Math.max(31, p.y + p.vy * u - (p.vy > 0 ? R.gravitaSalto : R.gravitaDiscesa) * u * u / 2) }, { x: b.x + b.vx * u, y: b.y + b.vy * u - R.gravitaPalla * u * u / 2 }); if (d < m) { m = d; t = u; } }
+    return m < R.portata ? { tasto: 'colpisci', manca: t } : null;
+  }
+  if (n === 2) { const a = previsione(b, quota(p)), su = a && a.t - SALITA(p); if (a && su > -.16 && Math.abs(a.x - p.x) < corsa * a.t + 90) return { tasto: 'salta', manca: su }; }
+  const c = previsione(b, 108), q = previsione(b, 62); if (!c) return null;
+  if (n < 2 && q && Math.abs(q.x - p.x) - 75 > corsa * q.t) return { tasto: 'colpisci', manca: q.t - .28, tuffo: true };
+  return { tasto: 'colpisci', manca: c.t };
+}
+// Quale tasto conviene premere proprio adesso
 function consiglio(g, s) {
   const p = s.g[s.attivo], b = g.palla;
   if (g.fase === 'battuta') {
     if (g.serve !== s.i) return '';
     if (g.lancio) return g.lancio.t > R.battuta.contatto - .17 && g.lancio.t < R.battuta.contatto + .02 ? 'colpisci' : '';
-    const f = barra({ t: g.t + .1 }); return f > BUONA[0] && f < BUONA[1] ? 'colpisci' : '';
+    const f = barra(g), [a, z] = zone(g).giallo; return f > a && f < z ? 'colpisci' : '';
   }
   if (g.fase !== 'gioco') return '';
   if (!nostra(g, s)) {
@@ -523,7 +541,7 @@ function passo(g, inpUmano, dt) {
       if (p.magia || p.lato * b.vx < 0 || Math.abs(b.x - p.x) > 30 || b.y < p.y + 8 || b.y > p.y + (p.tuffo ? 70 : 168)) continue;
       const S = g.squadre[p.sq], difende = nostra(g, S) && ritocca(b, p);
       if (p.y > 40 && Math.abs(p.x) < 150) { if (!b.attacco) continue; mura(g, p, true); }
-      else if (difende && p.colpo > 0 && (S.livello === null || Math.random() < R.livelli[S.livello].tiene + p.T.ric - (b.potente || 0) * 2)) colpisci(g, p, qualita(p, b), S.livello === null ? inpUmano : { x: 0, y: 0 });        // ha premuto: la riceve, anche se gli arriva alta
+      else if (difende && p.colpo > 0 && (S.livello === null || Math.random() < R.livelli[S.livello].tiene + p.T.ric - (b.potente || 0) * 2)) colpisci(g, p, qualita(p, b, S.livello === null ? gradino(g).anticipo : .12), S.livello === null ? inpUmano : { x: 0, y: 0 });        // ha premuto: la riceve, anche se gli arriva alta
       else if (difende && S.livello === null && g.aiuti && p === S.g[S.attivo] && !b.fuoco && b.potente !== R.battuta.difficoltaForte) colpisci(g, p, .42, { ...inpUmano, auto: true });
       else addosso(g, p);      // chi salta a rete la smorza col corpo
       break;
@@ -563,12 +581,12 @@ function battiInSalto(g, s, inp) {
 }
 
 function batti(g, s, f) {
-  const b = g.palla, buona = f >= BUONA[0] && f <= BUONA[1];
+  const b = g.palla, Z = s.livello === null ? zone(g) : { giallo: [.74, .84], fuori: .87 }, buona = f >= Z.giallo[0] && f <= Z.giallo[1];
   avviaBattuta(g, s); b.y = 175;
   if (f < CORTA) { inRete(b, 150); volo(g, { tipo: 'servizio', x: b.x, y: b.y, esito: 'rete' }); return; }
-  const d = f > FUORI ? 800 + Math.random() * 60 : 170 + f * 560;
+  const d = f > Z.fuori ? 800 + Math.random() * 60 : 170 + f * 560;
   lancia(b, -s.lato * d, 0, buona ? 335 : 470);
-  volo(g, { tipo: 'servizio', x: b.x, y: b.y, buona, esito: f > FUORI ? 'fuori' : buona ? 'perfetta' : 'debole' });
+  volo(g, { tipo: 'servizio', x: b.x, y: b.y, buona, esito: f > Z.fuori ? 'fuori' : buona ? 'perfetta' : 'debole' });
 }
 
 function addosso(g, p) {
@@ -589,4 +607,4 @@ function mura(g, p, corpo) {
   p.posa = 'muro'; p.posaT = .3; p.contatto = { x: b.x - (p.x - L * 34), y: b.y - (p.y + 158), t: 0, muro: true };
   volo(g, { tipo: pieno ? 'muro' : 'smorzata', x: b.x, y: b.y, p });
 }
-if (typeof module !== 'undefined') module.exports = { difficolta, mossa, EROI, TIPI, MOSSE, POTERI, tratti, R, nuovaPartita, passo, barra, consiglio, computer };
+if (typeof module !== 'undefined') module.exports = { aiuto, zone, difficolta, mossa, EROI, TIPI, MOSSE, POTERI, tratti, R, nuovaPartita, passo, barra, consiglio, computer };

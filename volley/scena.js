@@ -26,7 +26,8 @@ const Scena = (() => {
   function misura(w, h) {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = w; H = h; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
-    k = Math.min(w / 1640, h / 640); ox = w / 2; oy = h - Math.max(150 * k, Math.min(h * .27, 130));
+    k = Math.min(w / 1720, h / 640); ox = w / 2; oy = h - Math.max(150 * k, Math.min(h * .27, 130));
+    if (h < 480) { oy = h - Math.max(74, Math.min(88, h * .24)) - 18; k = Math.min(k, oy / 530); }      // schermi bassi: la terra sta sopra i tasti, che sono in fila
     sfondo = document.createElement('canvas'); sfondo.width = w * d; sfondo.height = h * d;
     const s = sfondo.getContext('2d'); s.scale(d, d); dipingi(s);
   }
@@ -164,7 +165,7 @@ const Scena = (() => {
   const attivoOra = (g, p) => { const s = g.squadre[p.sq]; return s.g[s.attivo] === p && nostra(g, s); };
 
   // Nell'alzata la palla si tocca sopra la testa: il disegno la tiene più su, le regole non cambiano
-  let su = 0, suMax = 90;
+  let su = 0, suMax = 90, dove = [0, 999];
   const rialza = b => b.y + su * suMax * (b.y < 108 ? Math.max(0, (b.y - R.palla) / (108 - R.palla)) : (z => z * z * (3 - 2 * z))(Math.max(0, 1 - (b.y - 108) / 300)));
   function alzata(g) {
     const b = g.palla, s = g.squadre[b.sq] || g.squadre[0], p = s.g[s.attivo], prima = b.tocchi === 1 && b.vy < 0 && b.x * s.lato > 0 && p.y <= 30 && !p.tuffo && !g.lingua && !g.clone, dopo = b.tocchi === 2 && b.alzata && b.vy > 0;
@@ -173,7 +174,8 @@ const Scena = (() => {
   }
   function palla(v) {
     const r = R.palla * k, b = v.finta ? v : { ...v, y: rialza(v) };
-    if (!b.finta && !b.cometa && b.y * k > oy - 4) { const x = X(b.x); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, 62); c.lineTo(x - 11, 78); c.lineTo(x + 11, 78); c.fill(); }
+    if (!b.finta) dove = [X(b.x), Y(b.y)];
+    if (!b.finta && !b.cometa && b.y * k > oy - 4) { const x = X(b.x); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, 8); c.lineTo(x - 11, 24); c.lineTo(x + 11, 24); c.fill(); }
     if (!b.finta) scia.forEach((s, i) => { const u = i / scia.length; c.globalAlpha = u * (s.f ? .4 : .3); c.fillStyle = s.f ? (s.c ? (i % 3 ? '#8fe3ff' : '#fff') : i % 3 ? '#ff7a1a' : '#ffe100') : '#fff'; c.beginPath(); c.arc(X(s.x) + (s.f ? Math.sin(i * 9) * 6 * k : 0), Y(s.y), r * (s.f ? .5 + u * .9 : u * .9), 0, 7); c.fill(); }); c.globalAlpha = 1;
     if (!b.finta) { ombra(v.x, Math.max(18, 42 - v.y * .03), 11, .8); }   // solo la palla vera fa ombra
     const col = b.cometa, fu = b.fuoco && !col, i = col ? img.cometa : fu ? img.fuoco : img.palla;
@@ -237,11 +239,21 @@ const Scena = (() => {
       c.fillStyle = '#ffe100'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X(opz.y > .45 ? 670 : opz.y < -.45 ? 320 : 560), oy + 4 * k, 46 * k, 13 * k, 0, 0, 7); c.fill(); c.stroke();
       if (e > .1 && !g.scuola) testo(tr('Batti quando il cerchio si chiude'), Math.max(200, X(-560)), Y(480), 18, '#fff');
     } else if (g.fase === 'battuta' && g.serve === 0 && io && !g.scenetta && !(g.scuola && g.scuola.salto)) {
-      const x = Math.max(16, X(-715) - 60 * k), w = 200 * k + 40, y = Y(310), f = barra(g);
+      const x = Math.max(16, X(-715) - 60 * k), w = 240 * k + 60, y = Y(310), f = barra(g), Z = zone(g), [za, zz] = Z.giallo;
+      // il giallo lampeggia da quando la lineetta sta arrivando: c'è il tempo di prepararsi
+      const sale = (Math.max(0, g.t - .35) * gradino(g).barra) % 2 < 1, arriva = sale && f > za - gradino(g).barra * .5 && f < zz, acceso = arriva && (f > za || Math.sin(tempo * 32) > 0);
       c.fillStyle = INK; c.beginPath(); c.roundRect(x - 5, y - 5, w + 10, 28, 10); c.fill();
-      c.fillStyle = '#6fd6d2'; c.fillRect(x, y, w, 18); c.fillStyle = '#e02b2b'; c.fillRect(x, y, w * CORTA, 18); c.fillStyle = '#ffe100'; c.fillRect(x + w * BUONA[0], y, w * (BUONA[1] - BUONA[0]), 18); c.fillStyle = '#e02b2b'; c.fillRect(x + w * FUORI, y, w * (1 - FUORI), 18);
+      c.fillStyle = '#6fd6d2'; c.fillRect(x, y, w, 18); c.fillStyle = '#e02b2b'; c.fillRect(x, y, w * CORTA, 18); c.fillStyle = '#e02b2b'; c.fillRect(x + w * Z.fuori, y, w * (1 - Z.fuori), 18); c.fillStyle = '#ffe100'; c.fillRect(x + w * za, y, w * (zz - za), 18); if (acceso) { const s = f > za ? 8 : 5; c.fillStyle = INK; c.fillRect(x + w * za - s - 3, y - s - 3, w * (zz - za) + 2 * s + 6, 24 + 2 * s); c.fillStyle = f > za ? '#fff' : '#ffe100'; c.fillRect(x + w * za - s, y - s, w * (zz - za) + 2 * s, 18 + 2 * s); if (f > za) { c.fillStyle = '#ffe100'; c.fillRect(x + w * za - 3, y - 3, w * (zz - za) + 6, 24); } }
       c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x + w * f - 4, y - 9, 8, 36, 4); c.fill(); c.stroke();
       if (!g.scuola) testo(tr('Batti sul giallo, o Lancia'), Math.max(150, x + w / 2 + 8), y - 18, 18, '#fff');
+    }
+    // aiuto: un cerchio si stringe attorno alla palla, il tasto si preme quando la tocca
+    const A = io && opz.aiuti && !film ? aiuto(g, s0) : null;
+    if (A && A.manca < .85 && !(s0.g[s0.attivo].colpo > 0)) {
+      const m = Math.max(0, A.manca), ok = m < .09, x = X(b.x), y = Math.max(R.palla * k + 12, Y(rialza(b))), r = R.palla * k + 5 + m * 95, col = A.tasto === 'salta' ? '#fff' : '#ff5a4d';
+      c.globalAlpha = Math.min(1, (.85 - A.manca) * 7); c.strokeStyle = INK; c.lineWidth = ok ? 13 : 9; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = ok ? '#ffe100' : col; c.lineWidth = ok ? 8 : 5; c.stroke();
+      const s = A.tasto === 'salta' ? tr('Salta') : s0.g[s0.attivo].y > 30 ? tr('Schiaccia') : tr('Colpisci');
+      testo(s, Math.max(60, Math.min(W - 60, x)), y - r - 10 < 26 ? y + r + 26 : y - r - 10, 21, ok ? '#ffe100' : '#fff'); c.globalAlpha = 1;
     }
     scritte = scritte.filter(s => (s.t += dt) < s.d);
     for (const s of scritte) { const u = Math.min(1, s.t / .12), z = 1.5 - u * .5; c.globalAlpha = Math.min(1, (s.d - s.t) * 4); testo(s.s, s.x === null ? W / 2 : Math.max(20 + s.s.length * s.g * .34, Math.min(W - 20 - s.s.length * s.g * .34, X(s.x))), (s.x === null ? H * .33 : Math.max(76, Y(s.y))) - s.t * 26, s.g * z, s.col); } c.globalAlpha = 1;
@@ -250,6 +262,7 @@ const Scena = (() => {
   }
   function testo(s, x, y, g, col) { c.font = `${g * .84}px ${CARTELLO}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = g * .24; c.strokeStyle = INK; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
   return {
+    get palla() { return dove; }, scorda: () => { for (const f in attese) if (!img[f]) delete attese[f]; },
     libera, misura, disegna, carica, img, squadre, effetto, dimentica: () => { scia = []; polvere = []; film = null; }, cinema: (s, col, x, y) => { film = { s, col, x, y, t: .75 }; }, pulisci: () => { scritte = []; foto = []; },
     scrivi: (s, x, y, g = 24, col = '#fff', d = .9) => scritte.push({ s, x, y, g, col, d, t: 0 }),
     scuoti: n => { scossa = Math.max(scossa, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : n); },

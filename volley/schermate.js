@@ -78,11 +78,18 @@ const Schermate = (() => {
     <p id="sotto" style="left:24px;top:${velo ? 70 : 106}px;width:${velo ? 790 : 380}px;font-size:19px;line-height:1.25">${sotto}</p>
     ${tasti.map(([id, s, tipo = ''], i) => bt(id, s, 24, (velo ? 130 : 196) + i * 62, 300, 52, tipo && !vinto && !velo ? tipo + ' vetro' : tipo)).join('')}${velo ? opzioni(360, 132, aiuti, suoni) : ''}`;
   }
-  function guida({ pc }) {
-    const R = [...(pc ? [[tr('Tastiera'), tr('Frecce o WASD: muovi e miri. Spazio: salta. X o J: colpisci. C o K: mossa. Esc: pausa.')]] : []),
-      [tr('Leva'), tr('Muovi chi ha la freccia sulla testa. Il compagno si piazza da solo.')], [tr('Colpisci'), tr('A terra ricevi e alzi, in aria schiacci. Se la palla è lontana ti tuffi.')], [tr('Salta'), tr('Per schiacciare o murare. Premi di nuovo in aria: capriola e tiro più forte.')],
-      [tr('Forza'), tr('Tocco breve: colpo preciso. Tieni premuto: più forte, o palla più alta.')], [tr('Mira'), tr('In aria: leva su lungo, giù corto, indietro pallonetto.')], [tr('Battuta'), tr('Colpisci sul giallo, o Lancia per quella in salto: forte ma rischiosa.')], [tr('Mossa'), tr("Ogni personaggio ha la sua. Il pulsante si accende quando l'energia basta.")]];
-    return `<div class="pieno" style="background:#17131f"></div>${fascia(-900, 1010, '#e02b2b')}<h1 class="t" id="titolo" style="left:24px;top:10px;font-size:28px">${tr('Comandi')}</h1>${R.map(([a, b], i) => `<div class="t" style="left:24px;top:${58 + i * (pc ? 33 : 37)}px;font-size:17px">${a}</div><div style="left:166px;top:${59 + i * (pc ? 33 : 37)}px;font-size:18px;width:670px;line-height:1.05">${b}</div>`).join('')}${bt('home', tr('Indietro'), 660, 326, 160, 50)}`;
+  // quattro figure, ognuna con il tasto da premere
+  function guida({ pc, coppia: [a, b] }) {
+    const Q = [[tr('Muovi'), a, 'corsa1', 'leva', tr('Frecce'), tr('Il compagno si sposta da solo.')], [tr('Colpisci'), b, 'terra4', 'colpisci', tr('X o J'), tr('Ricevi, alzi, schiacci. Se lo tieni, tiri più forte.')],
+      [tr('Salta'), a, 'salto4', 'salta', tr('Spazio'), tr('Per schiacciare o murare. Due volte: capriola.')], [tr('Mossa speciale'), b, 'battuta4', 'mossa', tr('C o K'), tr("Quando il tasto è giallo hai l'energia che serve.")]];
+    const tasto = { leva: 'background:#17131f55', colpisci: 'background:#e02b2b', salta: 'background:#17131f', mossa: 'background:#ffe100;color:#17131f;border-color:#17131f' };
+    return `<div class="pieno" style="background:#5a2bb0"></div>${fascia(-900, 1330, '#e02b2b')}${fascia(-900, 1330, righe)}
+    <h1 class="t" id="titolo" style="left:24px;top:12px;font-size:28px">${tr('Comandi')}</h1>${pc ? `<div style="right:24px;top:20px;font-size:18px">${tr('Esc: pausa. Vanno bene anche i tasti WASD.')}</div>` : ''}
+    ${Q.map(([t, k, n, tipo, chiave, s], i) => { const f = FOTO[k][n], h = Math.min(114, 118 * f.h / f.w), x = 20 + i * 204; return `<div class="scheda" style="${box(x + 4, 74, 188, 236)}"></div>
+    ${posa(k, n, x + (pc ? 98 : 72), 218, h)}
+    ${pc ? `<div class="capotasto t" style="${box(x + 98 - (chiave.length * 10 + 24) / 2, 226, chiave.length * 10 + 24, 32)}"><span>${chiave}</span></div>` : tipo === 'leva' ? `<div class="tondo" style="${box(x + 122, 150, 64, 64, tasto.leva)}"></div><div class="tondo" style="${box(x + 148, 167, 30, 30, 'background:#fff')}"></div>` : `<div class="tondo t" style="${box(x + 122, 150, 64, 64, tasto[tipo] + ';font-size:11px')}"><span>${tipo === 'mossa' ? tr('Mossa') : t}</span></div>`}
+    <div class="t" style="left:${x + 26}px;top:81px;font-size:16px;color:#ffe100;white-space:nowrap">${t}</div><div style="left:${x + 16}px;top:${pc ? 263 : 232}px;width:164px;font-size:${pc ? 16 : 17}px;line-height:1.1">${s}</div>`; }).join('')}
+    ${bt('allenati', tr('Prova i colpi'), 24, 326, 210, 50)}${bt('impara', tr('Impara la battuta'), 250, 326, 220, 50, 'scuro')}${bt('home', tr('Indietro'), 676, 326, 144, 50, 'scuro')}`;
   }
   function disegnaPose(el, img) { for (const c of el.querySelectorAll('.posa')) { const f = FOTO[c.dataset.k][c.dataset.n], i = img[c.dataset.k + '-rosso']; if (i) c.getContext('2d').drawImage(i, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); } }
   return { home, scelta, mappa, poteri, avviso, guida, disegnaPose, faccia };

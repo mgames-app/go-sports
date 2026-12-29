@@ -39,7 +39,7 @@
   const telefono = matchMedia('(pointer:coarse)').matches, app = ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode:${m})`).matches) || navigator.standalone === true;
   let intero = false;
   $('palco').addEventListener('click', e => {
-    if (!telefono || app || document.fullscreenElement || !['pronti', 'gioca', 'rivincita', 'riprendi', 'impara'].includes(e.target.closest('[data-fa]')?.dataset.fa)) return;
+    if (!telefono || app || document.fullscreenElement || !['pronti', 'gioca', 'rivincita', 'riprendi', 'impara', 'allenati'].includes(e.target.closest('[data-fa]')?.dataset.fa)) return;
     // su iPhone non esiste: si continua senza
     try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {}
   }, true);
@@ -49,7 +49,7 @@
 // La schermata di caricamento aperta dalla pagina resta finché il menu del volley è pronto, e segue la percentuale scritta dal gioco.
 {
   const c = document.getElementById('carico'), t = setInterval(() => {
-    const u = /(\d+)%/.exec(c.textContent), errore = window.volleyProva && !u && !c.hidden && c.textContent.length > 40;
+    const u = /(\d+)%/.exec(c.textContent), errore = !!document.getElementById('riprovacarico');
     if (errore || document.getElementById('altrisport') || c.hidden) { clearInterval(t); Attesa.togli(); } else if (u) Attesa.quota(u[1] / 100);
   }, 60);
 }

@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Volley':'Loading Volley',gira:true})</script>
-<script src="../aggiorna.js?v=8d611b25" defer data-versione="fa5ed4ad" data-su="../"></script>
+<script src="../aggiorna.js?v=8d611b25" defer data-versione="f26f64c7" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
 <style>
@@ -77,12 +77,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .t{font-family:"Dela Gothic One","Barlow Condensed",sans-serif;font-weight:400}
 .fa{display:block;background-image:url(img-0d49d996/facce.webp);background-image:image-set(url(img-0d49d996/facce.avif) type("image/avif"),url(img-0d49d996/facce.webp) type("image/webp"));background-repeat:no-repeat;flex:none}
 /* in partita */
-#alto{position:absolute;top:8px;left:0;right:0;padding:0 60px;display:flex;justify-content:center;align-items:flex-start;gap:12px;pointer-events:none}
-.sq{display:flex;gap:9px;align-items:flex-start}.sq:last-child{flex-direction:row-reverse}
+#alto{position:absolute;top:8px;left:0;right:0;padding:0 62px 0 10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#alto>*{transition:opacity .15s}#alto>.velato{opacity:.22}
+#conto{position:absolute;left:50%;top:-2px;transform:translateX(-50%);display:flex;gap:9px;opacity:.9}
+.sq{display:flex;gap:8px;align-items:flex-start}.sq:last-child{flex-direction:row-reverse}
 .facce{display:flex}.facce .fa{border:3px solid #17131f;background-color:var(--c);opacity:.75;transform:skewX(-8deg);margin-right:-3px}.facce .fa.ora1{border-color:var(--sole);opacity:1;z-index:1}.sq:last-child .fa{opacity:1;transform:skewX(8deg) }
-.en{display:flex;gap:4px;width:clamp(56px,calc(50cqw - 250px),150px);margin-top:5px;transform:skewX(-16deg)}.sq:last-child .en{direction:rtl;transform:skewX(16deg)}
-.en i{flex:1;height:17px;background:#17131fd0;border:3px solid #fff;overflow:hidden}.en i b{display:block;height:100%;width:0;background:var(--sole)}
-.punto{font-size:34px;line-height:1.1;min-width:38px;text-align:center;-webkit-text-stroke:8px #17131f;paint-order:stroke fill;font-variant-numeric:tabular-nums}
+.en{display:flex;gap:4px;width:clamp(60px,11cqw,130px);margin-top:4px;transform:skewX(-16deg)}.sq:last-child .en{direction:rtl;transform:skewX(16deg)}
+.en i{flex:1;height:15px;background:#17131fd0;border:3px solid #fff;overflow:hidden}.en i b{display:block;height:100%;width:0;background:var(--sole)}
+.punto{font-size:24px;line-height:1.1;min-width:28px;text-align:center;-webkit-text-stroke:6px #17131f;paint-order:stroke fill;font-variant-numeric:tabular-nums}
 #pausa{position:absolute;right:10px;top:8px;width:44px;height:44px;background:#17131fd0;color:#fff;display:grid;place-items:center;transform:skewX(-8deg)}
 #leva{position:absolute;left:0;top:56px;bottom:0;width:48%}
 #base,#pomo{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
@@ -95,11 +97,29 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #speciale.no{opacity:.45}
 #speciale.si{background:var(--sole);color:var(--ink);border-color:var(--ink);opacity:1}
 .ora{box-shadow:0 0 0 7px var(--sole);opacity:1}
+/* schermi bassi: tasti più piccoli e in fila, sotto la linea di terra */
+@container (max-height:479px){
+  #colpisci{--t:clamp(74px,24cqh,88px);width:var(--t);height:var(--t);right:12px;bottom:8px;font-size:15px}
+  #salta{width:calc(clamp(74px,24cqh,88px)*.88);height:calc(clamp(74px,24cqh,88px)*.88);right:calc(clamp(74px,24cqh,88px) + 22px);bottom:8px;font-size:14px}
+  #speciale{width:calc(clamp(74px,24cqh,88px)*.8);height:calc(clamp(74px,24cqh,88px)*.8);right:calc(clamp(74px,24cqh,88px)*1.88 + 32px);bottom:8px;font-size:12px}
+  #base{width:92px;height:92px}#pomo{width:44px;height:44px}
+  .pc .tasto::after{bottom:-6px}
+}
+@container (max-height:339px){#base{width:76px;height:76px}#pomo{width:38px;height:38px}}
+/* attesa prima della partita: chi gioca compare quando è pronto */
+#attesa.eroi .in{width:400px;margin:-150px 0 0 -200px}#attesa.eroi svg{width:120px;height:120px}#attesa.eroi.basso .in{margin-top:-130px}#attesa.eroi.basso svg{width:78px;height:78px}#attesa.eroi .barra{width:260px;margin:0 auto}
+#attesa .chi{display:flex;justify-content:center;gap:8px;margin:14px 0 10px}#attesa .chi .fa{border:3px solid #17131f;background-color:var(--c);filter:grayscale(1) brightness(.45);transform:skewX(-8deg) scale(.86);transition:filter .2s,transform .2s}#attesa .chi .fa.su{filter:none;transform:skewX(-8deg)}#attesa .chi .fa.poi{margin-left:26px}
+#attesa .dritta{margin:0 auto;font:700 17px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;max-width:360px;min-height:41px}
+/* comandi: quattro figure con il tasto accanto */
+.scheda{background:#17131f;transform:skewX(-7deg)}.dentro{overflow:visible}
+.tondo{border-radius:50%;border:3px solid #fff;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.05}.tondo span,.capotasto span{position:static!important}
+.capotasto{background:#fff;color:#17131f;border-bottom:5px solid #b9b2c8;display:grid;place-items:center;font-size:16px;white-space:nowrap}
 .pc #leva{visibility:hidden}
 .pc .tasto::after{content:attr(data-tasto);position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 14px/1 "Barlow Condensed",sans-serif;padding:4px 7px;white-space:nowrap}
 #lezione{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(520px,66%);background:var(--ink);padding:8px 14px 9px;text-align:center;font-size:17px}
 #lezione p{margin:0}#tit{font-size:16px;color:var(--sole)}#conta{color:var(--sole);letter-spacing:4px;font-size:16px;line-height:1}
-#esito{min-height:20px}#esito.bene{color:#7dffb0}#esito.male{color:#ffb3a8}
+#lezione.guida{left:10px;transform:none;width:min(300px,37%);text-align:left}
+#esito{min-height:20px}.guida #esito{min-height:0}.guida{padding:6px 12px!important}#esito.bene{color:#7dffb0}#esito.male{color:#ffb3a8}
 #esci{position:absolute;right:10px;top:8px;min-height:44px;padding:0 16px;background:var(--ink);color:#fff;font-size:15px}
 #carico{position:fixed;inset:0;margin:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff;font-size:22px;background:#17131f;z-index:5}
 /* schermate */
@@ -142,7 +162,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   </div>
   <div id="alto">
     <div class="sq" style="--c:var(--rosso)"><div class="facce" id="facce0"></div><div class="en"><i><b></b></i><i><b></b></i></div></div>
-    <div class="t punto" id="punti0">0</div><div class="t punto" id="punti1">0</div>
+    <div id="conto"><div class="t punto" id="punti0">0</div><div class="t punto" id="punti1">0</div></div>
     <div class="sq" style="--c:var(--viola)"><div class="facce" id="facce1"></div><div class="en"><i><b></b></i><i><b></b></i></div></div>
   </div>
   <button id="pausa" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="currentColor"/></svg></button>
@@ -151,12 +171,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <p id="carico" class="t">Loading images</p>
   <div id="menu" hidden><div id="palco"></div></div>
 </div>
-<script src="lingua.js?v=abbcd684"></script>
+<script src="lingua.js?v=d421f082"></script>
 <script src="fotogrammi.js?v=20cabb5a"></script>
-<script src="regole.js?v=e9ab6228"></script>
+<script src="regole.js?v=bc98fb29"></script>
 <script src="torneo.js?v=aae1838e"></script>
-<script src="scena.js?v=dd92a37e"></script>
-<script src="schermate.js?v=01f1b7c7"></script>
-<script src="online.js?v=f69ee3d7"></script>
-<script src="gioco.js?v=1f7ee7a3"></script>
+<script src="scena.js?v=3fa98ad3"></script>
+<script src="schermate.js?v=900159cf"></script>
+<script src="online.js?v=8dd12a29"></script>
+<script src="gioco.js?v=fbd8fcb5"></script>
 </body></html>
