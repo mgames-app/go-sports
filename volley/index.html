@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Go Sports: Volley</title>
+<meta name="description" content="Pallavolo 2 contro 2 contro il computer: otto personaggi, mosse speciali e un torneo a isole.">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icone/icona-192.png"><link rel="apple-touch-icon" href="../icone/icona-180.png">
+<meta name="theme-color" content="#e02b2b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Sports">
+<meta property="og:title" content="Go Sports: Volley"><meta property="og:description" content="Pallavolo 2 contro 2: otto personaggi, mosse speciali e un torneo a isole."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../font.css">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
+<style>
+:root{color-scheme:light;--ink:#17131f;--rosso:#e02b2b;--viola:#5a2bb0;--sole:#ffe100}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17131f;overscroll-behavior:none}
+#g{container-type:size;position:fixed;left:0;top:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:700 17px/1.2 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;color:#fff}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.t{font-family:"Dela Gothic One","Barlow Condensed",sans-serif;font-weight:400}
+.fa{display:block;background-image:url(img-fc81a06f/facce.webp);background-repeat:no-repeat;flex:none}
+/* in partita */
+#alto{position:absolute;top:8px;left:0;right:0;padding:0 60px;display:flex;justify-content:center;align-items:flex-start;gap:12px;pointer-events:none}
+.sq{display:flex;gap:9px;align-items:flex-start}.sq:last-child{flex-direction:row-reverse}
+.facce{display:flex}.facce .fa{border:3px solid #17131f;background-color:var(--c);opacity:.75;transform:skewX(-8deg);margin-right:-3px}.facce .fa.ora1{border-color:var(--sole);opacity:1;z-index:1}.sq:last-child .fa{opacity:1;transform:skewX(8deg) }
+.en{display:flex;gap:4px;width:clamp(56px,calc(50cqw - 250px),150px);margin-top:5px;transform:skewX(-16deg)}.sq:last-child .en{direction:rtl;transform:skewX(16deg)}
+.en i{flex:1;height:17px;background:#17131fd0;border:3px solid #fff;overflow:hidden}.en i b{display:block;height:100%;width:0;background:var(--sole)}
+.punto{font-size:34px;line-height:1.1;min-width:38px;text-align:center;-webkit-text-stroke:8px #17131f;paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#pausa{position:absolute;right:10px;top:8px;width:44px;height:44px;background:#17131fd0;color:#fff;display:grid;place-items:center;transform:skewX(-8deg)}
+#leva{position:absolute;left:0;top:56px;bottom:0;width:48%}
+#base,#pomo{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#base{width:116px;height:116px;background:#17131f55;border:4px solid #fff}#pomo{width:52px;height:52px;background:#fff}
+.tasto{position:absolute;border-radius:50%;color:#fff;font-size:16px;line-height:1.05;display:grid;place-items:center;text-align:center;border:4px solid #fff;opacity:.94;touch-action:none}
+.tasto.giu{transform:scale(.93);opacity:1}
+#colpisci{right:16px;bottom:16px;width:100px;height:100px;background:var(--rosso)}
+#salta{right:126px;bottom:12px;width:84px;height:84px;background:var(--ink);font-size:15px}
+#speciale{right:28px;bottom:128px;width:78px;height:78px;background:var(--ink);font-size:13px;padding:2px}
+#speciale.no{opacity:.45}
+#speciale.si{background:var(--sole);color:var(--ink);border-color:var(--ink);opacity:1}
+.ora{box-shadow:0 0 0 7px var(--sole);opacity:1}
+.pc #leva{visibility:hidden}
+.pc .tasto::after{content:attr(data-tasto);position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 14px/1 "Barlow Condensed",sans-serif;padding:4px 7px;white-space:nowrap}
+#lezione{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(520px,66%);background:var(--ink);padding:8px 14px 9px;text-align:center;font-size:17px}
+#lezione p{margin:0}#tit{font-size:16px;color:var(--sole)}#conta{color:var(--sole);letter-spacing:4px;font-size:16px;line-height:1}
+#esito{min-height:20px}#esito.bene{color:#7dffb0}#esito.male{color:#ffb3a8}
+#esci{position:absolute;right:10px;top:8px;min-height:44px;padding:0 16px;background:var(--ink);color:#fff;font-size:15px}
+#carico{position:fixed;inset:0;margin:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff;font-size:22px;background:#17131f;z-index:5}
+/* schermate */
+#menu{position:absolute;inset:0;overflow:hidden}
+#palco{position:absolute;left:0;top:0;width:844px;height:390px;transform-origin:0 0}
+#palco>*,#palco div>*,#palco button>*{position:absolute;margin:0}
+#palco span b,#palco div>b,#palco div>br,#palco div>i.tacca{position:static}#palco i.tacca.grossa{position:absolute}
+#palco img{display:block;max-width:none;pointer-events:none}
+.pieno{left:-1500px;top:-1500px;width:3900px;height:3400px}
+.fascia{top:-600px;height:1600px;transform:skewX(-13.4deg);transform-origin:50% 49.7%}
+.banda{left:-1500px;width:3900px;height:1500px;background:#17131feb}
+.cartello{background:#17131f;transform:skewX(-10deg)}
+.capo{left:637px;top:-700px;width:1400px;height:1800px;overflow:hidden;transform:skewX(-13.4deg);background:#7a1424}
+.capo img{-webkit-mask-image:linear-gradient(#0000,#000 14%);mask-image:linear-gradient(#0000,#000 14%);transform:translate(20px,700px) skewX(13.4deg)}
+.capo::after{content:"";position:absolute;inset:0;background:linear-gradient(#17131f00 49%,#17131f 58%)}
+.bt{background:var(--sole);color:var(--ink);font-size:20px;transform:skewX(-10deg);white-space:nowrap}
+#palco .bt span{position:static}
+.bt.scuro{background:var(--ink);color:#fff;font-size:17px}.bt.bianco{background:#fff;font-size:17px}
+.bt.vetro{background:#ffffff2e}.bt.piccolo{background:#17131f90;color:#fff;font:700 18px "Barlow Condensed",sans-serif}.bt.piccolo.acceso{background:#fff;color:var(--ink)}
+.bt:active{filter:brightness(.88)}
+.vs{font-size:56px;line-height:1.2;color:var(--sole);transform:skewX(-10deg);-webkit-text-stroke:10px #17131f;paint-order:stroke fill}
+.casella{border:3px solid #17131f;transform:skewX(-8deg);overflow:hidden}.casella.presa{border-color:#fff}.casella.vista{border-color:var(--sole);box-shadow:0 0 0 2px var(--sole);z-index:1}
+.casella b{right:0;bottom:0;width:20px;height:20px;background:#17131f;color:var(--sole);font-size:13px;line-height:20px}
+.tacca{display:inline-block;width:17px;height:14px;margin-right:4px;transform:skewX(-14deg);background:#ffffff38}.tacca.piena{background:var(--sole)}.tacca.grossa{width:18px;height:16px;background:#0006}.tacca.grossa.piena{background:var(--sole)}
+.num{background:#17131f;color:var(--sole);transform:skewX(-14deg);display:grid;place-items:center;font-size:19px}
+.isola{background:#5a2bb0;border:3px solid #17131f;transform:skewX(-12deg);overflow:hidden}.isola.vista{background:var(--sole);border-color:#fff}.isola.lontana:not(.vista){filter:brightness(.72)}
+.tocca{background:none}
+.potere{clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);color:#fff}.potere.spento{filter:brightness(.55)}
+.potere .sotto{left:0;top:150px;width:300px;height:110px;background:#17131fe0}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="g">
+  <canvas id="c"></canvas>
+  <div id="leva"><div id="base"></div><div id="pomo"></div></div>
+  <div id="tasti">
+    <button class="tasto t" id="salta" data-tasto="Spazio">Salta</button>
+    <button class="tasto t" id="speciale" data-tasto="C o K">Scatto</button>
+    <button class="tasto t" id="colpisci" data-tasto="X o J">Colpisci</button>
+  </div>
+  <div id="alto">
+    <div class="sq" style="--c:var(--rosso)"><div class="facce" id="facce0"></div><div class="en"><i><b></b></i><i><b></b></i></div></div>
+    <div class="t punto" id="punti0">0</div><div class="t punto" id="punti1">0</div>
+    <div class="sq" style="--c:var(--viola)"><div class="facce" id="facce1"></div><div class="en"><i><b></b></i><i><b></b></i></div></div>
+  </div>
+  <button id="pausa" aria-label="Pausa"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="currentColor"/></svg></button>
+  <div id="lezione" hidden><p id="tit" class="t"></p><p id="cosa"></p><p id="conta"></p><p id="esito" aria-live="polite"></p></div>
+  <button id="esci" class="t" hidden>Esci</button>
+  <p id="carico" class="t">Carico le immagini</p>
+  <div id="menu" hidden><div id="palco"></div></div>
+</div>
+<script src="fotogrammi.js?v=8816ef44"></script>
+<script src="regole.js?v=59c0c843"></script>
+<script src="torneo.js?v=32ce1081"></script>
+<script src="scena.js?v=d14c0366"></script>
+<script src="schermate.js?v=f33bbaad"></script>
+<script src="online.js?v=b34cad77"></script>
+<script src="gioco.js?v=a1643929"></script>
+</body></html>
