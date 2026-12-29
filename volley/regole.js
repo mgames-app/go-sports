@@ -13,6 +13,7 @@ const R = {
   passaggio: 430, alzata: 500,            // altezza massima di ricezione e alzata
   schiacciata: [930, 560],                // velocità minima, aggiunta con tempismo perfetto
   capriola: { salto: 620, dura: .42, pronta: .16, forza: 1.18 },   // secondo salto: si colpisce solo a giro quasi finito
+  furia: { corsa: 1.12, tiro: 1.06, carica: 1.4 }, stanco: { dura: .5, corsa: .4 },      // boss: furia a metà partita; dopo una schiacciata torna piano
   scossa: { tiro: 1180, corre: 1500, dura: .5 },                       // terremoto: velocità della palla, dell'onda, tempo a terra
   cometa: { sale: .62, quota: 1000, scende: 1100, presa: .74 },    // sparisce in alto, poi piomba: si riprende solo con tempismo
   fuoco: 1650, tripla: 1480, murone: 125,  // mosse speciali: velocità, velocità, ampiezza del muro
@@ -31,7 +32,7 @@ function difficolta(t) {
   return k;
 }
 // Personaggi: 1 = normale. mira: errore del tiro (basso = preciso); ric: aggiunta alla ricezione; giro: forza dopo la capriola; batt: margine in battuta
-const BASE = { corsa: 1, salto: 1, tiro: 1, mira: 1, ric: 0, muro: 1, tuffo: 1, giro: R.capriola.forza, batt: 1, carica: 1, costo: 1 };
+const BASE = { corsa: 1, salto: 1, tiro: 1, mira: 1, ric: 0, muro: 1, tuffo: 1, giro: R.capriola.forza, batt: 1, carica: 1, costo: 1, alto: 0 };
 const TIPI = {
   blu:      { nome: 'Ninja blu', forte: 'Capriola devastante', debole: 'Nessuno, ma niente eccelle', mossa: 'scatto', barre: [3, 3, 3, 3, 3], col: '#4a4386', giro: 1.26, carica: .7 },
   ninja:    { nome: 'Ninja', forte: 'Battuta in salto', debole: 'Mura male', mossa: 'clone', barre: [3, 3, 3, 3, 2], col: '#c8322f', batt: 1.35, muro: .75, carica: .7 },
@@ -41,7 +42,7 @@ const TIPI = {
   gatto:    { nome: 'Gatto', forte: 'Mira perfetta', debole: 'Soffre le palle forti', mossa: 'tripla', barre: [4, 3, 3, 5, 1], col: '#8b5cc7', mira: .3, corsa: 1.12, ric: -.08, carica: 1.3 },
   gorilla:  { nome: 'Gorilla', forte: 'Schiacciata potente', debole: 'Lento e impreciso', mossa: 'terremoto', barre: [1, 2, 5, 1, 3], col: '#7a4c33', tiro: 1.14, corsa: .8, salto: .96, mira: 1.8, muro: 1.1, carica: 1.2 },
   rana:     { nome: 'Rana', forte: 'Tuffi lunghissimi', debole: 'Muro basso', mossa: 'lingua', barre: [4, 4, 2, 3, 4], col: '#7bb62d', tuffo: 1.5, corsa: 1.04, muro: .65, tiro: .92, carica: .7 },
-  oni:      { nome: 'Oni', forte: 'Enorme, tocca tre volte di fila', debole: 'Lento a tornare', mossa: 'terremoto', barre: [3, 4, 5, 3, 4], col: '#a3182a', solo: true, corsa: 1.35, salto: 1.08, tiro: 1.06, muro: 1.15, tuffo: 1.3, ric: .1, carica: 1.5 },
+  oni:      { nome: 'Oni', forte: 'Enorme, tocca tre volte di fila', debole: 'Lento a tornare', mossa: 'terremoto', barre: [3, 4, 5, 3, 4], col: '#a3182a', solo: true, corsa: 1.35, salto: 1.08, tiro: 1.06, muro: 1.15, tuffo: 1.3, ric: .1, carica: 1.5, alto: 34 },
 };
 const EROI = Object.keys(TIPI).filter(k => !TIPI[k].solo);
 const MOSSE = {
@@ -74,7 +75,7 @@ function tratti(tipo, poteri = []) {
 }
 const ritocca = (b, p) => b.ultimo !== p || p.T.solo;                 // chi gioca da solo può toccare di seguito
 const salto = p => R.salto * p.T.salto, SALITA = p => salto(p) / R.gravitaSalto;
-const quota = p => salto(p) ** 2 / (2 * R.gravitaSalto) + 151;       // altezza a cui conviene schiacciare
+const quota = p => salto(p) ** 2 / (2 * R.gravitaSalto) + 151 + p.T.alto;       // altezza a cui conviene schiacciare
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const gauss = () => (Math.random() + Math.random() + Math.random()) * 2 / 3 - 1;
 
@@ -90,14 +91,18 @@ function nuovaPartita({ sx = null, dx = 'medio', aiuti = true, punti = [0, 0], s
     palla: { x: 0, y: 300, vx: 0, vy: 0, sq: -1, tocchi: 0, ultimo: null, volo: 0, eta: 0, attacco: false, fuoco: false, rot: 0 },
   };
   preparaBattuta(g);
+  if (g.squadre[1].g[0].T.solo && !punti[0] && !punti[1]) { g.scenetta = { tipo: 'entrata', t: 2 }; g.squadre[1].g[0].x = 380; }
   return g;
 }
 
 function preparaBattuta(g) {
+  for (const s of g.squadre) if (s.g[0].T.solo && !s.furia && Math.max(...g.punti) >= g.set / 2) {      // il boss si infuria a metà partita
+    const T = s.g[0].T; s.furia = true; T.corsa *= R.furia.corsa; T.tiro *= R.furia.tiro; T.carica *= R.furia.carica; s.energia = 2; g.scenetta = { tipo: 'furia', t: 1.5 }; g.eventi.push({ tipo: 'furia', p: s.g[0], x: s.lato * 480, y: 0 });
+  }
   g.fase = 'battuta'; g.t = 0; g.tocchiScambio = 0; g.lancio = null; g.finte = []; g.onda = g.lingua = g.clone = null;
   for (const s of g.squadre) {
     s.davanti = s.g[1] ? 1 - s.batte : 0; s.piano = {}; s.posto = 0;
-    s.g.forEach((p, n) => { Object.assign(p, { y: 0, vy: 0, colpo: 0, attesa: 0, posa: '', magia: null, tuffo: 0, aTerra: 0, sosp: 0, vuoleSalto: 0, armata: false, doppio: false, giro: 0, forza: 0, tenuto: false, stordito: 0, vuoleMossa: 0, meta: s.lato * (n === s.batte ? 480 : 130) }); });
+    s.g.forEach((p, n) => { Object.assign(p, { y: 0, vy: 0, colpo: 0, attesa: 0, posa: '', magia: null, tuffo: 0, aTerra: 0, sosp: 0, vuoleSalto: 0, armata: false, doppio: false, giro: 0, forza: 0, tenuto: false, stordito: 0, vuoleMossa: 0, stanco: 0, meta: s.lato * (n === s.batte ? 480 : 130) }); });
   }
   const s = g.squadre[g.serve], b = s.g[s.batte], o = g.squadre[1 - g.serve];
   s.attivo = s.batte; b.meta = s.lato * 775;
@@ -147,7 +152,7 @@ function tira(b, x, vel) {
   lancia(b, x, 0, R.rete + 130); return 380;
 }
 
-const ideale = p => p.tuffo ? { x: p.x + p.tuffo * 40, y: 62 } : p.y > 30 ? { x: p.x - p.lato * 20, y: p.y + 160 } : { x: p.x - p.lato * 12, y: 108 };
+const ideale = p => p.tuffo ? { x: p.x + p.tuffo * 40, y: 62 } : p.y > 30 ? { x: p.x - p.lato * 20, y: p.y + 160 + p.T.alto } : { x: p.x - p.lato * 12, y: 108 };
 const distanza = (p, b) => { const i = ideale(p); return Math.hypot(b.x - i.x, b.y - i.y); };
 const nostra = (g, s) => {
   const b = g.palla;
@@ -219,7 +224,8 @@ function colpisci(g, p, q, inp) {
       Object.assign(b, { cometa: 1, cometaT: 0, mira: -L * (mira + gauss() * 40), tocchi: 3, vx: -L * 120, vy: 1900 });
     } else if (inp.x * L > .5) { lancia(b, -L * 190 + sbaglio * .4, 0, Math.max(b.y + 20, R.rete + 95)); ev.tipo = 'pallonetto'; }
     else { ev.vel = tira(b, -L * (mira + sbaglio), K * (R.schiacciata[0] + R.schiacciata[1] * q) * (forza === null ? 1 : P.tiro[0] + P.tiro[1] * forza) * (liv ? liv.forza : 1) * stanchi * (acro ? T.giro : 1)); ev.tipo = 'schiacciata'; ev.acro = acro; if (acro) b.potente = .08; if (forza > .9) b.potente = (b.potente || 0) + .06; }
-    if (arma) s.energia = Math.max(0, s.energia - MOSSE[arma].costo * T.costo);
+    if (arma) { s.energia = Math.max(0, s.energia - MOSSE[arma].costo * T.costo); if (T.solo) T.mossa = arma === 'vite' ? 'terremoto' : 'vite'; }
+    if (T.solo) p.stanco = R.stanco.dura;
     b.attacco = ev.tipo !== 'pallonetto' && ev.tipo !== 'cometa';
   } else {
     p.posa = b.y > 135 ? 'alza' : 'bagher'; p.posaT = .28;
@@ -242,7 +248,8 @@ function colpisci(g, p, q, inp) {
 }
 
 function comanda(g, s, p, inp, dt) {
-  const liv = R.livelli[s.livello], T = p.T, vmax = (liv ? liv.corsa : R.corsa) * T.corsa, terra = p.y <= 0, b = g.palla;
+  const liv = R.livelli[s.livello], T = p.T, vmax = (liv ? liv.corsa : R.corsa) * T.corsa * (p.stanco > 0 ? R.stanco.corsa : 1), terra = p.y <= 0, b = g.palla;
+  if (p.stanco > 0 && terra) p.stanco -= dt;
   if (p.stordito > 0) { p.stordito -= dt; p.vx *= Math.pow(.001, dt); p.colpo = 0; p.vuoleSalto = 0; return; }
   if (p.tuffo) {                          // in volo radente, poi scivola e si rialza
     if (p.colpo <= 0) { p.vx *= Math.pow(.004, dt); p.aTerra -= dt; if (p.aTerra <= 0) p.tuffo = 0; }
@@ -415,6 +422,7 @@ function consiglio(g, s) {
 }
 
 function passo(g, inpUmano, dt) {
+  if (g.scenetta) { if ((g.scenetta.t -= dt) <= 0) g.scenetta = null; g.t = 0; }      // entrata e furia del boss: gli altri si piazzano, non si batte
   g.t += dt;
   const b = g.palla;
   for (const s of g.squadre) {
@@ -430,6 +438,7 @@ function passo(g, inpUmano, dt) {
       if (s.cambio > 0) { s.cambio -= dt; if (Math.abs(inp.x - s.levaPrima) > .5) s.cambio = 0; else if (s.g[s.attivo].y <= 0) inp.x = 0; }
     }
     s.g.forEach((p, n) => {
+      if (g.scenetta && p.T.solo) return;
       const att = n === s.attivo && g.fase === 'gioco';
       let i = { x: 0, y: 0 };
       if (att) {
@@ -438,7 +447,7 @@ function passo(g, inpUmano, dt) {
           const c = nostra(g, s) ? previsione(b, toccaA(g, s) === 2 ? quota(p) : 108) : { x: s.lato * 80 };
           if (c && !(toccaA(g, s) === 0 && vaFuori(b)) && !(b.attacco && b.eta < (g.finte.length ? 9 : .12))) i = { ...inp, x: clamp((c.x + s.lato * 14 - p.x) / 60, -.85, .85) };
         } else if (umano && g.aiuti && p.y > 0 && Math.abs(inp.x) < .15 && nostra(g, s) && ritocca(b, p)) {
-          const a = previsione(b, p.y + 160); if (a && Math.abs(a.x - p.x) < 170) i = { ...inp, x: clamp((a.x + s.lato * 20 - p.x) / 60, -.7, .7) };
+          const a = previsione(b, p.y + 160 + p.T.alto); if (a && Math.abs(a.x - p.x) < 170) i = { ...inp, x: clamp((a.x + s.lato * 20 - p.x) / 60, -.7, .7) };
         }
       } else if (g.fase !== 'punto') { const d = metaCompagno(g, s, p) - p.x; i.x = Math.abs(d) < 8 ? 0 : clamp(d / 50, -1, 1); }
       comanda(g, s, p, i, dt);

@@ -87,6 +87,7 @@
       case 'capriola': suona(420, .22, 'sine', .13, 980); S.sabbia(e.x, e.y + 20, 8, '#fff', .7, .1); break;
       case 'cometa': suona(140, .2, 'square', .2, 60); suona(400, .6, 'sine', .2, 2200, .05); S.scuoti(14); S.sabbia(e.x, e.y, 24, '#8fe3ff', 1.5, .1); S.cinema('Cometa!', '#8fe3ff', e.x, e.y); fermo = .3; break;
       case 'picchiata': suona(2000, .5, 'sine', .16, 160); S.scuoti(5); break;
+      case 'furia': suona(70, 1.1, 'sawtooth', .3, 35); suona(140, .9, 'square', .16, 60, .1); S.scuoti(26); S.sabbia(e.x, 10, 30, '#ff8a00', 1.6, .3); S.scrivi('Oni si infuria!', null, 0, 42, '#ff8a00', 1.5); break;
       case 'terremoto': suona(60, .7, 'sawtooth', .28, 28); suona(110, .4, 'square', .2, 40); S.scuoti(24); S.sabbia(e.x, e.y, 22, '#ff8a00', 1.5, .3); S.cinema('Terremoto!', '#ff8a00', e.x, e.y); fermo = .3; break;
       case 'stordito': S.effetto('stella', e.x, 190, 110, .4); suona(240, .3, 'triangle', .14, 90); if (mio) S.scrivi('Stordito!', e.x, 260, 22, '#ff8a00'); break;
       case 'clone': S.effetto('fumo', e.x, 80, 190, .45); suona(420, .22, 'sine', .18, 900); S.scrivi('Clone!', e.x, 230, 26, '#fff'); break;
@@ -194,7 +195,7 @@
     if (i === undefined) return schermo(S9.avviso({ titolo: v ? 'Hai vinto!' : 'Ha vinto il computer', sotto: `${p} Schiacciate ${s.schiacciate}, muri ${s.muri}, tocchi perfetti ${s.perfetti}.`, vinto: v, mia: gara.tipi[0], tasti: [['rivincita', 'Rivincita'], ['cambia', 'Cambia coppia', 'scuro'], ['home', 'Menu', 'scuro']] }));
     if (v) {
       Torneo.vinta(torneo, i);
-      if (ISOLE[i].capo) { schermo(S9.avviso({ titolo: 'Campioni delle isole!', sotto: `Hai battuto le guardie di Oni ${p.slice(0, -1)}, con ${torneo.vite} ${torneo.vite === 1 ? 'vita rimasta' : 'vite rimaste'}. La prossima volta cambia coppia: gli avversari saranno diversi.`, vinto: true, mia: gara.tipi[0], tasti: [['torneo', 'Nuovo torneo'], ['home', 'Menu', 'scuro']] })); torneo = null; segna(); return; }
+      if (ISOLE[i].capo) { schermo(S9.avviso({ titolo: 'Campioni delle isole!', sotto: `Hai battuto Oni ${p.slice(0, -1)}, con ${torneo.vite} ${torneo.vite === 1 ? 'vita rimasta' : 'vite rimaste'}. La prossima volta cambia coppia: gli avversari saranno diversi.`, vinto: true, mia: gara.tipi[0], tasti: [['torneo', 'Nuovo torneo'], ['home', 'Menu', 'scuro']] })); torneo = null; segna(); return; }
       segna(); return scegliPotere();
     }
     torneo.vite--;
@@ -247,7 +248,7 @@
     try { await Scena.carica(u => { c.textContent = `Carico le immagini: ${Math.round(u * 100)}%`; }); }
     catch { c.textContent = 'Non riesco a caricare le immagini. Controlla la connessione e riapri il gioco.'; return; }
     pronto = true; c.hidden = true; misura(); if (!torneo && Torneo.valido(d.torneo)) torneo = d.torneo; home();
-    if (d.gara && d.gara.tipi?.every(eroi) && (d.gara.isola === undefined ? NOMI[d.gara.livello] : torneo)) { await inizia({ ...(d.gara.isola === undefined ? d.gara : { ...Torneo.gara(torneo, d.gara.isola), isola: d.gara.isola }), punti: d.punti, serve: d.serve }); pausa(); }
+    if (d.gara && d.gara.tipi && (d.gara.isola === undefined ? d.gara.tipi.every(eroi) && NOMI[d.gara.livello] : torneo)) { await inizia({ ...(d.gara.isola === undefined ? d.gara : { ...Torneo.gara(torneo, d.gara.isola), isola: d.gara.isola }), punti: d.punti, serve: d.serve }); pausa(); }
     requestAnimationFrame(quadro);
   }
   const hot = window.claude?.hot;

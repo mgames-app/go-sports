@@ -8,7 +8,7 @@ const Scena = (() => {
   const TINTA = { vite: '#ff7a1a', cometa: '#8fe3ff', tripla: '#5ff0d0', terremoto: '#ff8a00' };
   const img = {}, FILE = ['baia', 'palla', 'fuoco', 'cometa', 'scoppio', 'sabbia', 'fumo', 'mano', 'stella'];
   const attese = {};
-  const prendi = f => attese[f] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = `img-fc81a06f/${f}.webp`; });
+  const prendi = f => attese[f] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = `img-5487704a/${f}.webp`; });
   const carica = (avanti, file = FILE) => { let n = 0; return Promise.all(file.map(f => prendi(f).then(() => avanti(++n / file.length)))); };
   const squadre = (tipi, avanti = () => {}) => carica(avanti, tipi.flatMap((t, i) => t.map(k => `${k}-${COLORI[i]}`)));      // solo chi è in campo
   let foto = [];      // effetti disegnati: sabbia, fumo, scoppio, stella
@@ -41,6 +41,15 @@ const Scena = (() => {
     if (g.fase === 'battuta' && g.serve === p.sq && p.n === s.batte) {
       if (!g.lancio) return T('battuta1');
       const l = g.lancio.t; return T(l < .32 ? 'battuta2' : l < .5 ? 'salto1' : l < .62 ? 'salto2' : 'salto3', l < .62 ? 0 : -20);
+    }
+    if (p.T.solo) {                                // il boss ha le sue pose
+      const z = g.scenetta;
+      if (z) return z.tipo === 'furia' ? { ...T('acro3'), gira: Math.sin(tempo * 60) * .02 } : T(z.t > 1 ? 'acro1' : 'acro2');
+      if (p.stordito > 0) return T('acro7');
+      if (p.giro > .05) return { ...T('acro6'), centro: 1, gira: (1 - p.giro / R.capriola.dura) * Math.PI * 2 };
+      if (p.magia === 'attacco' || p.armata) return aria ? { ...T(p.T.mossa === 'terremoto' ? 'acro4' : 'salto3'), centro: 1 } : T('battuta4');
+      if (p.posa === 'triste' && !aria && g.vincitore !== null) return T('acro8');
+      if (p._botta > .2 && g.onda) return T('acro5');
     }
     if (p.stordito > 0) return { ...T('battuta7'), gira: Math.sin(tempo * 13) * .09 };
     if (g.lingua && g.lingua.p === p) return T('terra1');
@@ -194,7 +203,7 @@ const Scena = (() => {
       c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(X(b.x), Y(b.y), r + 5 + Math.max(0, e) * 130, 0, 7); c.stroke(); c.strokeStyle = ok ? '#ffe100' : e < 0 ? '#e02b2b' : '#fff'; c.lineWidth = 5; c.stroke();
       c.fillStyle = '#ffe100'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X(opz.y > .45 ? 670 : opz.y < -.45 ? 320 : 560), oy + 4 * k, 46 * k, 13 * k, 0, 0, 7); c.fill(); c.stroke();
       if (e > .1 && !g.scuola) testo('Batti quando il cerchio si chiude', Math.max(200, X(-560)), Y(480), 18, '#fff');
-    } else if (g.fase === 'battuta' && g.serve === 0 && io && !(g.scuola && g.scuola.salto)) {
+    } else if (g.fase === 'battuta' && g.serve === 0 && io && !g.scenetta && !(g.scuola && g.scuola.salto)) {
       const x = Math.max(16, X(-715) - 60 * k), w = 200 * k + 40, y = Y(310), f = barra(g);
       c.fillStyle = INK; c.beginPath(); c.roundRect(x - 5, y - 5, w + 10, 28, 10); c.fill();
       c.fillStyle = '#6fd6d2'; c.fillRect(x, y, w, 18); c.fillStyle = '#e02b2b'; c.fillRect(x, y, w * CORTA, 18); c.fillStyle = '#ffe100'; c.fillRect(x + w * BUONA[0], y, w * (BUONA[1] - BUONA[0]), 18); c.fillStyle = '#e02b2b'; c.fillRect(x + w * FUORI, y, w * (1 - FUORI), 18);
