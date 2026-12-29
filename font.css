@@ -2,3 +2,10 @@
 @font-face{font-family:"Barlow Condensed";src:url(font/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(font/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(font/barlow-800.woff2) format("woff2");font-weight:800;font-display:swap}
+#aggiorna{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;align-items:center;background:#17131f;color:#fff;border:3px solid #fff;font:700 18px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;white-space:nowrap;user-select:none;-webkit-user-select:none}
+#aggiorna[hidden]{display:none}
+#aggiorna span{padding:0 14px}
+#aggiorna button{border:0;height:44px;font:inherit;cursor:pointer;touch-action:manipulation;background:none;color:#fff;width:44px;padding:0;display:grid;place-items:center}
+#aggiorna button[data-a=si]{background:#ffe100;color:#17131f;width:auto;padding:0 18px}
+#aggiorna button:focus-visible{outline:3px solid #1d84ee;outline-offset:-3px}
+#g #aggiorna{position:absolute;left:auto;right:10px;top:10px;bottom:auto;transform:none}

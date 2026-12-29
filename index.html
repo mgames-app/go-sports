@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#1d84ee"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Sports">
 <meta property="og:title" content="Go Sports"><meta property="og:description" content="Arcade sports games for phone and PC. Free to play in your browser."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="font.css">
+<script src="aggiorna.js?v=37902d67" data-versione="7817ab0a" data-su=""></script>
+<script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <style>
 :root{color-scheme:light;--ink:#17131f;--rosso:#e02b2b;--sole:#ffe100}
@@ -77,4 +79,15 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 }
 </script>
 <script src="installa.js?v=cf9476b9"></script>
+<script>
+// intanto che si guarda il menu
+addEventListener('load', () => setTimeout(async () => {
+  if (navigator.connection?.saveData || !window.GO_AVIF) return;
+  let c; try { c = JSON.parse(localStorage.getItem('volley-coppia')); } catch {}
+  if (!Array.isArray(c)) c = ['volpe', 'panda'];
+  const prendi = u => fetch(u, { priority: 'low' }).then(r => r.blob()).catch(() => {});
+  await Promise.all(["volley/lingua.js?v=abbcd684", "volley/fotogrammi.js?v=20cabb5a", "volley/regole.js?v=e9ab6228", "volley/torneo.js?v=aae1838e", "volley/scena.js?v=dd92a37e", "volley/schermate.js?v=01f1b7c7", "volley/online.js?v=2b0b731c", "volley/gioco.js?v=1f7ee7a3", "volley/img-0d49d996/facce.avif", "volley/img-0d49d996/baia.avif", "volley/img-0d49d996/palla.avif", "volley/img-0d49d996/sabbia.avif", "volley/img-0d49d996/mano.avif", "volley/img-0d49d996/fumo.avif", "volley/img-0d49d996/stella.avif", "volley/img-0d49d996/scoppio.avif", "volley/img-0d49d996/fuoco.avif", "volley/img-0d49d996/cometa.avif"].map(prendi));
+  for (const k of c) if (/^[a-z]+$/.test(k)) await prendi(`volley/img-0d49d996/${k}-rosso.avif`);
+}, 300));
+</script>
 </body></html>

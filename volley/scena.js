@@ -2,15 +2,24 @@
 const Scena = (() => {
   const cv = document.getElementById('c'), c = cv.getContext('2d');
   let W, H, k, ox, oy, sfondo, tempo = 0, scossa = 0, scritte = [], polvere = [], scia = [], film = null;
+  const GIRATA = R.capriola.pronta + .04;
   const INK = '#17131f', CARTELLO = '"Dela Gothic One","Barlow Condensed",sans-serif';
+  const PASSO = { blu: 32, ninja: 35, volpe: 37, panda: 43, coniglio: 37, gatto: 40, gorilla: 50, rana: 42, runa: 45, oni: 63 };      // strada fatta in ogni fotogramma di corsa: così i piedi non scivolano
   const GRANDE = 1.12;      // misura dei personaggi rispetto al campo
   const COLORI = ['rosso', 'viola'];      // rosso = tu, viola = computer
   const TINTA = { vite: '#ff7a1a', cometa: '#8fe3ff', tripla: '#5ff0d0', terremoto: '#ff8a00' };
   const img = {}, FILE = ['baia', 'palla', 'fuoco', 'cometa', 'scoppio', 'sabbia', 'fumo', 'mano', 'stella'];
   const attese = {};
-  const prendi = f => attese[f] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = `img-0391e2d0/${f}.webp`; });
+  const prendi = f => attese[f] ??= new Promise((ok, no) => {
+    const i = new Image(); let avif = !!window.GO_AVIF;      // il sito può servire copie più leggere; se mancano si torna al webp
+    i.onload = () => { const pronta = () => { img[f] = i; ok(); }; i.decode ? i.decode().then(pronta, pronta) : pronta(); };
+    i.onerror = () => { if (avif) { avif = false; i.src = `img-0d49d996/${f}.webp`; return; } delete attese[f]; no(new Error(f)); };
+    i.src = `img-0d49d996/${f}.${avif ? 'avif' : 'webp'}`;
+  });
   const carica = (avanti, file = FILE) => { let n = 0; return Promise.all(file.map(f => prendi(f).then(() => avanti(++n / file.length)))); };
   const squadre = (tipi, avanti = () => {}) => carica(avanti, tipi.flatMap((t, i) => t.map(k => `${k}-${COLORI[i]}`)));      // solo chi è in campo
+  // memoria: via gli atlanti già caricati di chi non serve più (quelli ancora in arrivo restano, si tolgono la volta dopo)
+  const libera = tipi => { const serve = new Set(tipi.flatMap((t, i) => t.map(k => `${k}-${COLORI[i]}`))); for (const f of Object.keys(img)) if (!FILE.includes(f) && !serve.has(f)) { delete img[f]; delete attese[f]; } };
   let foto = [];      // effetti disegnati: sabbia, fumo, scoppio, stella
   const X = x => ox + x * k, Y = y => oy - y * k;
 
@@ -57,8 +66,9 @@ const Scena = (() => {
     if (p.posa === 'triste' && !aria) return T('battuta7');
     if (p.posa === 'travolto') return { ...T('battuta8'), centro: 1, gira: (.45 - p.posaT) * -1.2, salta: Math.max(0, p.posaT) * 60 };
     if (p.posa === 'colpito' && !p.tuffo) return { ...T('battuta8'), centro: 1, gira: -.25 * Math.min(1, p.posaT * 4) };
-    if (p.tuffo) return p.colpo > 0 ? { ...T('terra7'), alto: 52 } : T('terra8');
-    if (p.giro > .05) return { ...T('acro1'), centro: 1, gira: (1 - p.giro / R.capriola.dura) * Math.PI * 2 };
+    if (p.tuffo) { const u = Math.min(1, (p.colpoT || 0) / .1); return p.colpo > 0 ? { ...T('terra7'), alto: 14 + 38 * u, gira: (u - 1) * .35 } : { ...T('terra8'), alto: Math.max(0, Math.min(1, (p.aTerra - .22) / .12)) * 36 }; }
+    if (aria && p.posa === 'muro') return T('salto8');
+    if (p.giro > GIRATA) { const u = (R.capriola.dura - p.giro) / (R.capriola.dura - GIRATA); return { ...T('acro1'), centro: 1, gira: u * (1.7 - .7 * u) * Math.PI * 2 }; }      // torna dritto prima di colpire
     if (p.posa === 'rovescia') return { ...T(p.posaT > .3 ? 'acro7' : 'acro8'), centro: 1, gira: p.posaT > .3 ? 0 : (p.posaT - .3) * 3 };
     if (p.magia === 'attacco' || aria && p.armata) return p.T.mossa === 'cometa' ? { ...T('acro6'), centro: 1 } : p.T.mossa === 'terremoto' ? { ...T(aria ? 'acro1' : 'battuta4'), centro: 1, gira: aria ? tempo * 14 : 0 } : T('acro' + (2 + Math.floor(tempo * 24) % 4));
     if (aria) {
@@ -69,14 +79,14 @@ const Scena = (() => {
       return T(p.vy > 200 ? 'salto2' : 'salto6');
     }
     if (p.posa === 'schiaccia') return T('battuta3', -10);
-    if (p.posa === 'alza') return T('terra6', -22);
+    if (p.posa === 'alza') return T('terra6', -10);
     if (p.posa === 'bagher') return T('terra4', -26);
     if (p.posa === 'grida') return { ...T('battuta4'), gira: Math.sin(tempo * 60) * .02 };
-    if (Math.abs(p.vx) > 70) return T('corsa' + (1 + Math.floor(p.passo / 38) % 8));
+    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / (PASSO[p.tipo] || 38)) % 8));
     if (p.armata) return T('battuta4');
-    if (g.fase === 'gioco' && attivoOra(g, p) && b.y < 340 && Math.abs(b.x - p.x) < 180) return toccaA(g, s) === 1 && b.y > 150 ? T('terra5', -14) : T('terra3', -18);
+    if (g.fase === 'gioco' && attivoOra(g, p) && b.y < 340 && Math.abs(b.x - p.x) < 180) return toccaA(g, s) === 1 ? T('terra5', -14) : T('terra3', -18);
     if (p._botta > .35) return T('salto7');
-    return T(Math.sin(tempo * 4 + p.n * 2) > 0 ? 'terra1' : 'terra2');
+    return T(g.fase === 'gioco' && !mia && b.sq !== p.sq && b.tocchi >= 2 ? 'terra2' : 'terra1');      // si abbassa quando sta per arrivare l'attacco
   }
   function figura(q, colore, alfa = 1) {
     const F = FOTO[q.tipo][q.n], im = img[q.tipo + '-' + colore], w = F.w / PXU, h = F.h / PXU; if (!im) return; c.save(); c.globalAlpha = alfa;
@@ -85,9 +95,12 @@ const Scena = (() => {
     else c.rotate(q.gira || 0), c.translate(q.dx + (F.ax || 0) - F.bx, q.testa ? -130 - F.ty : -h);
     c.drawImage(im, F.x, F.y, F.w, F.h, 0, 0, w, h); c.restore();
   }
+  // ombra morbida, disegnata una volta sola e poi stirata
+  const sfuma = document.createElement('canvas'); sfuma.width = sfuma.height = 64; { const s = sfuma.getContext('2d'), r = s.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#1f1140'); r.addColorStop(.45, '#1f1140cc'); r.addColorStop(1, '#1f114000'); s.fillStyle = r; s.fillRect(0, 0, 64, 64); }
+  function ombra(x, w, h, a) { c.globalAlpha = a; c.drawImage(sfuma, X(x) - w * k, oy + (4 - h) * k, w * 2 * k, h * 2 * k); c.globalAlpha = 1; }
   function giocatore(g, p, attivo) {
     let f = -p.lato; const colore = COLORI[p.sq], aria = p.y > 0;
-    c.fillStyle = '#1f114045'; c.beginPath(); c.ellipse(X(p.x), oy + 4 * k, (p.tuffo ? 78 : 50 - Math.min(24, p.y * .1)) * k, 9 * k, 0, 0, 7); c.fill();
+    ombra(p.x, (p.tuffo ? 96 : 66 - Math.min(26, p.y * .1)), 13, .55 - Math.min(.25, p.y * .001));
     if (!aria && p._aria > 40) { p._botta = 1; effetto('sabbia', p.x, 14, 90, .3); } p._aria = p.y;
     p._botta = Math.max(0, (p._botta || 0) - dts * 5);
     const t = posa(g, p, f);
@@ -97,6 +110,8 @@ const Scena = (() => {
     const al = aria && !t.centro ? 1 + Math.min(.07, Math.abs(p.vy) / 11000) : 1 - p._botta * .13 + fermo;
     const q = { n: t.n, tipo: p.tipo, x: p.x, y: p.y + (t.alto || 0) + (t.salta || 0) + (t.dy || 0), f, dx: t.dx, centro: t.centro, gira: t.gira, testa: aria && !t.centro, sx: 1 / Math.sqrt(al), sy: al };
     q.dx = verso(p, 'dx', t.dx, 30);
+    if (t.n === 'acro7' && p.posa === 'rovescia') q.x -= f * 26;      // nella rovesciata è il piede che tocca la palla
+    const m = p.contatto; if (m && (m.t += dts) < .3 && !t.centro) { const u = Math.max(0, 1 - Math.max(0, m.t - .06) / .24), largo = m.muro ? 80 : 45; q.x += clamp(m.x, -largo, largo) * u; if (aria) q.y += clamp(m.y, -40, 40) * u; }
     const o = p._ombre ??= [];                                       // scia di ombre nelle acrobazie
     if (p.giro > 0 || p.magia || p.tuffo || p.posa === 'rovescia') { if (!o.length || Math.hypot(o[o.length - 1].x - q.x, o[o.length - 1].y - q.y) > 16) o.push({ ...q, t: .22 }); }
     for (const z of o) z.t -= dts; while (o.length && (o[0].t <= 0 || o.length > 6)) o.shift();
@@ -105,6 +120,10 @@ const Scena = (() => {
       const u = Math.min(1, p.grido / 1.2), x = X(p.x); c.strokeStyle = '#ffb13d'; c.lineCap = 'round'; c.globalAlpha = .9 * u; c.lineWidth = 5 * k; c.beginPath(); c.ellipse(x, oy + 4 * k, (62 + Math.sin(tempo * 10) * 6) * k, 13 * k, 0, 0, 7); c.stroke();
       for (let i = 0; i < 6; i++) { const h = (tempo * 1.7 + i * .37) % 1, a = x + (i - 2.5) * 25 * k, y = Y(p.y + 10 + h * 190); c.globalAlpha = (1 - h) * .85 * u; c.beginPath(); c.moveTo(a, y); c.lineTo(a, y - 34 * k); c.stroke(); } c.globalAlpha = 1;
     }
+    if (q.testa) { const F = FOTO[p.tipo][q.n]; q.y = Math.max(q.y, (F.h / PXU - 130 - F.ty) * GRANDE * q.sy); }      // allo stacco il piede spinge sulla sabbia, non ci entra dentro
+    // cambio di posa: un colpetto elastico invece dello scatto secco (niente doppie immagini)
+    if (p._posa !== q.n) { if (p._posa && !(p._posa.startsWith('corsa') && q.n.startsWith('corsa')) && !q.centro) p._molla = 1; p._posa = q.n; }
+    if (p._molla > .02) { p._molla *= Math.exp(-dts * 16); const e = 1 - p._molla * .055; q.sy *= e; q.sx /= e; }
     figura(q, colore);
     if (p.armata) { c.strokeStyle = TINTA[p.T.mossa] || '#ffe100'; c.lineWidth = 5 * k; for (const n of [0, 1, 2]) { const a = tempo * 7 + n * 2.1; c.beginPath(); c.arc(X(p.x), Y(p.y + 95), (100 + n * 7) * k, a, a + 1.2); c.stroke(); } }
     if (p.tenuto && p.forza > .05 && g.fase === 'gioco') {      // quanto è carico il colpo
@@ -130,10 +149,10 @@ const Scena = (() => {
     for (const [w, col] of [[13, INK], [6, '#ff8a00']]) { c.strokeStyle = col; c.lineWidth = w * k + 1; c.lineJoin = 'miter'; c.beginPath(); for (let i = 0; i < 12; i++) c[i ? 'lineTo' : 'moveTo'](X(Math.max(0, o.x - i * 26) * L), oy + (i % 2 ? 9 : -5) * k); c.stroke(); }
   }
   const effetto = (n, x, y, w, d, gira = 0) => foto.push({ n, x, y, w, d, t: 0, gira });
-  function effetti(dt) {
+  const effetti = (dietro, dt = 0) => {      // le stelle dei colpi stanno dietro ai giocatori, sabbia e fumo davanti
     foto = foto.filter(e => (e.t += dt) < e.d);
-    for (const e of foto) { const i = img[e.n], u = e.t / e.d, w = e.w * k * (.55 + .6 * Math.sqrt(u)), h = w * i.height / i.width; c.save(); c.globalAlpha = Math.min(1, (1 - u) * 2.2); c.translate(X(e.x), Y(e.y)); c.rotate(e.gira); c.drawImage(i, -w / 2, /scoppio|sabbia/.test(e.n) ? -h * .8 : -h / 2, w, h); c.restore(); }
-  }
+    for (const e of foto) { if ((e.n === 'stella') !== dietro) continue; const i = img[e.n], u = e.t / e.d, w = e.w * k * (.55 + .6 * Math.sqrt(u)), h = w * i.height / i.width; c.save(); c.globalAlpha = Math.min(1, (1 - u) * 2.2); c.translate(X(e.x), Y(e.y)); c.rotate(e.gira); c.drawImage(i, -w / 2, /scoppio|sabbia/.test(e.n) ? -h * .8 : -h / 2, w, h); c.restore(); }
+  };
 
   const cerchioFinta = f => { const q = caduta(f); if (q) { c.strokeStyle = q.x < 0 ? '#e02b2b' : '#6a35c9'; c.lineWidth = 4; c.beginPath(); c.ellipse(X(q.x), oy + 4 * k, (22 + q.t * 26) * k, (7 + q.t * 7) * k, 0, 0, 7); c.stroke(); } };
   function manone(p) {
@@ -144,11 +163,19 @@ const Scena = (() => {
   }
   const attivoOra = (g, p) => { const s = g.squadre[p.sq]; return s.g[s.attivo] === p && nostra(g, s); };
 
-  function palla(b) {
-    const r = R.palla * k;
+  // Nell'alzata la palla si tocca sopra la testa: il disegno la tiene più su, le regole non cambiano
+  let su = 0, suMax = 90;
+  const rialza = b => b.y + su * suMax * (b.y < 108 ? Math.max(0, (b.y - R.palla) / (108 - R.palla)) : (z => z * z * (3 - 2 * z))(Math.max(0, 1 - (b.y - 108) / 300)));
+  function alzata(g) {
+    const b = g.palla, s = g.squadre[b.sq] || g.squadre[0], p = s.g[s.attivo], prima = b.tocchi === 1 && b.vy < 0 && b.x * s.lato > 0 && p.y <= 30 && !p.tuffo && !g.lingua && !g.clone, dopo = b.tocchi === 2 && b.alzata && b.vy > 0;
+    const v = g.fase === 'gioco' && !b.cometa && (prima || dopo) ? 1 : 0; su += (v - su) * (1 - Math.exp(-dts * 14));
+    if (prima) suMax = clamp(FOTO[p.tipo].terra6.h / PXU * GRANDE - 138, 40, 110);
+  }
+  function palla(v) {
+    const r = R.palla * k, b = v.finta ? v : { ...v, y: rialza(v) };
     if (!b.finta && !b.cometa && b.y * k > oy - 4) { const x = X(b.x); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, 62); c.lineTo(x - 11, 78); c.lineTo(x + 11, 78); c.fill(); }
     if (!b.finta) scia.forEach((s, i) => { const u = i / scia.length; c.globalAlpha = u * (s.f ? .4 : .3); c.fillStyle = s.f ? (s.c ? (i % 3 ? '#8fe3ff' : '#fff') : i % 3 ? '#ff7a1a' : '#ffe100') : '#fff'; c.beginPath(); c.arc(X(s.x) + (s.f ? Math.sin(i * 9) * 6 * k : 0), Y(s.y), r * (s.f ? .5 + u * .9 : u * .9), 0, 7); c.fill(); }); c.globalAlpha = 1;
-    if (!b.finta) { c.fillStyle = '#1f114070'; c.beginPath(); c.ellipse(X(b.x), oy + 5 * k, Math.max(12, 34 - b.y * .03) * k, 8 * k, 0, 0, 7); c.fill(); }   // solo la palla vera fa ombra
+    if (!b.finta) { ombra(v.x, Math.max(18, 42 - v.y * .03), 11, .8); }   // solo la palla vera fa ombra
     const col = b.cometa, fu = b.fuoco && !col, i = col ? img.cometa : fu ? img.fuoco : img.palla;
     c.save(); c.translate(X(b.x), Y(b.y));
     if (col || fu) {      // immagini con la scia: il centro della palla non è il centro dell'immagine
@@ -192,7 +219,8 @@ const Scena = (() => {
         c.fillStyle = '#ffe100'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X(d), oy + 4 * k, 46 * k, 13 * k, 0, 0, 7); c.fill(); c.stroke();
       }
     }
-    if (g.fase === 'gioco') { if (Math.hypot(b.vx, b.vy) > 780 || b.fuoco) scia.push({ x: b.x, y: b.y, f: b.fuoco || b.cometa, c: b.cometa }); else scia.shift(); if (scia.length > (b.fuoco ? 16 : 9)) scia.shift(); } else scia = [];
+    if (g.fase === 'gioco') { if (Math.hypot(b.vx, b.vy) > 780 || b.fuoco) scia.push({ x: b.x, y: rialza(b), f: b.fuoco || b.cometa, c: b.cometa }); else scia.shift(); if (scia.length > (b.fuoco ? 16 : 9)) scia.shift(); } else scia = [];
+    alzata(g); effetti(true, dt);
     const vista = g.scuola ? [s0] : g.squadre;             // nella lezione il campo di là è vuoto
     for (const s of vista) if (s.g[1]) giocatore(g, s.g[1], io && !s.i && s.attivo === 1);
     onda(g); clone(g); rete();
@@ -200,7 +228,7 @@ const Scena = (() => {
     for (const f of g.finte) { cerchioFinta(f); palla({ ...f, finta: true }); }
     lingua(g); palla(b);
     for (const s of g.squadre) for (const p of s.g) if (p.magia === 'muro' && p.y > 0) manone(p);
-    effetti(dt);
+    effetti(false);
     polvere = polvere.filter(p => (p.t -= dt) > 0);
     for (const p of polvere) { p.vy -= 900 * dt * p.g; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = Math.min(1, p.t * 3); c.fillStyle = p.col; c.beginPath(); c.arc(X(p.x), Y(p.y), p.r * k, 0, 7); c.fill(); } c.globalAlpha = 1;
     if (g.fase === 'battuta' && g.serve === 0 && io && g.lancio) {      // il cerchio si chiude sulla palla: è il momento
@@ -222,7 +250,7 @@ const Scena = (() => {
   }
   function testo(s, x, y, g, col) { c.font = `${g * .84}px ${CARTELLO}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = g * .24; c.strokeStyle = INK; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
   return {
-    misura, disegna, carica, img, squadre, effetto, dimentica: () => { scia = []; polvere = []; film = null; }, cinema: (s, col, x, y) => { film = { s, col, x, y, t: .75 }; }, pulisci: () => { scritte = []; foto = []; },
+    libera, misura, disegna, carica, img, squadre, effetto, dimentica: () => { scia = []; polvere = []; film = null; }, cinema: (s, col, x, y) => { film = { s, col, x, y, t: .75 }; }, pulisci: () => { scritte = []; foto = []; },
     scrivi: (s, x, y, g = 24, col = '#fff', d = .9) => scritte.push({ s, x, y, g, col, d, t: 0 }),
     scuoti: n => { scossa = Math.max(scossa, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : n); },
     sabbia: (x, y, n, col = '#ffe2a0', f = 1, g = 1) => { for (let i = 0; i < n; i++) polvere.push({ x, y: y + 4, vx: (Math.random() - .5) * 420 * f, vy: Math.random() * 330 * f, r: 3 + Math.random() * 6, t: .3 + Math.random() * .4, col, g }); },

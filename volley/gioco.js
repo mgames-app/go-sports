@@ -85,7 +85,7 @@
       case 'tripla': suona(500, .3, 'sine', .2, 1500); suona(700, .3, 'sine', .15, 1900, .06); suona(160, .25, 'square', .16, 50); S.scuoti(12); S.sabbia(e.x, e.y, 20, '#5ff0d0', 1.4, .1); S.cinema(tr('Tripla!'), '#5ff0d0', e.x, e.y); fermo = .3; break;
       case 'murone': suona(80, .35, 'square', .2, 200); S.scuoti(8); S.cinema(tr('Muro gigante!'), '#ffe100', e.x, 330); fermo = .16; break;
       case 'svanita': S.sabbia(e.x, e.y, 12, '#5ff0d0', .8, -.1); suona(900, .15, 'sine', .08, 300); break;
-      case 'tocco': suona(e.perfetto ? 420 : 300, .1, 'triangle', .28, 170); if (e.tuffo) { S.sabbia(e.x, 0, 16, '#ffe2a0', 1.3); S.scrivi(tr('Presa!'), e.x, e.y + 70, 26, '#5ff0d0'); } if (e.perfetto && mio) { S.scrivi(tr('Perfetto!'), e.x, e.y + 60, 22, '#ffe100'); S.sabbia(e.x, e.y, 6, '#fff', .7, .3); } break;
+      case 'tocco': if (e.alzata) e.y += 90; suona(e.perfetto ? 420 : 300, .1, 'triangle', .28, 170); if (e.tuffo) { S.sabbia(e.x, 0, 16, '#ffe2a0', 1.3); S.scrivi(tr('Presa!'), e.x, e.y + 70, 26, '#5ff0d0'); } if (e.perfetto && mio) { S.scrivi(tr('Perfetto!'), e.x, e.y + 100, 22, '#ffe100'); S.sabbia(e.x, e.y, 6, '#fff', .7, .3); } break;
       case 'schiacciata': if (e.q > .8 || e.acro) S.effetto('stella', e.x, e.y, e.acro ? 170 : 125, .22, Math.random()); suona(170, .16, 'square', .16, 50); S.scuoti(e.q > .8 ? 11 : 5); S.sabbia(e.x, e.y, e.q > .8 ? 12 : 5, '#fff', 1, .3); if (e.forza > .9) { S.scuoti(13); S.sabbia(e.x, e.y, 10, '#e02b2b', 1.2, .3); } if (e.acro) { S.scuoti(14); S.sabbia(e.x, e.y, 14, '#ffe100', 1.3, .3); } if (e.q > .8 || e.acro || e.forza > .9) { S.scrivi(e.acro ? tr('Acrobazia!') : e.forza > .9 ? tr('Cannonata!') : tr('Schiacciata!'), e.x, e.y + 60, 27, e.forza > .9 && !e.acro ? '#ff7a1a' : '#ffe100'); fermo = .05; } break;
       case 'pallonetto': suona(520, .16, 'sine', .15, 380); S.scrivi(tr('Pallonetto'), e.x, e.y + 50, 22); break;
       case 'capriola': suona(420, .22, 'sine', .13, 980); S.sabbia(e.x, e.y + 20, 8, '#fff', .7, .1); break;
@@ -154,11 +154,12 @@
   function schermo(html, trasparente = false) { velo = trasparente; $('palco').innerHTML = html; S9.disegnaPose($('palco'), Scena.img); $('menu').hidden = false; for (const i of ['tasti', 'alto', 'pausa', 'leva']) $(i).hidden = true; ridisegna = null; }
   let ridisegna = null;
   const fuoco = f => { const id = document.activeElement?.id; f(); if (id) $(id)?.focus({ preventScroll: true }); ridisegna = () => fuoco(f); };
-  function home() { stato = 'menu'; fuoco(() => schermo(S9.home({ torneo, coppia: torneo ? torneo.coppia : mia, aiuti, suoni, nuovo: leggi('lezione', '0') === '0' }))); }
+  const anticipa = (a, b) => { Scena.squadre([a, b]).catch(() => {}); };      // carica in silenzio chi sta per giocare
+  function home() { stato = 'menu'; torneo ? anticipa(torneo.coppia, torneo.offerte ? [] : torneo.nemici[Torneo.possibili(torneo)[0]]) : anticipa(mia, altri); fuoco(() => schermo(S9.home({ torneo, coppia: torneo ? torneo.coppia : mia, aiuti, suoni, nuovo: leggi('lezione', '0') === '0' }))); }
   function scelta(t) { perTorneo = t; guarda = mia[posto]; if (altri.some(k => mia.includes(k))) aCaso(); vediScelta(); }
-  const vediScelta = () => fuoco(() => schermo(S9.scelta({ torneo: perTorneo, mia, guarda, posto, altri, livello, NOMI })));
+  const vediScelta = () => { anticipa(mia, perTorneo ? [] : altri); fuoco(() => schermo(S9.scelta({ torneo: perTorneo, mia, guarda, posto, altri, livello, NOMI }))); };
   async function mappa() { if (!await prepara([torneo.coppia, []])) return; stato = 'menu'; if (torneo.offerte) return scegliPotere(); const v = Torneo.possibili(torneo); if (!v.includes(isola)) isola = v[0]; vediMappa(); }
-  const vediMappa = () => fuoco(() => schermo(S9.mappa({ t: torneo, scelta: isola })));
+  const vediMappa = () => { anticipa([], torneo.nemici[isola]); fuoco(() => schermo(S9.mappa({ t: torneo, scelta: isola }))); };
   function scegliPotere() { potere = torneo.offerte[0]; vediPoteri(); }
   const vediPoteri = () => fuoco(() => schermo(S9.poteri({ t: torneo, scelto: potere })));
   function nuovoTorneo() { torneo = Torneo.nuovo(mia); isola = 0; segna(); mappa(); }
@@ -189,7 +190,7 @@
     const io = ++turno; if (!await prepara(o.tipi) || io !== turno) return;
     gara = { livello: o.livello, tipi: o.tipi, poteri: o.poteri, set: o.set, isola: o.isola };
     g = nuovaPartita({ dx: o.livello, aiuti, tipi: o.tipi, poteri: o.poteri, set: o.set, punti: o.punti, serve: o.serve });
-    Scena.pulisci(); Scena.dimentica(); resto = fermo = 0; vista(); prec = {};
+    Scena.libera([[...o.tipi[0], ...mia], o.tipi[1]]); Scena.pulisci(); Scena.dimentica(); resto = fermo = 0; vista(); prec = {};
     $('facce0').innerHTML = o.tipi[0].map(k => S9.faccia(k, 0, 46)).join(''); $('facce1').innerHTML = o.tipi[1].map(k => S9.faccia(k, 1, 46)).join('');
   }
   function pausa() {
@@ -261,5 +262,5 @@
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => ({ torneo, ...(lezione < 0 && (stato === 'gioca' || stato === 'pausa') ? { gara, punti: g.punti, serve: g.serve } : {}) }));
   hot?.ready ? hot.ready(avvia) : avvia(hot?.data ?? {});
-  window.volleyProva = { get g() { return g; }, get stato() { return stato; }, get torneo() { return torneo; }, get gara() { return gara; } };
+  window.volleyProva = { evento, get g() { return g; }, get stato() { return stato; }, get torneo() { return torneo; }, get gara() { return gara; } };
 }

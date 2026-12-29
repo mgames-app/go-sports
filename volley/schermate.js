@@ -7,7 +7,7 @@ const Schermate = (() => {
   const bt = (id, testo, x, y, w, h, extra = '', arg = '') => `<button class="bt t ${extra}" id="${id}" data-fa="${id}" data-arg="${arg}" style="${box(x, y, w, h)}"><span>${testo}</span></button>`;
   const fascia = (x, w, col, extra = '') => `<div class="fascia" style="left:${x}px;width:${w}px;background:${col};${extra}"></div>`;
   const righe = 'repeating-linear-gradient(90deg,#fff0 0 30px,#ffffff12 30px 35px)';
-  const grande = (k, viola, stile) => `<img src="img-0391e2d0/grande-${k}-${viola ? 'viola' : 'rosso'}.webp" alt="" style="${stile}">`;
+  const grande = (k, viola, stile) => `<img src="img-0d49d996/grande-${k}-${viola ? 'viola' : 'rosso'}.webp" alt="" style="${stile}">`;
   const barre = v => [0, 1, 2, 3, 4].map(j => `<i class="tacca${j < v ? ' piena' : ''}"></i>`).join('');
   // figura presa dai fotogrammi già caricati
   function posa(k, n, x, y, h, stile = '') { const f = FOTO[k][n], z = h / f.h; return `<canvas class="posa" data-k="${k}" data-n="${n}" width="${f.w}" height="${f.h}" style="left:${x - f.w * z / 2}px;top:${y - h}px;width:${f.w * z}px;height:${h}px;${stile}"></canvas>`; }
@@ -26,7 +26,7 @@ const Schermate = (() => {
     const T = TIPI[guarda], M = MOSSE[T.mossa];
     return `${fascia(-900, 1310, '#e02b2b')}${fascia(-900, 1310, righe)}${fascia(410, 130, '#17131f')}${fascia(540, 1400, '#5a2bb0')}${fascia(540, 1400, righe)}
     ${grande(mia[1], 0, `left:176px;top:46px;height:340px;${posto === 1 ? '' : 'filter:brightness(.8)'}`)}${grande(mia[0], 0, `left:14px;top:58px;height:340px;${posto === 0 ? '' : 'filter:brightness(.8)'}`)}
-    ${torneo ? `<img src="img-0391e2d0/grande-oni-viola.webp" alt="" style="left:560px;top:30px;width:330px">` : grande(altri[1], 1, 'left:706px;top:58px;height:330px;transform:scaleX(-1);filter:brightness(.8)') + grande(altri[0], 1, 'left:600px;top:66px;height:330px;transform:scaleX(-1)')}
+    ${torneo ? `<img src="img-0d49d996/grande-oni-viola.webp" alt="" style="left:560px;top:30px;width:330px">` : grande(altri[1], 1, 'left:706px;top:58px;height:330px;transform:scaleX(-1);filter:brightness(.8)') + grande(altri[0], 1, 'left:600px;top:66px;height:330px;transform:scaleX(-1)')}
     <h2 class="t" id="titolo" style="left:18px;top:6px;font-size:23px">${coppia(mia)}</h2>
     <div class="t" style="right:16px;top:8px;font-size:18px;-webkit-text-stroke:6px #17131f;paint-order:stroke fill">${torneo ? tr('Torneo delle isole') : coppia(altri)}</div>
     <div class="t vs" style="left:384px;top:30px">VS</div>
@@ -46,7 +46,7 @@ const Schermate = (() => {
     const via = Torneo.possibili(t), qui = t.vinte.length ? t.vinte[t.vinte.length - 1] : -1, I = ISOLE[s], N = t.nemici[s], capo = I.capo;
     const strade = ISOLE.flatMap((i, a) => i.va.map(b => [a, b]));
     return `<div class="pieno" style="background:#2a1f66"></div>${fascia(-900, 1100, '#e02b2b')}${fascia(200, 460, righe)}
-    <div class="capo"><img src="img-0391e2d0/grande-oni-viola.webp" alt="" style="left:-118px;top:4px;width:440px"></div>
+    <div class="capo"><img src="img-0d49d996/grande-oni-viola.webp" alt="" style="left:-118px;top:4px;width:440px"></div>
     <svg width="844" height="390" viewBox="0 0 844 390" style="left:0;top:0;overflow:visible"><path d="M785-430L487 825" stroke="#ffe100" stroke-width="6"/>${[[150, 350], [250, 60], [520, 300], [380, 350], [250, 250]].map(([x, y]) => `<path d="M${x} ${y}l16-9 16 9 16-9" stroke="#fff5" stroke-width="4" fill="none"/>`).join('')}
     ${strade.map(([a, b]) => { const A = ISOLE[a], B = b === 7 ? { x: 650, y: 140 } : ISOLE[b], i = t.vinte.indexOf(a), f = i >= 0 && t.vinte[i + 1] === b, ora = a === qui && b === s; return `<path d="M${A.x} ${A.y}L${B.x} ${B.y}" stroke="${f || ora ? '#ffe100' : '#fff'}" stroke-width="${f || ora ? 9 : 5}" ${f ? '' : `stroke-dasharray="12 9" opacity="${ora ? 1 : .7}"`}/>`; }).join('')}
     ${ISOLE.slice(0, 7).map((i, n) => isola(i, TINTE[n], n === s)).join('')}</svg>

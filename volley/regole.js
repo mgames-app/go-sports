@@ -208,6 +208,7 @@ function colpisci(g, p, q, inp) {
   g.tocchiScambio++;
   Object.assign(b, { sq: s.i, tocchi: n, ultimo: p, attacco: false, fuoco: false, potente: false, cometa: 0 });
   const acro = p.doppio && alto;
+  const i0 = ideale(p); p.contatto = { x: b.x - i0.x, y: b.y - i0.y, t: 0 };      // solo per il disegno: porta le mani sulla palla
   p.armata = false; p.giro = 0; p.colpo = 0; p.attesa = .14; p.tenuto = false; ev.forza = forza;
   if (p.tuffo) ev.tuffo = true;
   if (alto) {
@@ -232,7 +233,7 @@ function colpisci(g, p, q, inp) {
     if (T.solo) p.stanco = R.stanco.dura;
     b.attacco = ev.tipo !== 'pallonetto' && ev.tipo !== 'cometa';
   } else {
-    p.posa = b.y > 135 ? 'alza' : 'bagher'; p.posaT = .28;
+    p.posa = n === 2 && !p.tuffo && b.y > 70 || b.y > 165 ? 'alza' : 'bagher'; p.posaT = .28; ev.alzata = b.alzata = n === 2 && p.posa === 'alza';
     ev.tipo = 'tocco';
     if ((eraCometa ? pulito < R.cometa.presa : eraFuoco && (liv ? Math.random() < R.difesa.travolge : pulito < R.difesa.fuoco)) && !p.magia && !T.salda) { lancia(b, b.x + L * (280 + Math.random() * 380), 0, 320); ev.tipo = 'travolto'; p.posa = 'travolto'; p.posaT = .45; p.tuffo = L; p.colpo = 0; p.aTerra = .45; p.vx = L * 620; }
     else if (bomba && (liv ? Math.random() < R.difesa.travolge : pulito < R.difesa.bomba) && !p.magia && !T.salda) { lancia(b, b.x + (Math.random() < .5 ? L : -L) * (260 + Math.random() * 300), 0, 300); ev.tipo = 'travolto'; }
@@ -585,7 +586,7 @@ function mura(g, p, corpo) {
   b.fuoco = false; b.attacco = false; b.sq = s.i; b.ultimo = null;
   if (pieno) { b.tocchi = 3; b.x = -L * 12; b.vx = -L * (130 + Math.random() * 270); b.vy = -130; b.potente = .12; if (grande) { b.vx = -L * (700 + Math.random() * 700); b.vy = -520; b.potente = R.battuta.difficoltaForte; } p.magia = null; s.stat.muri++; if (!grande) s.energia = Math.min(2, s.energia + .5); }
   else { b.tocchi = 0; b.x = L * 14; lancia(b, L * (200 + Math.random() * 300), 105, 440); }
-  p.posa = 'muro'; p.posaT = .3;
+  p.posa = 'muro'; p.posaT = .3; p.contatto = { x: b.x - (p.x - L * 34), y: b.y - (p.y + 158), t: 0, muro: true };
   volo(g, { tipo: pieno ? 'muro' : 'smorzata', x: b.x, y: b.y, p });
 }
 if (typeof module !== 'undefined') module.exports = { difficolta, mossa, EROI, TIPI, MOSSE, POTERI, tratti, R, nuovaPartita, passo, barra, consiglio, computer };
