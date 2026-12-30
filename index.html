@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:'Go Sports'})</script>
-<script src="aggiorna.js?v=3401b935" defer data-versione="69a4d47a" data-su=""></script>
+<script src="aggiorna.js?v=890d783b" defer data-versione="7c7241e4" data-su=""></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <style>
@@ -85,11 +85,11 @@ h1 img{display:block;height:clamp(84px,23vmin,170px);width:auto}
 .s h2,.s p,.s .via{z-index:2}
 .s img{--a:min(104cqh,58cqw);bottom:calc(var(--a)*-.13);height:var(--a);width:auto;pointer-events:none}
 .s img:nth-of-type(1){right:calc(var(--a)*.26);z-index:1}.s img:nth-of-type(2){right:calc(var(--a)*-.13)}
-.s img:only-of-type{--a:min(92cqh,56cqw);right:2cqw;bottom:2cqh}
+.s img:only-of-type{--a:min(80cqh,50cqw);right:2cqw;bottom:2cqh}
 a.s:hover,a.s:focus-visible{border-color:var(--sole);outline:0}a.s:active{filter:brightness(.9)}
 .s.no{background:var(--ink)}.s.no h2{color:#fff}.s.no p{color:var(--sole)}
 @container (max-height:170px){a.s p{display:none}}
-@media (orientation:portrait){#sport{grid-template-columns:1fr;grid-auto-rows:auto;align-content:start}.s,.s.largo{grid-column:auto;height:min(46vh,86vw)}.s.no{height:104px}}
+@media (orientation:portrait){#sport{grid-template-columns:1fr;grid-auto-rows:auto;align-content:start}.s,.s.largo{grid-column:auto;height:min(37vh,86vw)}.s.no{height:104px}}
 header{display:flex;justify-content:space-between;align-items:flex-start}
 #lingua{display:flex;transform:skewX(-10deg);border:4px solid var(--ink);background:var(--ink)}
 #lingua button{border:0;width:52px;height:44px;font:700 20px/1 "Barlow Condensed",sans-serif;color:#fff;background:none;cursor:pointer;touch-action:manipulation}
@@ -113,7 +113,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 <header><h1><img src="home/logo.webp" alt="Go Sports" width="800" height="513"></h1><div id="lingua" role="group" aria-label="Language"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="it" lang="it" aria-label="Italiano">IT</button></div></header>
 <main id="sport"></main>
 <script src="lingua.js?v=25c5539c"></script>
-<script src="sport.js?v=60e5d18a"></script>
+<script src="sport.js?v=a54369d9"></script>
 <script>
 {
   const q = document.getElementById('sport'), n = SPORT.length, L = c => Lingua.di(...c);
@@ -148,8 +148,8 @@ addEventListener('load', () => setTimeout(async () => {
   const prendi = u => fetch(u, { priority: 'low' }).then(r => r.blob()).catch(() => {});
   await Promise.all(["volley/lingua.js?v=d4496f63", "volley/fotogrammi.js?v=20cabb5a", "volley/regole.js?v=bc98fb29", "volley/torneo.js?v=aae1838e", "volley/scena.js?v=e6a8a19a", "volley/schermate.js?v=cc62d440", "volley/online.js?v=8dd12a29", "volley/gioco.js?v=05db98bc", "volley/img-0d49d996/facce.avif", "volley/img-0d49d996/baia.avif", "volley/img-0d49d996/palla.avif", "volley/img-0d49d996/sabbia.avif", "volley/img-0d49d996/mano.avif", "volley/img-0d49d996/fumo.avif", "volley/img-0d49d996/stella.avif", "volley/img-0d49d996/scoppio.avif", "volley/img-0d49d996/fuoco.avif", "volley/img-0d49d996/cometa.avif"].map(prendi));
   for (const k of c) if (/^[a-z]+$/.test(k)) await prendi(`volley/img-0d49d996/${k}-rosso.avif`);
-  // poi i pezzi pesanti del kart, uno alla volta
-  for (const u of ["kart/three.min.js?v=f34446bf", "kart/modelli-mondo.js?v=15c1e3e2", "kart/modelli-kart2.js?v=3f203246", "kart/seduto-dati.js?v=852437c4"]) await prendi(u);
+  // poi kart e hockey, uno alla volta
+  for (const u of ["kart/three.min.js?v=f34446bf", "kart/modelli-mondo.js?v=15c1e3e2", "kart/modelli-kart2.js?v=3f203246", "kart/seduto-dati.js?v=852437c4", "hockey/comandi.js?v=fc645311", "hockey/lingua.js?v=e57ae99d", "hockey/figure-hockey.js?v=bd466156", "hockey/figure.js?v=5e434c59", "hockey/regole.js?v=c24dec14", "hockey/coppa.js?v=a2b60259", "hockey/effetti.js?v=c94384eb", "hockey/scena.js?v=c8922c60", "hockey/gioco.js?v=d617e840", "hockey/comune.js?v=b0880f40", "hockey/img-ce1d88b4/facce.avif", "hockey/img-ce1d88b4/stella.avif", "hockey/img-ce1d88b4/fumo.avif", "hockey/img-ce1d88b4/fuoco.avif", "hockey/img-ce1d88b4/h-volpe-rosso.avif", "hockey/img-ce1d88b4/h-gorilla-rosso.avif", "hockey/img-ce1d88b4/h-rana-rosso.avif", "hockey/img-ce1d88b4/h-rana-viola.avif"]) await prendi(u);
 }, 300));
 </script>
 </body></html>

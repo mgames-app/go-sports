@@ -2,7 +2,7 @@
 // Sullo stesso indirizzo ci sono altri giochi (POP!, Kill All): si toccano solo le copie «go-sports-».
 const PAGINE = 'go-sports-pagine-1', IMG = 'go-sports-immagini-1';
 // le cartelle delle immagini hanno il numero del contenuto nel nome: quando cambiano le figure cambia l'indirizzo
-const CARTELLE = ["volley/img-0d49d996", "kart/img-12ff76db"];
+const CARTELLE = ["volley/img-0d49d996", "kart/img-12ff76db", "hockey/img-ce1d88b4"];
 const fissa = u => /\/img-[0-9a-f]{8}\//.test(u);
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {

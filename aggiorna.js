@@ -1,7 +1,7 @@
 // Avviso piccolo quando online c'è una versione nuova. Vale per il menu e per gli sport; durante una partita (anche in pausa) aspetta.
 {
   const io = document.currentScript, MIA = io.dataset.versione, SU = io.dataset.su || './', T = (en, it) => { try { return localStorage.getItem('go-lingua') === 'it' ? it : en; } catch { return en; } };
-  const libero = () => { const g = window.volleyProva || window.kartProva; return !g || ['menu', 'fine'].includes(g.stato); };
+  const libero = () => { const g = window.volleyProva || window.kartProva || window.hockeyProva; return !g || ['menu', 'fine'].includes(g.stato); };
   let nuova = '', chiusa = '', ultimo = 0, giro = 0;
   const b = document.createElement('div'); b.id = 'aggiorna'; b.setAttribute('role', 'status'); b.hidden = true;
   b.innerHTML = '<span></span><button data-a="si"></button><button data-a="no"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="3"/></svg></button>';
@@ -19,7 +19,7 @@
     try { const [q, t] = (sessionStorage.getItem('gosports-aggiornata') || '').split(' '); if (nuova && q === nuova && Date.now() - t < 120000) { nuova = ''; ultimo = 0; } } catch {}
     if (nuova && !giro) giro = setInterval(vedi, 700); vedi();
   }
-  b.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'no') { chiusa = nuova; return vedi(); } try { sessionStorage.setItem('gosports-aggiornata', nuova + ' ' + Date.now()); } catch {} window.Attesa?.mostra({ testo: T('Updating', 'Aggiornamento in corso'), gira: !!window.volleyProva }); requestAnimationFrame(() => setTimeout(() => location.reload(), 30)); });
+  b.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; if (t.dataset.a === 'no') { chiusa = nuova; return vedi(); } try { sessionStorage.setItem('gosports-aggiornata', nuova + ' ' + Date.now()); } catch {} window.Attesa?.mostra({ testo: T('Updating', 'Aggiornamento in corso'), gira: !!document.getElementById('g') }); requestAnimationFrame(() => setTimeout(() => location.reload(), 30)); });
   document.addEventListener('visibilitychange', chiedi); addEventListener('online', chiedi); addEventListener('pageshow', chiedi); setInterval(chiedi, 180000);
   window.goAggiorna = { chiedi: () => { ultimo = 0; return chiedi(); } };
 }
