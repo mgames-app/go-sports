@@ -2,9 +2,11 @@
 // testa, schiena e ruote si spostano una rispetto all'altra. Due viste: d = da dietro, f = tre quarti davanti (muso a destra).
 const LARGA = 1.95, CG = 22, RG = 26, texturaDi = {}, forme = {};
 const tex = (f, che = 'kart') => texturaDi[che + f] ||= (() => { const t = trama(`${che}-${f}`); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })();
+// le tre misure dei personaggi: cresce o cala solo il corpo sopra le mani, sedile e kart restano uguali. x dal centro, u sopra le mani, in pixel dell'immagine; R = zona di passaggio
+const misuraPilota = (id, x, u, T = MISURE.kart, R = 40) => { const m = (T[id] ?? 1) - 1; return u <= 0 ? [x, u] : [x * (1 + m * Math.min(1, u / R)), u < R ? u + m * u * u / (2 * R) : u + m * (u - R / 2)]; };
 function formaFigura(id, v) { return forme[id + v] ||= (() => {
   const F = FIGURE[id][v], D = FIGURE[id].d, k = v === 'd' ? LARGA / F.larg : LARGA / D.larg * (D.basso / F.basso), z = new Uint8Array(dati64(F.z)), p = [], u = [], c = [], ix = [], cx = v === 'd' ? F.x0 + F.larg / 2 : F.w / 2;
-  for (let j = 0; j <= RG; j++) for (let i = 0; i <= CG; i++) { const X = Math.round(i / CG * (F.w - 1)), Y = Math.round(j / RG * (F.h - 1)); p.push(-(X - cx) * k, (F.basso - Y) * k, (z[j * (CG + 1) + i] / 200 - .2) * LARGA * .62); u.push(X / F.w, 1 - Y / F.h); c.push((X - cx) / F.larg, (F.basso - Y) / F.larg); }
+  for (let j = 0; j <= RG; j++) for (let i = 0; i <= CG; i++) { const X = Math.round(i / CG * (F.w - 1)), Y = Math.round(j / RG * (F.h - 1)); const h = F.larg * .441, [mx, mu] = v === 'd' ? misuraPilota(id, X - cx, F.basso - Y - h) : [X - cx, F.basso - Y - h]; p.push(-mx * k, (mu + h) * k, (z[j * (CG + 1) + i] / 200 - .2) * LARGA * .62); u.push(X / F.w, 1 - Y / F.h); c.push((X - cx) / F.larg, (F.basso - Y) / F.larg); }
   for (let j = 0; j < RG; j++) for (let i = 0; i < CG; i++) { const a = j * (CG + 1) + i, b = a + 1, d = a + CG + 1; ix.push(a, d, b, b, d, d + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('luogo', new THREE.Float32BufferAttribute(c, 2)); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 2.6); return g; })(); }
 function materiaFigura(id, v, pilota) {
@@ -23,7 +25,7 @@ const matBolla = new THREE.ShaderMaterial({ transparent: true, depthWrite: false
 const gBolla = new THREE.SphereGeometry(1, 24, 18), gOmbra = new THREE.PlaneGeometry(2.7, 3.1).rotateX(-Math.PI / 2);
 // solo il pilota, da mettere sul kart in 3D: stessa materia, ma si appoggia al sedile
 function formaPilota(id, v) { return forme['p' + id + v] ||= (() => { const F = PILOTA[id][v], k = LARGA / FIGURE[id].d.larg * (v === 'f' ? 1.04 : 1), z = new Uint8Array(dati64(F.z)), p = [], u = [], c = [], ix = [];
-  for (let j = 0; j <= RG; j++) for (let i = 0; i <= CG; i++) { const X = Math.round(i / CG * (F.w - 1)), Y = Math.round(j / RG * (F.h - 1)); p.push(-(X - F.cx) * k, (F.sedile - Y) * k, z[j * (CG + 1) + i] / 200 * LARGA * .55); u.push(X / F.w, 1 - Y / F.h); c.push((X - F.cx) / FIGURE[id].d.larg, .56 + (F.sedile - Y) / FIGURE[id].d.larg); }
+  for (let j = 0; j <= RG; j++) for (let i = 0; i <= CG; i++) { const X = Math.round(i / CG * (F.w - 1)), Y = Math.round(j / RG * (F.h - 1)); const [mx, mu] = misuraPilota(id, X - F.cx, F.sedile - Y, MISURE.kartF); p.push(-mx * k, mu * k, z[j * (CG + 1) + i] / 200 * LARGA * .55); u.push(X / F.w, 1 - Y / F.h); c.push((X - F.cx) / FIGURE[id].d.larg, .56 + (F.sedile - Y) / FIGURE[id].d.larg); }
   for (let j = 0; j < RG; j++) for (let i = 0; i < CG; i++) { const a = j * (CG + 1) + i, d = a + CG + 1; ix.push(a, d, a + 1, a + 1, d, d + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('luogo', new THREE.Float32BufferAttribute(c, 2)); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5, 0), 2.4); return g; })(); }
 const ASSE_VOL = new THREE.Vector3(0, .62, -.78).normalize();

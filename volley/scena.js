@@ -54,7 +54,7 @@ const Scena = (() => {
   // le pose non scattano: ogni valore insegue quello nuovo
   let dts = .016;
   const verso = (p, n, v, vel = 26) => p['_' + n] = p['_' + n] === undefined ? v : p['_' + n] + (v - p['_' + n]) * (1 - Math.exp(-dts * vel));
-  const piedi = f => f.h / PXU;
+  const piedi = f => alto(f);
   // Quale fotogramma mostrare adesso. dx, dy spostano la figura perché le mani arrivino sulla palla.
   function posa(g, p, f) {
     const b = g.palla, s = g.squadre[p.sq], aria = p.y > 0, T = (n, dx = 0, dy = 0) => ({ n, dx, dy }), mia = nostra(g, s) && b.ultimo !== p;
@@ -93,14 +93,14 @@ const Scena = (() => {
     if (p.posa === 'alza') return T('terra6', -10);
     if (p.posa === 'bagher') return T('terra4', -26);
     if (p.posa === 'grida') return { ...T('battuta4'), gira: Math.sin(tempo * 60) * .02 };
-    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / (PASSO[p.tipo] || 38)) % 8));
+    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / ((PASSO[p.tipo] || 38) * (MISURE.volley[p.tipo] ?? 1))) % 8));
     if (p.armata) return T('battuta4');
     if (g.fase === 'gioco' && attivoOra(g, p) && b.y < 340 && Math.abs(b.x - p.x) < 180) return toccaA(g, s) === 1 ? T('terra5', -14) : T('terra3', -18);
     if (p._botta > .35) return T('salto7');
     return T(g.fase === 'gioco' && !mia && b.sq !== p.sq && b.tocchi >= 2 ? 'terra2' : 'terra1');      // si abbassa quando sta per arrivare l'attacco
   }
   function figura(q, colore, alfa = 1) {
-    const F = FOTO[q.tipo][q.n], im = img[q.tipo + '-' + colore], w = F.w / PXU, h = F.h / PXU; if (!im) return; c.save(); c.globalAlpha = alfa;
+    const F = FOTO[q.tipo][q.n], im = img[q.tipo + '-' + colore], w = largo(F), h = alto(F); if (!im) return; c.save(); c.globalAlpha = alfa;
     c.translate(X(q.x), Y(q.y)); c.scale(q.f * k * GRANDE * q.sx, k * GRANDE * q.sy);
     if (q.centro) { c.translate(0, -CENTRO[q.tipo]); if (q.gira) c.rotate(q.gira); c.translate(-F.bx, -F.by); }
     else c.rotate(q.gira || 0), c.translate(q.dx + (F.ax || 0) - F.bx, q.testa ? -130 - F.ty : -h);
@@ -131,7 +131,7 @@ const Scena = (() => {
       const u = Math.min(1, p.grido / 1.2), x = X(p.x); c.strokeStyle = '#ffb13d'; c.lineCap = 'round'; c.globalAlpha = .9 * u; c.lineWidth = 5 * k; c.beginPath(); c.ellipse(x, oy + 4 * k, (62 + Math.sin(tempo * 10) * 6) * k, 13 * k, 0, 0, 7); c.stroke();
       for (let i = 0; i < 6; i++) { const h = (tempo * 1.7 + i * .37) % 1, a = x + (i - 2.5) * 25 * k, y = Y(p.y + 10 + h * 190); c.globalAlpha = (1 - h) * .85 * u; c.beginPath(); c.moveTo(a, y); c.lineTo(a, y - 34 * k); c.stroke(); } c.globalAlpha = 1;
     }
-    if (q.testa) { const F = FOTO[p.tipo][q.n]; q.y = Math.max(q.y, (F.h / PXU - 130 - F.ty) * GRANDE * q.sy); }      // allo stacco il piede spinge sulla sabbia, non ci entra dentro
+    if (q.testa) { const F = FOTO[p.tipo][q.n]; q.y = Math.max(q.y, (alto(F) - 130 - F.ty) * GRANDE * q.sy); }      // allo stacco il piede spinge sulla sabbia, non ci entra dentro
     // cambio di posa: un colpetto elastico invece dello scatto secco (niente doppie immagini)
     if (p._posa !== q.n) { if (p._posa && !(p._posa.startsWith('corsa') && q.n.startsWith('corsa')) && !q.centro) p._molla = 1; p._posa = q.n; }
     if (p._molla > .02) { p._molla *= Math.exp(-dts * 16); const e = 1 - p._molla * .055; q.sy *= e; q.sx /= e; }
@@ -151,7 +151,7 @@ const Scena = (() => {
     figura({ n: k9.fatto ? 'terra4' : 'terra3', tipo: p.tipo, x: k9.x, y: 0, f: -p.lato, dx: -18, sx: 1, sy: 1 }, COLORI[p.sq], .62 * u * dopo);
   }
   function lingua(g) {
-    const l = g.lingua; if (!l) return; const p = l.p, b = g.palla, bocca = [X(p.x - p.lato * 34 * GRANDE), Y(p.y + 148 * GRANDE)], u = Math.min(1, l.t / .1), x = bocca[0] + (X(b.x) - bocca[0]) * u, y = bocca[1] + (Y(b.y) - bocca[1]) * u;
+    const l = g.lingua; if (!l) return; const p = l.p, b = g.palla, bocca = [X(p.x - p.lato * 34 * GRANDE), Y(p.y + 148 * GRANDE * (MISURE.volley[p.tipo] ?? 1))], u = Math.min(1, l.t / .1), x = bocca[0] + (X(b.x) - bocca[0]) * u, y = bocca[1] + (Y(b.y) - bocca[1]) * u;
     for (const [w, col] of [[20, INK], [13, '#ff6f91']]) { c.strokeStyle = c.fillStyle = col; c.lineWidth = w * k + 1; c.lineCap = 'round'; c.beginPath(); c.moveTo(...bocca); c.quadraticCurveTo((bocca[0] + x) / 2, Math.min(bocca[1], y) - 30 * k * (1 - u), x, y); c.stroke(); c.beginPath(); c.arc(x, y, (w * .9 + 3) * k, 0, 7); c.fill(); }
   }
   function onda(g) {
@@ -180,7 +180,7 @@ const Scena = (() => {
   function alzata(g) {
     const b = g.palla, s = g.squadre[b.sq] || g.squadre[0], p = s.g[s.attivo], prima = b.tocchi === 1 && b.vy < 0 && b.x * s.lato > 0 && p.y <= 30 && !p.tuffo && !g.lingua && !g.clone, dopo = b.tocchi === 2 && b.alzata && b.vy > 0;
     const v = g.fase === 'gioco' && !b.cometa && (prima || dopo) ? 1 : 0; su += (v - su) * (1 - Math.exp(-dts * 14));
-    if (prima) suMax = clamp(FOTO[p.tipo].terra6.h / PXU * GRANDE - 138, 40, 110);
+    if (prima) suMax = clamp(alto(FOTO[p.tipo].terra6) * GRANDE - 138, 40, 110);
   }
   function palla(v) {
     const r = R.palla * k, b = v.finta ? v : { ...v, y: rialza(v) };
