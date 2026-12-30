@@ -5,6 +5,8 @@
 // Il numero moltiplica la figura com'è negli atlanti di partenza. Personaggio nuovo: misurarlo, metterlo in una categoria e aggiungere il numero.
 const MISURE = {
   categoria: { gorilla: 'grande', panda: 'grande', oni: 'grande', ninja: 'normale', runa: 'normale', neve: 'normale', brace: 'normale', volpe: 'normale', gatto: 'normale', blu: 'piccolo', rana: 'piccolo', coniglio: 'piccolo' },
+  // il boss (oggi solo Oni quando è l'avversario finale) è fuori scala: la sua misura si moltiplica ancora per questo numero. Marco, 30/12: «i boss facciamoli più grandi». Se lo sceglie il giocatore resta grande e basta
+  boss: 1.25,
   // atlanti del volley e quelli ricavati da lì (minigolf, calcio): pose di gioco
   volley: { ninja: 1.09, runa: .94, volpe: .985, gatto: 1, blu: .97, rana: .93, coniglio: .945, gorilla: .93, panda: 1.01, oni: .95 },
   // fotogramma «scheda2» del volley, in piedi: è disegnato a una scala sua

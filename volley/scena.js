@@ -93,7 +93,7 @@ const Scena = (() => {
     if (p.posa === 'alza') return T('terra6', -10);
     if (p.posa === 'bagher') return T('terra4', -26);
     if (p.posa === 'grida') return { ...T('battuta4'), gira: Math.sin(tempo * 60) * .02 };
-    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / ((PASSO[p.tipo] || 38) * (MISURE.volley[p.tipo] ?? 1))) % 8));
+    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / ((PASSO[p.tipo] || 38) * misuraDi(p.tipo))) % 8));
     if (p.armata) return T('battuta4');
     if (g.fase === 'gioco' && attivoOra(g, p) && b.y < 340 && Math.abs(b.x - p.x) < 180) return toccaA(g, s) === 1 ? T('terra5', -14) : T('terra3', -18);
     if (p._botta > .35) return T('salto7');
@@ -151,7 +151,7 @@ const Scena = (() => {
     figura({ n: k9.fatto ? 'terra4' : 'terra3', tipo: p.tipo, x: k9.x, y: 0, f: -p.lato, dx: -18, sx: 1, sy: 1 }, COLORI[p.sq], .62 * u * dopo);
   }
   function lingua(g) {
-    const l = g.lingua; if (!l) return; const p = l.p, b = g.palla, bocca = [X(p.x - p.lato * 34 * GRANDE), Y(p.y + 148 * GRANDE * (MISURE.volley[p.tipo] ?? 1))], u = Math.min(1, l.t / .1), x = bocca[0] + (X(b.x) - bocca[0]) * u, y = bocca[1] + (Y(b.y) - bocca[1]) * u;
+    const l = g.lingua; if (!l) return; const p = l.p, b = g.palla, bocca = [X(p.x - p.lato * 34 * GRANDE), Y(p.y + 148 * GRANDE * misuraDi(p.tipo))], u = Math.min(1, l.t / .1), x = bocca[0] + (X(b.x) - bocca[0]) * u, y = bocca[1] + (Y(b.y) - bocca[1]) * u;
     for (const [w, col] of [[20, INK], [13, '#ff6f91']]) { c.strokeStyle = c.fillStyle = col; c.lineWidth = w * k + 1; c.lineCap = 'round'; c.beginPath(); c.moveTo(...bocca); c.quadraticCurveTo((bocca[0] + x) / 2, Math.min(bocca[1], y) - 30 * k * (1 - u), x, y); c.stroke(); c.beginPath(); c.arc(x, y, (w * .9 + 3) * k, 0, 7); c.fill(); }
   }
   function onda(g) {
