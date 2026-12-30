@@ -250,10 +250,8 @@ const Scena = (() => {
       if (e > .1 && !g.scuola) testo(tr('Batti quando il cerchio si chiude'), Math.max(200, X(-560)), Y(480), 18, '#fff');
     } else if (g.fase === 'battuta' && g.serve === 0 && io && !g.scenetta && !(g.scuola && g.scuola.salto)) {
       const x = Math.max(16, X(-715) - 60 * k), w = 240 * k + 60, y = Y(310), f = barra(g), Z = zone(g), [za, zz] = Z.giallo;
-      // il giallo lampeggia da quando la lineetta sta arrivando: c'è il tempo di prepararsi
-      const sale = (Math.max(0, g.t - .35) * gradino(g).barra) % 2 < 1, arriva = sale && f > za - gradino(g).barra * .5 && f < zz, acceso = arriva && (f > za || Math.sin(tempo * 32) > 0);
       c.fillStyle = INK; c.beginPath(); c.roundRect(x - 5, y - 5, w + 10, 28, 10); c.fill();
-      c.fillStyle = '#6fd6d2'; c.fillRect(x, y, w, 18); c.fillStyle = '#e02b2b'; c.fillRect(x, y, w * CORTA, 18); c.fillStyle = '#e02b2b'; c.fillRect(x + w * Z.fuori, y, w * (1 - Z.fuori), 18); c.fillStyle = '#ffe100'; c.fillRect(x + w * za, y, w * (zz - za), 18); if (acceso) { const s = f > za ? 8 : 5; c.fillStyle = INK; c.fillRect(x + w * za - s - 3, y - s - 3, w * (zz - za) + 2 * s + 6, 24 + 2 * s); c.fillStyle = f > za ? '#fff' : '#ffe100'; c.fillRect(x + w * za - s, y - s, w * (zz - za) + 2 * s, 18 + 2 * s); if (f > za) { c.fillStyle = '#ffe100'; c.fillRect(x + w * za - 3, y - 3, w * (zz - za) + 6, 24); } }
+      c.fillStyle = '#6fd6d2'; c.fillRect(x, y, w, 18); c.fillStyle = '#e02b2b'; c.fillRect(x, y, w * CORTA, 18); c.fillStyle = '#e02b2b'; c.fillRect(x + w * Z.fuori, y, w * (1 - Z.fuori), 18); c.fillStyle = '#ffe100'; c.fillRect(x + w * za, y, w * (zz - za), 18);
       c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(x + w * f - 4, y - 9, 8, 36, 4); c.fill(); c.stroke();
       if (!g.scuola) testo(tr('Batti sul giallo, o Lancia'), Math.max(150, x + w / 2 + 8), y - 18, 18, '#fff');
     }
