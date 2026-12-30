@@ -1,0 +1,88 @@
+// MONDO: strada, baia, portali rossi, ciliegi. Tutto nasce dalla forma in pista.js e dai modelli in modelli-mondo.js
+function caso32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const matLume = materia({ color: linC('#ffcf7a'), emissive: linC('#ff9a3a'), emissiveIntensity: .55 });
+const MODELLI_MONDO = {}; for (const q of geometrie(MONDO)) { const p = q.G.attributes.position.array; for (let i = 0; i < p.length; i++) p[i] /= SCALA; (MODELLI_MONDO[q.g] ||= []).push(q); }
+const pezzoUnico = n => unisci(MODELLI_MONDO[n].map(q => ({ G: q.G })));
+function creaMondo(scena, P, texLogo) {
+  const rnd = caso32(7), anim = [], M = P.MEZZA;
+  scena.fog = new THREE.Fog(linC('#a9dcf2'), 120, 520);
+  const cupola = new THREE.Mesh(new THREE.SphereGeometry(760, 20, 12), new THREE.ShaderMaterial({ side: 1, depthWrite: false, fog: false, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=p.y;vec3 a=vec3(.70,.89,.96),b=vec3(.36,.70,.95),c=vec3(.13,.50,.90);vec3 k=mix(a,b,smoothstep(.0,.16,h));gl_FragColor=vec4(mix(k,c,smoothstep(.14,.6,h)),1.);}' })); cupola.renderOrder = -1; cupola.frustumCulled = false; scena.add(cupola);
+  scena.add(new THREE.HemisphereLight('#eef6ff', '#b59a86', .8));
+  const sole = new THREE.DirectionalLight('#fff0d8', .92); sole.castShadow = true; sole.shadow.mapSize.set(1024, 1024); { const o = sole.shadow.camera; o.left = o.bottom = -44; o.right = o.top = 44; o.near = 10; o.far = 220; } sole.shadow.bias = -.0012; sole.shadow.normalBias = .06; scena.add(sole, sole.target);
+  const matTinta = materia({ orlo: .05, side: 2 });
+  // ---- nastri di strada a pezzi di 48 passi: si disegnano solo quelli inquadrati
+  const radice = c => { const k = linC(c); return [k.r, k.g, k.b].map(Math.sqrt); };
+  const C = { linea: radice('#f3ece6'), k1: radice('#d8342c'), k2: radice('#f6e8cd'), bordo: radice('#5da324'), nero: radice('#2b2530'), r1: radice('#ff9a2e'), r2: radice('#e0262c'), fianco: radice('#8f1a1f') };
+  const erba = (i, l) => { const k = .5 + .5 * Math.sin(i * .07 + l) * Math.cos(l * .3 + i * .031), a = radice('#7fc432'), b = radice('#66ad28'); return a.map((v, j) => v + (b[j] - v) * k); };
+  const pt = (i, lat, dy) => { const p = P.at(i); return [p.x - p.tz * lat, p.y + dy, p.z + p.tx * lat]; };
+  const texA = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#756a80'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 420; i++) { x.fillStyle = rnd() > .5 ? 'rgba(255,240,255,.05)' : 'rgba(40,25,55,.07)'; x.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 3, 14 + rnd() * 46); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; })();
+  const matAsf = new THREE.MeshLambertMaterial({ map: texA }), BL = 48;
+  function forma(q, extra) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); if (q.c.length) g.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 3)); if (extra) g.setAttribute('uv', new THREE.Float32BufferAttribute(extra, 2)); return g; }
+  const quad = (q, a, b, c, d, k) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1, giu = n[1] < 0; n = n.map(e => e / l * (giu ? -1 : 1)); (giu ? [a, c, b, b, c, d] : [a, b, c, b, d, c]).forEach(e => { q.p.push(...e); q.n.push(...n); if (k) q.c.push(...k); }); return giu; };
+  for (let b0 = 0; b0 < P.N; b0 += BL) {
+    const q = { p: [], n: [], c: [] }, A = { p: [], n: [], c: [] }, uv = [];
+    for (let i = b0; i < Math.min(P.N, b0 + BL); i++) {
+      const st = (l0, y0, l1, y1, c) => quad(q, pt(i, l0, y0), pt(i, l1, y1), pt(i + 1, l0, y0), pt(i + 1, l1, y1), c), b3 = (i >> 1) % 2;
+      const giu = quad(A, pt(i, -M, 0), pt(i, M, 0), pt(i + 1, -M, 0), pt(i + 1, M, 0)), v0 = i / 5.5, v1 = (i + 1) / 5.5; uv.push(...(giu ? [0, v0, 0, v1, 2, v0, 2, v0, 0, v1, 2, v1] : [0, v0, 2, v0, 0, v1, 2, v0, 2, v1, 0, v1]));
+      for (const s of [-1, 1]) { const k = b3 ? C.k1 : C.k2; st(s * M, .02, s * (M + .12), .2, k); st(s * (M + .12), .2, s * (M + 1.15), .22, k); st(s * (M + 1.15), .22, s * (M + 1.3), -.05, k); st(s * (M + 1.3), -.05, s * (M + 7), -.28, erba(i, s)); st(s * (M + 7), -.28, s * (M + 15), -3.4, C.bordo); st(s * (M - .85), .03, s * (M - .5), .03, C.linea); }
+      if (i % 6 < 3) st(-.13, .03, .13, .03, C.linea);
+    }
+    const m = new THREE.Mesh(forma(A, uv), matAsf), z = new THREE.Mesh(forma(q), matTinta); m.receiveShadow = z.receiveShadow = true; scena.add(m, z);
+  }
+  // scacchi del traguardo e rampa
+  { const q = { p: [], n: [], c: [] }, X = (s, lat, dy = 0) => { const c = P.centro(((s % P.L) + P.L) % P.L, lat); return [c.x, c.y + dy, c.z]; };
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 16; k++) quad(q, X(r, -M + k, .04), X(r, -M + k + 1, .04), X(r + 1, -M + k, .04), X(r + 1, -M + k + 1, .04), (r + k) % 2 ? C.nero : C.k2);
+    for (const r of P.rampe) { const n = 8, h = j => r.alt * (j / n) ** 1.4 + .05; for (let j = 0; j < n; j++) { const s0 = r.da + j / n * (r.a - r.da), s1 = r.da + (j + 1) / n * (r.a - r.da), w = r.mezza; quad(q, X(s0, -w, h(j)), X(s0, w, h(j)), X(s1, -w, h(j + 1)), X(s1, w, h(j + 1)), j % 2 ? C.r1 : C.r2); for (const l of [-w, w]) quad(q, X(s0, l, 0), X(s0, l, h(j)), X(s1, l, 0), X(s1, l, h(j + 1)), C.fianco); } quad(q, X(r.a, -r.mezza, 0), X(r.a, r.mezza, 0), X(r.a, -r.mezza, h(n)), X(r.a, r.mezza, h(n)), C.fianco); }
+    const m = new THREE.Mesh(forma(q), matTinta); m.receiveShadow = m.castShadow = true; scena.add(m); }
+  // piastre turbo
+  const fre = document.createElement('canvas'); fre.width = fre.height = 64; { const x = fre.getContext('2d'); x.fillStyle = '#12b9ea'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(6, 40); x.lineTo(32, 12); x.lineTo(58, 40); x.lineTo(58, 58); x.lineTo(32, 32); x.lineTo(6, 58); x.fill(); }
+  const tf = new THREE.CanvasTexture(fre); tf.wrapS = tf.wrapT = THREE.RepeatWrapping; tf.encoding = THREE.sRGBEncoding; tf.repeat.set(2, 2); anim.push(t => tf.offset.y = -t * 1.6 % 1);
+  const metti = (lat, s) => P.centro(((s % P.L) + P.L) % P.L, lat);
+  for (const p of P.piastre) { const [A, B, D, E] = [[-2.4, 0], [2.4, 0], [-2.4, 5], [2.4, 5]].map(([l, d]) => metti(p.lat + l, p.s + d)), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([A, B, D, E].flatMap(q => [q.x, q.y + .07, q.z]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 1, 2, 1, 3, 2]); scena.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tf, side: 2 }))); }
+
+  // ---- terreno: colline verso l'interno, spiaggia e mare in fondo al rettilineo
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of P.P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, MARE = z1 + 26, LATO = 760, SEG = 112;
+  const onda = (x, z) => 5 * Math.sin(x * .021 + 1) * Math.cos(z * .018) + 3 * Math.sin(x * .043 + z * .031) + 1.5 * Math.cos(z * .07 - x * .05);
+  const vicino = (x, z) => { let d = 1e9, p; for (let i = 0; i < P.N; i += 3) { const q = P.P[i], e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < d) { d = e; p = q; } } return { d: Math.sqrt(d), y: p.y }; };
+  const terra = (x, z, v = vicino(x, z)) => { const f = Math.min(1, Math.max(0, (v.d - M - 11) / 32)), k = f * f * (3 - 2 * f), riva = Math.min(1, Math.max(0, (z - MARE + 22) / 34)), fuori = Math.max(0, Math.hypot(x - cx, Math.min(0, z - cz)) - 190); let y = (v.y - 2.6) * (1 - k) + (onda(x, z) + 5 + fuori * .2 + Math.max(0, Math.sin(x * .03) * Math.cos(z * .027)) * fuori * .13) * k; const rr = riva * riva * (3 - 2 * riva); return y + (-9 - y) * rr; };
+  const quote = [];
+  { const g = new THREE.PlaneGeometry(LATO, LATO, SEG, SEG).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 3), a = linC('#7cc02f'), b = linC('#5b9f27'), d = linC('#9ad04a'), sab = linC('#f3dcab'), t = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz, y = terra(x, z); p.setXYZ(i, x, y, z); quote.push(y); t.copy(a).lerp(y > 9 ? d : b, Math.min(1, Math.abs(y - 9) / 26 + (Math.sin(x * .09) * Math.cos(z * .08) > .3 ? .35 : 0))); if (z > MARE - 30) t.lerp(sab, Math.min(1, Math.max(0, (2.2 - y) / 1.6))); c.set([t.r, t.g, t.b].map(Math.sqrt), i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, matTinta); m.receiveShadow = true; scena.add(m); }
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 700).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: linC('#2f9fdc') })); m.position.set(cx, -1.6, MARE + 340); scena.add(m); }
+
+  // ---- oggetti ripetuti, divisi in riquadri da 90 metri
+  // da / a: distanza dalla telecamera a cui la zona si vede (per passare alla forma leggera o sparire)
+  const zoneViste = [];
+  function semina(nome, lista, ombra = true, da = 0, a = 1e9) { for (const q of MODELLI_MONDO[nome]) { const g0 = q.G; g0.computeBoundingSphere(); const r0 = g0.boundingSphere.radius + g0.boundingSphere.center.length(), zone = {}; for (const e of lista) (zone[Math.floor(e.x / 90) + ',' + Math.floor(e.z / 90)] ||= []).push(e);
+    for (const L of Object.values(zone)) { const g = new THREE.BufferGeometry(); for (const a in g0.attributes) g.setAttribute(a, g0.attributes[a]); g.setIndex(g0.index); const c = new THREE.Vector3(); L.forEach(e => c.add(new THREE.Vector3(e.x, e.y, e.z))); c.divideScalar(L.length); let R = 0; const im = new THREE.InstancedMesh(g, q.m === 'lume' ? matLume : matFisso, L.length), o = new THREE.Object3D(); L.forEach((e, i) => { o.position.set(e.x, e.y, e.z); o.rotation.y = e.r || 0; e.sx ? o.scale.set(e.sx, e.sy, e.sz) : o.scale.setScalar(e.s || 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); R = Math.max(R, Math.hypot(e.x - c.x, e.y - c.y, e.z - c.z) + r0 * Math.max(e.s || 1, e.sx || 0, e.sy || 0)); }); g.boundingSphere = new THREE.Sphere(c, R); im.castShadow = ombra; im.frustumCulled = true; scena.add(im); if (da || a < 1e9) zoneViste.push({ im, c, da, a }); } } }
+  const presi = [], libero = (x, z, m, r) => { if (vicino(x, z).d < P.BORDO + m || presi.some(e => Math.hypot(e[0] - x, e[1] - z) < e[2] + r)) return false; presi.push([x, z, r]); return true; };
+  // altezza vera del terreno disegnato (triangoli della griglia), così niente resta sospeso
+  const giu = (x, z) => { const p = LATO / SEG, fx = (x - cx + LATO / 2) / p, fz = (z - cz + LATO / 2) / p, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, w = fz - j, h = (a, b) => quote[b * (SEG + 1) + a] ?? -9, A = h(i, j), B = h(i, j + 1), C = h(i + 1, j + 1), D = h(i + 1, j); return { x, z, y: (u + w < 1 ? A + (D - A) * u + (B - A) * w : C + (B - C) * (1 - u) + (D - C) * (1 - w)) - .15 }; };
+  const posto = (s, lat) => { const q = metti(lat, s); return { ...giu(q.x, q.z), a: q.a }; };
+  // portale del traguardo e viale dei portali
+  { const q = metti(0, 1); semina('torii', [{ x: q.x, y: q.y - .3, z: q.z, r: q.a, sx: 7.2, sy: 4, sz: 5 }]); if (texLogo) { const w = metti(0, -.9), l = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 4.23), new THREE.MeshBasicMaterial({ map: texLogo, transparent: true, side: 2 })); l.position.set(w.x, w.y + 10.4, w.z); l.rotation.y = q.a + Math.PI; scena.add(l); } }
+  { const L = []; for (let s = P.tunnel.da; s <= P.tunnel.a; s += 5.5) { const q = metti(0, s); L.push({ x: q.x, y: q.y - .3, z: q.z, r: q.a, sx: 6.7, sy: 2.9, sz: 3 }); } semina('torii', L); }
+  // staccionata rossa: un solo pezzo, scatole semplici
+  { const n = Math.floor(P.L / 4), passo = P.L / n, bx = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), rr = radice('#d8342c'), nn = C.nero, parti = [[0, .55, 0, .3, 1.3, .3, rr], [0, 1.25, 0, .4, .16, .4, nn], [0, .45, 2, .12, .16, 4.2, rr], [0, .92, 2, .12, .16, 4.2, rr]], q = { p: [], n: [], c: [] };
+    for (const [x, y, z, w, h, d, c] of parti) for (let i = 0; i < 36; i++) { q.p.push(bx.attributes.position.getX(i) * w + x, bx.attributes.position.getY(i) * h + y, bx.attributes.position.getZ(i) * d + z); q.n.push(bx.attributes.normal.getX(i), bx.attributes.normal.getY(i), bx.attributes.normal.getZ(i)); q.c.push(...c); }
+    const g = forma(q); g.setIndex([...Array(q.p.length / 3).keys()]); MODELLI_MONDO.recinto = [{ G: g, m: 'fisso' }]; const L = [];
+    for (let i = 0; i < n; i++) for (const l of [-1, 1]) { const a = metti(l * P.BORDO, i * passo), b = metti(l * P.BORDO, (i + 1) * passo), d = Math.hypot(b.x - a.x, b.z - a.z); L.push({ x: a.x, y: a.y - .3, z: a.z, r: Math.atan2(b.x - a.x, b.z - a.z), sx: 1, sy: 1, sz: d / 4.05 }); } semina('recinto', L, false); }
+  // lanterne accanto alla strada, bancarelle alla partenza, pagode
+  { const L = []; for (let i = 0; i < 46; i++) { const s = (i + .5) / 46 * P.L, l = i % 2 ? 1 : -1; if (P.rampe.some(r => Math.abs(s - r.a) < 14) || (s > P.tunnel.da - 6 && s < P.tunnel.a + 6)) continue; const q = metti(l * (P.BORDO + 1.6), s); presi.push([q.x, q.z, 1.5]); L.push({ x: q.x, y: q.y - 1, z: q.z, r: q.a + (l > 0 ? 0 : Math.PI), s: 1.9 }); } semina('lanterna', L, true, 0, 260); }
+  { const L = []; for (const [s, l] of [[-34, 1], [-24, 1], [-14, 1], [14, -1], [24, -1], [34, -1], [.31 * P.L, -1], [.33 * P.L, -1], [.57 * P.L, 1]]) { const q = posto(s, l * 20.5); if (!libero(q.x, q.z, 3, 4)) continue; L.push({ ...q, y: q.y + .4, r: q.a + (l > 0 ? Math.PI / 2 : -Math.PI / 2), s: 2.3 }); } semina('banco', L); }
+  { const L = []; for (const [s, l, k] of [[.075, 40, 6], [.24, -44, 5], [.50, 42, 6.5], [.62, -40, 5], [.80, 44, 6], [.93, 46, 5.5]]) { const q = posto(s * P.L, l); if (!libero(q.x, q.z, 9, 10)) continue; L.push({ ...q, r: q.a + .4, s: k }); } semina('pagoda', L); }
+  // cartelli freccia nelle curve strette
+  { const q = { p: [], n: [], c: [] }; const g0 = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), o = new THREE.Object3D(), v = new THREE.Vector3(), scat = (x, y, z, w, h, d, ry, rz, c) => { o.position.set(x, y, z); o.rotation.set(0, ry, rz, 'YXZ'); o.scale.set(w, h, d); o.updateMatrix(); const nm = new THREE.Matrix3().getNormalMatrix(o.matrix); for (let i = 0; i < 36; i++) { v.fromBufferAttribute(g0.attributes.position, i).applyMatrix4(o.matrix); q.p.push(v.x, v.y, v.z); v.fromBufferAttribute(g0.attributes.normal, i).applyMatrix3(nm).normalize(); q.n.push(v.x, v.y, v.z); q.c.push(...c); } }, sole2 = radice('#ffe100');
+    for (let i = 0; i < P.N; i += 7) { const c = P.at(i + 6).curva; if (Math.abs(c) < .024) continue; const w = metti(-Math.sign(c) * (P.BORDO + 1.2), i * P.PASSO), s = Math.sign(c); presi.push([w.x, w.z, 2]); scat(w.x, w.y + 2.1, w.z, 3.5, 2.1, .24, w.a, 0, sole2); scat(w.x, w.y + 2.1, w.z, 3.15, 1.75, .34, w.a, 0, radice('#22335c')); for (const y of [-1, 1]) for (const e of [-.7, .5]) scat(w.x - Math.cos(w.a) * s * e, w.y + 2.1 + y * .32, w.z + Math.sin(w.a) * s * e, 1.05, .32, .42, w.a, y * s * .75, sole2); }
+    const m = new THREE.Mesh(forma(q), matTinta); scena.add(m); }
+  // alberi, rocce, ciuffi
+  { const A = [], B = [], R = [], U = []; for (let t = 0; t < 6000 && A.length + B.length < 210; t++) { let x, z; if (A.length + B.length < 150) { const w = metti((rnd() < .5 ? -1 : 1) * (P.BORDO + 4 + rnd() * 30), rnd() * P.L); x = w.x; z = w.z; } else { x = cx + (rnd() - .5) * 520; z = cz + (rnd() - .5) * 520; } if (z > MARE - 14 || !libero(x, z, 3.4, 3)) continue; (Math.sin(x * .017 + 1) + Math.cos(z * .021) + (rnd() - .5) > .1 ? B : A).push({ ...giu(x, z), r: rnd() * 6.28, s: 2.1 + rnd() * 1.5 }); } for (const [n, L] of [['albero', A], ['ciliegio', B]]) { semina(n, L, true, 0, 95); semina(n + 'L', L, false, 95); }
+    for (let t = 0; t < 900 && R.length < 60; t++) { const w = metti((rnd() < .5 ? -1 : 1) * (P.BORDO + 3 + rnd() * 26), rnd() * P.L); if (w.z < MARE && libero(w.x, w.z, 2, 2)) R.push({ ...giu(w.x, w.z), r: rnd() * 6, s: 1 + rnd() * 1.7 }); } semina('roccia', R, false, 0, 230);
+    for (let i = 0; i < 260; i++) { const w = metti((i % 2 ? -1 : 1) * (M + 2.2 + rnd() * 2.8), rnd() * P.L); U.push({ x: w.x, y: w.y - .25, z: w.z, r: rnd() * 6, s: .6 + rnd() * .5 }); } semina('ciuffo', U, false, 0, 85); }
+  // monte innevato e nuvole
+  { const nb = materia({ fog: false, orlo: .05 }), m = new THREE.Mesh(pezzoUnico('monte'), nb); m.position.set(60, -20, z1 + 400); m.scale.set(75, 70, 75); scena.add(m); const g = pezzoUnico('nuvola'), nu = materia({ fog: false, orlo: .1, emissive: linC('#bcd8ea'), emissiveIntensity: .3 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, r = 300 + rnd() * 160, n = new THREE.Mesh(g, nu); n.position.set(cx + Math.cos(a) * r, 78 + rnd() * 70, cz + Math.sin(a) * r); n.rotation.y = -a + 1.57; n.scale.setScalar(16 + rnd() * 16); scena.add(n); } }
+  const DS = new THREE.Vector3(-46, 78, -42);
+  return { anim, sole, segui(p, cam) { for (const q of zoneViste) { const d = Math.hypot(q.c.x - cam.x, q.c.z - cam.z); q.im.visible = d >= q.da && d < q.a; } const k = .35, x = Math.round(p.x / k) * k, z = Math.round(p.z / k) * k; sole.target.position.set(x, p.y, z); sole.position.set(x + DS.x, p.y + DS.y, z + DS.z); cupola.position.set(p.x, 0, p.z); } };
+}

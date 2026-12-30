@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:'Go Sports'})</script>
-<script src="aggiorna.js?v=8d611b25" defer data-versione="641ae73e" data-su=""></script>
+<script src="aggiorna.js?v=3401b935" defer data-versione="69a4d47a" data-su=""></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <style>
@@ -80,11 +80,12 @@ h1 img{display:block;height:clamp(84px,23vmin,170px);width:auto}
 .s.largo{grid-column:span 2}
 .s>*{position:absolute;transform:skewX(6deg)}
 .s h2{left:20px;top:16px;font-size:clamp(26px,11cqmin,48px)}
-.s p{left:20px;margin:0;top:calc(22px + clamp(26px,11cqmin,48px));font-size:clamp(17px,6cqmin,24px);max-width:48%}
+.s p{left:20px;margin:0;top:calc(22px + clamp(26px,11cqmin,48px));font-size:clamp(17px,6cqmin,24px);max-width:42%}
 .s .via{left:20px;bottom:18px;background:var(--sole);color:var(--ink);font:400 clamp(18px,7cqmin,26px)/1 "Dela Gothic One",sans-serif;padding:.7em 1.3em;transform:skewX(-4deg)}
 .s h2,.s p,.s .via{z-index:2}
 .s img{--a:min(104cqh,58cqw);bottom:calc(var(--a)*-.13);height:var(--a);width:auto;pointer-events:none}
 .s img:nth-of-type(1){right:calc(var(--a)*.26);z-index:1}.s img:nth-of-type(2){right:calc(var(--a)*-.13)}
+.s img:only-of-type{--a:min(92cqh,56cqw);right:2cqw;bottom:2cqh}
 a.s:hover,a.s:focus-visible{border-color:var(--sole);outline:0}a.s:active{filter:brightness(.9)}
 .s.no{background:var(--ink)}.s.no h2{color:#fff}.s.no p{color:var(--sole)}
 @container (max-height:170px){a.s p{display:none}}
@@ -112,17 +113,17 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 <header><h1><img src="home/logo.webp" alt="Go Sports" width="800" height="513"></h1><div id="lingua" role="group" aria-label="Language"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="it" lang="it" aria-label="Italiano">IT</button></div></header>
 <main id="sport"></main>
 <script src="lingua.js?v=25c5539c"></script>
-<script src="sport.js?v=423c841c"></script>
+<script src="sport.js?v=60e5d18a"></script>
 <script>
 {
   const q = document.getElementById('sport'), n = SPORT.length, L = c => Lingua.di(...c);
-  q.style.setProperty('--col', 3);
+  const unoSolo = n === 2 && !SPORT[1].pronto; q.style.setProperty('--col', n === 2 && !unoSolo ? 2 : 3);
   function disegna() {
     document.documentElement.lang = Lingua.ora;
     for (const b of document.querySelectorAll('#lingua button')) b.setAttribute('aria-pressed', b.dataset.l === Lingua.ora);
-    // fino a due sport il primo occupa due colonne su tre; poi una griglia da tre
+    // due sport: metà e metà, oppure due terzi al primo se l'altro è in arrivo; poi una griglia da tre
     q.innerHTML = SPORT.map((s, i) => {
-      const largo = n === 2 && i === 0 ? ' largo' : '';
+      const largo = unoSolo && i === 0 ? ' largo' : '';
       return s.pronto
         ? `<a class="s${largo}" href="${s.id}/" style="--c:${s.colore}"><h2>${L(s.nome)}</h2><p>${L(s.sotto)}</p>${(s.figure || []).map(f => `<img src="home/${f}.webp" alt="">`).join('')}<span class="via">${Lingua.di('Play', 'Gioca')}</span></a>`
         : `<div class="s no${largo}"><h2>${L(s.nome)}</h2><p>${Lingua.di('Coming soon', 'In arrivo')}</p></div>`;
@@ -147,6 +148,8 @@ addEventListener('load', () => setTimeout(async () => {
   const prendi = u => fetch(u, { priority: 'low' }).then(r => r.blob()).catch(() => {});
   await Promise.all(["volley/lingua.js?v=d4496f63", "volley/fotogrammi.js?v=20cabb5a", "volley/regole.js?v=bc98fb29", "volley/torneo.js?v=aae1838e", "volley/scena.js?v=e6a8a19a", "volley/schermate.js?v=cc62d440", "volley/online.js?v=8dd12a29", "volley/gioco.js?v=05db98bc", "volley/img-0d49d996/facce.avif", "volley/img-0d49d996/baia.avif", "volley/img-0d49d996/palla.avif", "volley/img-0d49d996/sabbia.avif", "volley/img-0d49d996/mano.avif", "volley/img-0d49d996/fumo.avif", "volley/img-0d49d996/stella.avif", "volley/img-0d49d996/scoppio.avif", "volley/img-0d49d996/fuoco.avif", "volley/img-0d49d996/cometa.avif"].map(prendi));
   for (const k of c) if (/^[a-z]+$/.test(k)) await prendi(`volley/img-0d49d996/${k}-rosso.avif`);
+  // poi i pezzi pesanti del kart, uno alla volta
+  for (const u of ["kart/three.min.js?v=f34446bf", "kart/modelli-mondo.js?v=15c1e3e2", "kart/modelli-kart2.js?v=3f203246", "kart/seduto-dati.js?v=852437c4"]) await prendi(u);
 }, 300));
 </script>
 </body></html>
