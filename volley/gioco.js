@@ -266,7 +266,9 @@
   let prec = {};
   const cambia = (k, v, f) => { if (prec[k] !== v) { prec[k] = v; f(v); } };
   const tacche = document.querySelectorAll('.en b');
-  const scritta = (id, v) => { $(id).textContent = v; $(id).style.setProperty('--f', Math.min(1, 6.9 / Math.max(...v.split(' ').map(p => p.length)))); };      // le parole lunghe si stringono per stare nel tasto
+  // le parole larghe si stringono per stare nel tasto: conta la larghezza vera, non il numero di lettere
+  const righello = document.createElement('canvas').getContext('2d');
+  const scritta = (id, v) => { const e = $(id); e.textContent = v; righello.font = '100px ' + getComputedStyle(e).fontFamily; e.style.setProperty('--f', Math.min(1, 343 / Math.max(...v.split(' ').map(p => righello.measureText(p).width)))); };
   function pannello() {
     [0, 1].forEach(i => cambia('p' + i, g.punti[i], v => $('punti' + i).textContent = v));
     g.squadre.forEach((s, i) => [0, 1].forEach(n => cambia('e' + i + n, Math.round(clamp(s.energia - n, 0, 1) * 100), v => tacche[i * 2 + n].style.width = v + '%')));
@@ -278,6 +280,7 @@
     cambia('l', batte && !g.lancio ? tr('Lancia') : g.fase === 'gioco' && p.y > 40 && !p.doppio && nostra(g, s) ? tr('Capriola') : tr('Salta'), v => scritta('salta', v));
     cambia('c', batte ? tr('Batti') : aria && nostra(g, s) ? tr('Schiaccia') : tr('Forte'), v => scritta('colpisci', v));
     cambia('mo', aria && nostra(g, s) ? tr('Pallonetto') : tr('Morbido'), v => scritta('morbido', v));
+    cambia('tu', tr('Tuffo'), v => scritta('tuffo', v));
     cambia('mv', g.fase === 'battuta', v => $('morbido').classList.toggle('via', v));
     // il tasto si accende solo a palla in gioco: in battuta si guarda la barra, che lampeggia prima
     const ora = guida ? (guida.pronto && !guida.pausa ? ['', 'morbido', 'salta', 'colpisci'][guida.n] || '' : '') : aiuti && g.fase === 'gioco' ? consiglio(g, s) : '';

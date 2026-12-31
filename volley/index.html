@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Volley':'Loading Volley',gira:true})</script>
-<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="5b014b57" data-su="../"></script>
+<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="71bda5bf" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
 <style>
@@ -92,8 +92,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .tasto{position:absolute;border-radius:50%;color:#fff;font-size:16px;line-height:1.05;display:grid;place-items:center;text-align:center;border:4px solid #fff;opacity:.94;touch-action:none}
 .tasto.giu{transform:scale(.93);opacity:1}
 /* diamante comune agli altri giochi: sinistra Forte, destra Morbido, alto Tuffo, basso Salta; la mossa sta nell'angolo. --l lato, --x e --y centro del diamante, --p passo */
-#tasti{--u:clamp(.8px,.2564cqh,1px);--l:78;--dx:75;--giu:73;--p:66;--m:58;--ma:9;--mb:7}
-.tasto{width:calc(var(--l)*var(--u));height:calc(var(--l)*var(--u));font-size:calc(14*var(--f,1)*var(--u));background:var(--ink)}
+#tasti{--u:clamp(.8px,.2564cqh,1px);--l:78;--s:16;--dx:75;--giu:73;--p:66;--m:58;--ma:9;--mb:7}
+.tasto{width:calc(var(--l)*var(--u));height:calc(var(--l)*var(--u));font-size:calc(var(--s)*var(--f,1)*var(--u));background:var(--ink)}
 #colpisci{right:calc((var(--dx) + var(--p))*var(--u));bottom:calc(var(--giu)*var(--u));background:var(--rosso)}
 #morbido{right:calc((var(--dx) - var(--p))*var(--u));bottom:calc(var(--giu)*var(--u))}
 #tuffo{right:calc(var(--dx)*var(--u));bottom:calc((var(--giu) + var(--p))*var(--u))}
@@ -106,7 +106,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .ora{box-shadow:0 0 0 7px var(--sole);opacity:1}
 /* schermi bassi: stesso diamante ma raccolto, così la terra resta dov'era e il campo non si rimpicciolisce (misura in scena.js) */
 @container (max-height:479px){
-  .tasto{--l:66;--dx:65;--giu:61;--p:56;--m:48;--ma:6;--mb:5}
+  .tasto{--l:66;--s:14;--dx:65;--giu:61;--p:56;--m:48;--ma:6;--mb:5}
   #base{width:92px;height:92px}#pomo{width:44px;height:44px}
   .pc .tasto::after{bottom:-6px}
 }
@@ -186,5 +186,5 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 <script src="scena.js?v=2510fd91"></script>
 <script src="schermate.js?v=62fedc1f"></script>
 <script src="online.js?v=8dd12a29"></script>
-<script src="gioco.js?v=e43dbfbf"></script>
+<script src="gioco.js?v=6085d3ed"></script>
 </body></html>
