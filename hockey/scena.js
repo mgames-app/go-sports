@@ -101,6 +101,9 @@ const Scena = (() => {
   }
   // il disco si vede sulla pala: scarto solo del disegno, le regole non cambiano
   const PALA = { attesa: 126, spinta: 108, spinta2: 106, raccolta: 108, carica: 70 }; let scarto = 0, scartoT = 0;
+  // anello arancione sul disco quando è da prendere: libero o in mano agli avversari. Si disegna dopo le figure, così nessun corpo lo copre
+  let anello = null;
+  function segnaDisco() { if (!anello) return; const [x, y, r] = anello; anello = null; for (const [w, col] of [[5.5, INK], [3, '#ff9d1e']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.ellipse(x, y, r, r * .5, 0, 0, 7); c.stroke(); } }
   function disco(g) {
     const vero = g.disco, chi = vero.di, meta = chi && !chi.portiere ? chi.x + chi.f * (PALA[chi._n] ?? 90) * MISURE.hockey[chi.tipo] * boss(chi) * G / 1.2 - vero.x : 0; scarto += (meta - scarto) * (1 - Math.exp(-Math.min(.1, Math.abs(tempo - scartoT)) * (chi ? 16 : 9))); scartoT = tempo; if (Math.abs(vero.x) > R.lungo - 6) scarto = 0;
     const d = { ...vero, x: clamp(vero.x + scarto, Math.min(vero.x, R.raggio - R.lungo), Math.max(vero.x, R.lungo - R.raggio)) }, x = X(d.x, d.z), y = Y(d.z, d.y), r = 17 * k * S(d.z) + 2, v = Math.hypot(d.vx, d.vz);
@@ -108,8 +111,7 @@ const Scena = (() => {
     scia.forEach((q, i) => { const u = i / scia.length; c.globalAlpha = u * (q.f ? .8 : .45); c.fillStyle = q.f ? (i % 3 ? '#ff7a1a' : '#ffe100') : '#3a2d80'; c.beginPath(); c.ellipse(X(q.x, q.z), Y(q.z, q.y), r * (q.f ? 1.5 : .95) * u, r * (q.f ? 1.2 : .55) * u, 0, 0, 7); c.fill(); }); c.globalAlpha = 1;
     for (const f of g.finti) { c.globalAlpha = .8; c.fillStyle = INK; c.beginPath(); c.ellipse(X(f.x, f.z), Y(f.z, d.y), r, r * .6, 0, 0, 7); c.fill(); c.fillStyle = '#b98cff'; c.beginPath(); c.ellipse(X(f.x, f.z), Y(f.z, d.y) - r * .28, r * .95, r * .5, 0, 0, 7); c.fill(); } c.globalAlpha = 1;
     if (d.y > 2) ombra(d.x, d.z, 16, .4);
-    if (!(d.di && !d.di.sq) && g.fase === 'gioco') {      // libero o in mano agli avversari: è da prendere
-      const p = 1 + Math.sin(tempo * 4) * .05; c.strokeStyle = '#f2a51f'; c.lineWidth = 2; c.beginPath(); c.ellipse(X(d.x, d.z), Y(d.z), r * 2 * p, r * 1.05 * p, 0, 0, 7); c.stroke(); }
+    if (!(d.di && !d.di.sq) && g.fase === 'gioco') anello = [X(d.x, d.z), Y(d.z), r * (2.1 + Math.sin(tempo * 4) * .08)];
     c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - r * .1, r, r * .62, 0, 0, 7); c.stroke(); c.fillStyle = INK; c.beginPath(); c.ellipse(x, y, r, r * .6, 0, 0, 7); c.fill(); c.fillStyle = d.fuoco ? '#ff7a1a' : '#4a4163'; c.beginPath(); c.ellipse(x, y - r * .28, r * .95, r * .5, 0, 0, 7); c.fill();
   }
   function muro(s) { const x = -versoDi(s) * 700; for (let i = 2; i >= 0; i--) { const z = R.centro - R.porta - 34 + i * 76, a = P(x, z), b = P(x, z + 74), h = 150; via(c, [a, b, P(x, z + 74, h), P(x, z, h)]); c.closePath(); c.fillStyle = '#7fd8ffb8'; c.fill(); const L = versoDi(s) * 34; via(c, [a, P(x + L, z), P(x + L, z, h), P(x, z, h)]); c.closePath(); c.fillStyle = '#c9f1ffd0'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); via(c, [P(x, z, h), P(x + L, z, h), P(x + L, z + 74, h), P(x, z + 74, h)]); c.closePath(); c.fillStyle = '#f2fcff'; c.fill(); c.stroke(); } }
@@ -135,7 +137,7 @@ const Scena = (() => {
     vernice(g, dt); for (const v of [-1, 1]) porta(v, false);
     giri = giri.filter(q => (q.t += dt) < .4); 
     const io = g.auto ? null : g.p[g.attivo], cose = [...g.p.map(p => ({ z: p.z, f: () => giocatore(g, p, p === io, dt) })), ...g.portieri.map(q => ({ z: q.z, f: () => portiere(g, q, dt) })), { z: g.disco.di && !g.disco.di.portiere ? g.disco.di.z - 1 : g.disco.z, f: () => disco(g) }, ...[0, 1].filter(s => g.muro[s] > 0).map(s => ({ z: R.centro + 1, f: () => { if (g.muro[s] > .7 || Math.sin(tempo * 30) > 0) muro(s); } })), ...[-1, 1].map(v => ({ z: R.centro - R.porta, f: () => porta(v, true) }))];
-    cose.sort((a, b) => b.z - a.z).forEach(q => q.f()); mira(g, o);
+    cose.sort((a, b) => b.z - a.z).forEach(q => q.f()); segnaDisco(); mira(g, o);
     foto = foto.filter(q => (q.t += dt) < q.d); for (const q of foto) { const u = q.t / q.d, w = q.w * k * (.55 + .6 * Math.sqrt(u)), i = img[q.n]; c.save(); c.globalAlpha = Math.min(1, (1 - u) * 2); c.translate(X(q.x, q.z), Y(q.z, q.y)); c.rotate(q.a); c.drawImage(i, -w / 2, -w / 2, w, w * i.height / i.width); c.restore(); }
     neve = neve.filter(q => (q.t -= dt) > 0); for (const q of neve) { q.vy -= 900 * dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y = Math.max(0, q.y + q.vy * dt); c.globalAlpha = Math.min(1, q.t * 4); c.fillStyle = q.col; c.beginPath(); c.arc(X(q.x, q.z), Y(q.z, q.y), q.r * k, 0, 7); c.fill(); } c.globalAlpha = 1;
     if (g.fase === 'ingaggio' && !g.auto) { const m = (W - 78) / 2, x = m + Math.sin(tempo * 9) * 8, y = base + 68; testo(tr(g.oro ? 'Golden goal!' : 'Attack this way'), m, base + 38, 23, '#ffe100'); via(c, [[x - 46, y - 9], [x + 14, y - 9], [x + 14, y - 22], [x + 48, y], [x + 14, y + 22], [x + 14, y + 9], [x - 46, y + 9]]); c.closePath(); c.lineWidth = 8; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ffe100'; c.fill(); }
