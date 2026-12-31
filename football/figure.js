@@ -2,10 +2,10 @@
 // Le misure sono in "unità" del volley: un personaggio è alto circa 190 unità. scala = pixel dello schermo per unità.
 const Figure = (() => {
   const mis = t => GRANDEZZA[t], CENTRO = 92;      // tre grandezze come negli altri sport, scritte in figure-dati.js
-  const img = {}, PASSO = { rio: 38, ares: 38, argo: 40, luna: 38, kora: 38, vega: 38 };   // strada in unità per ogni fotogramma di corsa: i piedi non scivolano
-  const indirizzo = f => `img-256c4827/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, attese = {}; function una(f) { return img[f] ? Promise.resolve() : attese[f] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; delete attese[f]; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = indirizzo(f); }); }
+  const img = {}, PASSO = 38;   // strada in unità per ogni fotogramma di corsa: i piedi non scivolano
+  const indirizzo = f => `img-05e58bb6/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, attese = {}; function una(f) { return img[f] ? Promise.resolve() : attese[f] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; delete attese[f]; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = indirizzo(f); }); }
   function carica(nomi, avanti = () => {}) { let n = 0; return Promise.all(nomi.map(f => una(f).then(() => avanti(++n / nomi.length)))); }
-  const corsa = (tipo, strada) => 'corsa' + (1 + ((Math.floor(strada / PASSO[tipo] / mis(tipo)) % 8) + 8) % 8);
+  const corsa = (tipo, strada) => 'corsa' + (1 + ((Math.floor(strada / PASSO / mis(tipo)) % 8) + 8) % 8);
   // q: tipo, colore, n (fotogramma), x, y = piedi sullo schermo, scala, f = 1 guarda a destra, -1 a sinistra; facoltativi: gira (radianti), centro (gira intorno alla pancia), su (unità sopra terra), sx, sy, alfa
   function disegna(c, q) {
     const F = FIGURE[q.tipo][q.n], im = q.im || img[q.tipo + '-' + q.colore], m = q.meta || 1;      // im e meta: la stessa figura presa da una copia rimpicciolita
