@@ -1,7 +1,7 @@
 // Avviso piccolo quando online c'è una versione nuova. Vale per il menu e per gli sport; durante una partita (anche in pausa) aspetta.
 {
   const io = document.currentScript, MIA = io.dataset.versione, SU = io.dataset.su || './', T = (en, it) => { try { return localStorage.getItem('go-lingua') === 'it' ? it : en; } catch { return en; } };
-  const libero = () => { const g = window.volleyProva || window.kartProva || window.hockeyProva; return !g || ['menu', 'fine'].includes(g.stato); };
+  const libero = () => { const g = window.volleyProva || window.kartProva || window.hockeyProva || window.footballProva; return !g || ['menu', 'fine'].includes(g.stato); };
   let nuova = '', chiusa = '', ultimo = 0, giro = 0;
   const b = document.createElement('div'); b.id = 'aggiorna'; b.setAttribute('role', 'status'); b.hidden = true;
   b.innerHTML = '<span></span><button data-a="si"></button><button data-a="no"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="3"/></svg></button>';
