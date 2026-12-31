@@ -38,7 +38,7 @@ const Schermate = (() => {
     <div style="left:18px;top:284px;font-size:17px;line-height:1.25">${tr('Forte')}: ${tr(T.forte).toLowerCase()}<br>${tr('Debole')}: ${tr(T.debole).toLowerCase()}</div>
     <div style="left:18px;top:330px;width:300px;font-size:17px;line-height:1.15"><b style="color:#ffe100">${tr(M.nome)}</b> (${M.costo === 1 ? tr('1 tacca') : tr('2 tacche')}). ${tr(M.che)}</div>
     <div style="left:334px;top:257px">${STAT.map((n, i) => `<div style="${box(0, i * 25, 190, 22)}font-size:17px"><span style="left:0;top:0">${tr(n)}</span><span style="left:74px;top:4px;white-space:nowrap">${barre(T.barre[i])}</span></div>`).join('')}</div>
-    ${torneo ? `<div style="left:556px;top:258px;width:270px;font-size:17px;line-height:1.2">${tr('6 partite a 7 punti, 3 vite. Dopo ogni vittoria scegli un potere.')}</div>` : Object.entries(NOMI).map(([k, n], i) => bt('liv-' + k, tr(n[0]), 548 + i * 92, 256, 90, 46, 'piccolo ' + (k === livello ? 'acceso' : '')).replace(`data-fa="liv-${k}"`, `data-fa="liv" aria-pressed="${k === livello}"`).replace('data-arg=""', `data-arg="${k}"`)).join('')}
+    ${torneo ? `<div style="left:556px;top:258px;width:270px;font-size:17px;line-height:1.2">${tr('6 partite a 7 punti, 3 vite. Avversari diversi a ogni isola.')}</div>` : Object.entries(NOMI).map(([k, n], i) => bt('liv-' + k, tr(n[0]), 548 + i * 92, 256, 90, 46, 'piccolo ' + (k === livello ? 'acceso' : '')).replace(`data-fa="liv-${k}"`, `data-fa="liv" aria-pressed="${k === livello}"`).replace('data-arg=""', `data-arg="${k}"`)).join('')}
     ${bt('home', tr('Indietro'), 552, 318, 118, 54, 'scuro vetro')}${bt('pronti', tr('Pronti'), 682, 318, 146, 54)}`;
   }
 
@@ -55,21 +55,13 @@ const Schermate = (() => {
     ${ISOLE.slice(0, 7).map((i, n) => t.vinte.includes(n) ? n === qui ? '' : `<div class="t num" style="${box(i.x - 19, i.y - 25, 38, 34)}">${t.vinte.indexOf(n) + 1}</div>`
       : `<button class="isola${n === s ? ' vista' : ''}${via.includes(n) ? '' : ' lontana'}" id="isola-${n}" data-fa="isola" data-arg="${n}" aria-label="${tr(i.nome)}" style="${box(i.x - 54, i.y - 54, 108, 54)}">${t.nemici[n].map((k, j) => faccia(k, 1, 54, `left:${j * 48 - 1}px;top:-3px;transform:skewX(12deg)`)).join('')}</button>`).join('')}
     ${qui >= 0 && qui < 7 ? posa(t.coppia[1], 'corsa1', ISOLE[qui].x - 24, ISOLE[qui].y + 20, 84 * rispetto(t.coppia[1], 'corsa1')) + posa(t.coppia[0], 'corsa1', ISOLE[qui].x + 20, ISOLE[qui].y + 18, 80 * rispetto(t.coppia[0], 'corsa1')) : ''}
-    <h2 class="t" id="titolo" style="left:16px;top:8px;font-size:26px">${tr('Le isole')}</h2><div style="left:16px;top:44px;font-size:18px">${tr('Vite')}</div>${[0, 1, 2].map(i => `<i class="tacca grossa${i < t.vite ? ' piena' : ''}" style="position:absolute;left:${58 + i * 24}px;top:48px"></i>`).join('')}
-    ${t.poteri.length ? `<div style="left:16px;top:72px;width:150px;font-size:16px;line-height:1.15">${t.poteri.map(k => tr(POTERI[k].nome)).join('<br>')}</div>` : ''}
+    <h2 class="t" id="titolo" style="left:16px;top:8px;font-size:26px">${tr('Le isole')}</h2><div style="left:16px;top:44px;font-size:18px">${tr('Vite')}</div>${Array.from({ length: Math.max(3, t.vite) }, (_, i) => `<i class="tacca grossa${i < t.vite ? ' piena' : ''}" style="position:absolute;left:${58 + i * 24}px;top:48px"></i>`).join('')}
     <button class="tocca" id="isola-7" data-fa="isola" data-arg="7" aria-label="${tr('Isola del capo')}" style="${box(700, 120, 144, 130)}"></button>
     <div class="t" style="right:18px;top:246px;font-size:34px;color:#ffe100">Oni</div><div style="right:18px;top:284px;font-size:17px">${tr("L'isola del capo")}</div>
     <div class="cartello" style="${box(330, 308, 258, 70)}"></div>
     <div class="t" id="sfidanti" style="left:346px;top:312px;font-size:16px;white-space:nowrap">${capo ? tr('Oni, da solo contro due') : coppia(N)}</div>
-    <div style="left:342px;top:334px;font-size:16px;line-height:1.2;color:#ffe100;white-space:nowrap">${capo ? tr('Tocca tre volte di fila e a metà si infuria') : N.map(k => tr(TIPI[k].nome) + ': ' + tr(MOSSE[TIPI[k].mossa].nome)).join(', ')}<br><span style="color:#fff">${capo ? tr('A 9 punti. Dopo ogni tiro è lento') : tr('Premio: {0}', tr(PREMI[I.premio || 'potere']).toLowerCase())}</span></div>
+    <div style="left:342px;top:334px;font-size:16px;line-height:1.2;color:#ffe100;white-space:nowrap">${capo ? tr('Tocca tre volte di fila e a metà si infuria') : N.map(k => tr(TIPI[k].nome) + ': ' + tr(MOSSE[TIPI[k].mossa].nome)).join(', ')}<br><span style="color:#fff">${capo ? tr('A 9 punti. Dopo ogni tiro è lento') : I.premio ? tr('Premio: una vita') : tr('Partita a 7 punti')}</span></div>
     ${via.includes(s) ? bt('gioca', tr('Gioca'), 600, 316, 120, 54) : `<div style="${box(614, 326, 116, 40)}font-size:17px;line-height:1.1">${tr('Non ci sei<br>ancora arrivato')}</div>`}${bt('home', tr('Esci'), 736, 316, 92, 54, 'scuro vetro')}`;
-  }
-
-  const POSE = { roccia: 'salto4', molle: 'salto2', vento: 'corsa1', acciaio: 'salto8', falco: 'salto3', guanti: 'terra4', tuffo: 'terra7', bomba: 'battuta3', furia: 'battuta4', leggera: 'battuta5' };
-  function poteri({ t, scelto }) {
-    return `<div class="pieno" style="background:#17131f"></div>${t.offerte.map((k, i) => { const p = POTERI[k], e = t.coppia[i % 2], n = POSE[k], f = FOTO[e][n], h = Math.min(146, 200 * f.h / f.w); return `<button class="potere${scelto === k ? '' : ' spento'}" id="potere-${i}" data-fa="scegli" data-arg="${k}" aria-pressed="${scelto === k}" style="${box(8 + i * 266, 58, 296, 256, `background:${p.col}`)}">${posa(e, n, 158, 152, h)}<span class="sotto"></span><span class="t" style="left:36px;top:160px;font-size:18px;white-space:nowrap">${tr(p.nome)}</span><span style="left:30px;top:190px;font-size:18px;width:236px;line-height:1.1;text-align:left">${tr(p.su)}</span><span style="left:22px;top:226px;font-size:17px;color:#ffb3a8;width:236px;text-align:left">${tr('Ma: {0}', tr(p.giu).toLowerCase())}</span></button>`; }).join('')}
-    <h2 class="t" id="titolo" style="left:24px;top:10px;font-size:28px">${tr('Vittoria! Prendi un potere')}</h2><div style="right:24px;top:18px;font-size:19px;color:#ffe100">${t.daPrendere > 1 ? tr('Ne prendi due') : tr('Isole vinte: {0} di 6', t.vinte.length)}</div>
-    ${bt('prendi', tr('Prendi {0}', tr(POTERI[scelto].nome)), 252, 326, 340, 52)}`;
   }
 
   // esito o pausa: titolo, frase, pulsanti [id, testo, tipo]
@@ -82,17 +74,17 @@ const Schermate = (() => {
   }
   // quattro figure, ognuna con il tasto da premere
   function guida({ pc, coppia: [a, b] }) {
-    const Q = [[tr('Muovi'), a, 'corsa1', 'leva', tr('Frecce'), tr('Il compagno si sposta da solo.')], [tr('Colpisci'), b, 'terra4', 'colpisci', tr('X o J'), tr('Ricevi, alzi, schiacci. Se lo tieni, tiri più forte.')],
-      [tr('Salta'), a, 'salto4', 'salta', tr('Spazio'), tr('Per schiacciare o murare. Due volte: capriola.')], [tr('Mossa speciale'), b, 'battuta4', 'mossa', tr('C o K'), tr("Quando il tasto è giallo hai l'energia che serve.")]];
-    const tasto = { leva: 'background:#17131f55', colpisci: 'background:#e02b2b', salta: 'background:#17131f', mossa: 'background:#ffe100;color:#17131f;border-color:#17131f' };
+    const Q = [[tr('Muovi'), a, 'corsa1', 'leva', tr('Frecce'), tr('Il compagno si sposta da solo.')], [tr('Forte'), b, 'terra4', 'colpisci', tr('X o J'), tr('Schiacci in aria. Da terra tiri subito di là.')], [tr('Morbido'), a, 'terra3', 'morbido', tr('V o L'), tr('Passi al compagno. In aria è un pallonetto.')],
+      [tr('Tuffo'), b, 'terra7', 'tuffo', tr('F o I'), tr('Per le palle lontane. La palla va al compagno.')], [tr('Salta'), a, 'salto4', 'salta', tr('Spazio'), tr('Per schiacciare o murare. Due volte: capriola.')], [tr('Mossa speciale'), b, 'battuta4', 'mossa', tr('B o U'), tr("Quando il tasto è giallo hai l'energia che serve.")]];
+    const tasto = { leva: 'background:#17131f55', colpisci: 'background:#e02b2b', mossa: 'background:#ffe100;color:#17131f;border-color:#17131f' }, nero = 'background:#17131f';
     return `<div class="pieno" style="background:#5a2bb0"></div>${fascia(-900, 1330, '#e02b2b')}${fascia(-900, 1330, righe)}
     <h1 class="t" id="titolo" style="left:24px;top:12px;font-size:28px">${tr('Comandi')}</h1>${pc ? `<div style="right:24px;top:20px;font-size:18px">${tr('Esc: pausa. Vanno bene anche i tasti WASD.')}</div>` : ''}
-    ${Q.map(([t, k, n, tipo, chiave, s], i) => { const f = FOTO[k][n], h = Math.min(114, 118 * f.h / f.w), x = 20 + i * 204; return `<div class="scheda" style="${box(x + 4, 74, 188, 236)}"></div>
-    ${posa(k, n, x + (pc ? 98 : 72), 218, h)}
-    ${pc ? `<div class="capotasto t" style="${box(x + 98 - (chiave.length * 10 + 24) / 2, 226, chiave.length * 10 + 24, 32)}"><span>${chiave}</span></div>` : tipo === 'leva' ? `<div class="tondo" style="${box(x + 122, 150, 64, 64, tasto.leva)}"></div><div class="tondo" style="${box(x + 148, 167, 30, 30, 'background:#fff')}"></div>` : `<div class="tondo t" style="${box(x + 122, 150, 64, 64, tasto[tipo] + ';font-size:11px')}"><span>${tipo === 'mossa' ? tr('Mossa') : t}</span></div>`}
-    <div class="t" style="left:${x + 26}px;top:81px;font-size:16px;color:#ffe100;white-space:nowrap">${t}</div><div style="left:${x + 16}px;top:${pc ? 263 : 232}px;width:164px;font-size:${pc ? 16 : 17}px;line-height:1.1">${s}</div>`; }).join('')}
+    ${Q.map(([t, k, n, tipo, chiave, s], i) => { const f = FOTO[k][n], h = Math.min(88, 84 * f.h / f.w), x = 22 + i % 3 * 270, y = 60 + (i / 3 | 0) * 128; return `<div class="scheda" style="${box(x + 4, y, 256, 120)}"></div>
+    ${posa(k, n, x + 50, y + 110, h)}
+    ${pc ? `<div class="capotasto t" style="${box(x + 100, y + 32, chiave.length * 10 + 24, 28)}"><span>${chiave}</span></div>` : tipo === 'leva' ? `<div class="tondo" style="${box(x + 98, y + 42, 56, 56, tasto.leva)}"></div><div class="tondo" style="${box(x + 113, y + 57, 26, 26, 'background:#fff')}"></div>` : `<div class="tondo t" style="${box(x + 98, y + 42, 56, 56, (tasto[tipo] || nero) + ';font-size:' + (t.length > 6 ? 9 : 11) + 'px')}">${tipo === 'mossa' ? '<svg viewBox="0 0 24 24" width="32" style="position:static" aria-hidden="true"><path d="M13.500 1 4 13.500h6L8.500 23 20 9.500h-6.500L16 1z" fill="currentColor"/></svg>' : `<span>${t}</span>`}</div>`}
+    <div class="t" style="left:${x + 100}px;top:${y + 9}px;font-size:16px;color:#ffe100;white-space:nowrap">${t}</div><div style="left:${x + (pc ? 98 : 162)}px;top:${y + (pc ? 68 : 33)}px;width:${pc ? 152 : 92}px;font-size:${pc ? 16 : 15}px;line-height:1.08">${s}</div>`; }).join('')}
     ${bt('allenati', tr('Prova i colpi'), 24, 326, 210, 50)}${bt('impara', tr('Impara la battuta'), 250, 326, 220, 50, 'scuro')}${bt('home', tr('Indietro'), 676, 326, 144, 50, 'scuro')}`;
   }
   function disegnaPose(el, img) { for (const c of el.querySelectorAll('.posa')) { const f = FOTO[c.dataset.k][c.dataset.n], i = img[c.dataset.k + '-rosso']; if (i) c.getContext('2d').drawImage(i, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); } }
-  return { home, scelta, mappa, poteri, avviso, guida, disegnaPose, faccia };
+  return { home, scelta, mappa, avviso, guida, disegnaPose, faccia };
 })();

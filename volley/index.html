@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Volley':'Loading Volley',gira:true})</script>
-<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="d26c71a4" data-su="../"></script>
+<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="5b014b57" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
 <style>
@@ -91,17 +91,22 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #base{width:116px;height:116px;background:#17131f55;border:4px solid #fff}#pomo{width:52px;height:52px;background:#fff}
 .tasto{position:absolute;border-radius:50%;color:#fff;font-size:16px;line-height:1.05;display:grid;place-items:center;text-align:center;border:4px solid #fff;opacity:.94;touch-action:none}
 .tasto.giu{transform:scale(.93);opacity:1}
-#colpisci{right:16px;bottom:16px;width:100px;height:100px;background:var(--rosso)}
-#salta{right:126px;bottom:12px;width:84px;height:84px;background:var(--ink);font-size:15px}
-#speciale{right:28px;bottom:128px;width:78px;height:78px;background:var(--ink);font-size:13px;padding:2px}
-#speciale.no{opacity:.45}
+/* diamante comune agli altri giochi: sinistra Forte, destra Morbido, alto Tuffo, basso Salta; la mossa sta nell'angolo. --l lato, --x e --y centro del diamante, --p passo */
+#tasti{--u:clamp(.8px,.2564cqh,1px);--l:78;--dx:75;--giu:73;--p:66;--m:58;--ma:9;--mb:7}
+.tasto{width:calc(var(--l)*var(--u));height:calc(var(--l)*var(--u));font-size:calc(14*var(--f,1)*var(--u));background:var(--ink)}
+#colpisci{right:calc((var(--dx) + var(--p))*var(--u));bottom:calc(var(--giu)*var(--u));background:var(--rosso)}
+#morbido{right:calc((var(--dx) - var(--p))*var(--u));bottom:calc(var(--giu)*var(--u))}
+#tuffo{right:calc(var(--dx)*var(--u));bottom:calc((var(--giu) + var(--p))*var(--u))}
+#salta{right:calc(var(--dx)*var(--u));bottom:calc((var(--giu) - var(--p))*var(--u))}
+#morbido{transition:opacity .15s}#morbido.via{opacity:.45}
+#speciale{right:calc(var(--ma)*var(--u));bottom:calc(var(--mb)*var(--u));width:calc(var(--m)*var(--u));height:calc(var(--m)*var(--u));background:var(--ink);font-size:calc(12*var(--f,1)*var(--u));border-width:3px;padding:2px}
+#speciale::before{content:"";position:absolute;inset:-3px;border-radius:50%;padding:4px;background:conic-gradient(var(--sole) var(--e,0%),#fff6 0);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#speciale.no{border-color:#0000;color:#ffffffa0;background:#17131f99;opacity:1}#speciale.si::before{display:none}
 #speciale.si{background:var(--sole);color:var(--ink);border-color:var(--ink);opacity:1}
 .ora{box-shadow:0 0 0 7px var(--sole);opacity:1}
-/* schermi bassi: tasti più piccoli e in fila, sotto la linea di terra */
+/* schermi bassi: stesso diamante ma raccolto, così la terra resta dov'era e il campo non si rimpicciolisce (misura in scena.js) */
 @container (max-height:479px){
-  #colpisci{--t:clamp(74px,24cqh,88px);width:var(--t);height:var(--t);right:12px;bottom:8px;font-size:15px}
-  #salta{width:calc(clamp(74px,24cqh,88px)*.88);height:calc(clamp(74px,24cqh,88px)*.88);right:calc(clamp(74px,24cqh,88px) + 22px);bottom:8px;font-size:14px}
-  #speciale{width:calc(clamp(74px,24cqh,88px)*.8);height:calc(clamp(74px,24cqh,88px)*.8);right:calc(clamp(74px,24cqh,88px)*1.88 + 32px);bottom:8px;font-size:12px}
+  .tasto{--l:66;--dx:65;--giu:61;--p:56;--m:48;--ma:6;--mb:5}
   #base{width:92px;height:92px}#pomo{width:44px;height:44px}
   .pc .tasto::after{bottom:-6px}
 }
@@ -148,17 +153,17 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .num{background:#17131f;color:var(--sole);transform:skewX(-14deg);display:grid;place-items:center;font-size:19px}
 .isola{background:#5a2bb0;border:3px solid #17131f;transform:skewX(-12deg);overflow:hidden}.isola.vista{background:var(--sole);border-color:#fff}.isola.lontana:not(.vista){filter:brightness(.72)}
 .tocca{background:none}
-.potere{clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);color:#fff}.potere.spento{filter:brightness(.55)}
-.potere .sotto{left:0;top:150px;width:300px;height:110px;background:#17131fe0}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="g">
   <canvas id="c"></canvas>
   <div id="leva"><div id="base"></div><div id="pomo"></div></div>
   <div id="tasti">
+    <button class="tasto t" id="tuffo" data-tasto="F or I">Dive</button>
+    <button class="tasto t" id="morbido" data-tasto="V or L">Soft</button>
     <button class="tasto t" id="salta" data-tasto="Space">Jump</button>
-    <button class="tasto t" id="speciale" data-tasto="C or K">Dash</button>
-    <button class="tasto t" id="colpisci" data-tasto="X or J">Hit</button>
+    <button class="tasto t" id="speciale" data-tasto="B or U" aria-label="Special"><svg viewBox="0 0 24 24" width="58%" aria-hidden="true"><path d="M13.500 1 4 13.500h6L8.500 23 20 9.500h-6.500L16 1z" fill="currentColor"/></svg></button>
+    <button class="tasto t" id="colpisci" data-tasto="X or J">Power</button>
   </div>
   <div id="alto">
     <div class="sq" style="--c:var(--rosso)"><div class="facce" id="facce0"></div><div class="en"><i><b></b></i><i><b></b></i></div></div>
@@ -171,15 +176,15 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <p id="carico" class="t">Loading images</p>
   <div id="menu" hidden><div id="palco"></div></div>
 </div>
-<script src="lingua.js?v=d4496f63"></script>
+<script src="lingua.js?v=cdac8589"></script>
 <script src="fotogrammi.js?v=20cabb5a"></script>
-<script src="misure.js?v=ba86b67e"></script>
+<script src="misure.js?v=7d619854"></script>
 <script src="mani.js?v=058637d5"></script>
 <script src="grandezze.js?v=5861ecc5"></script>
-<script src="regole.js?v=bc98fb29"></script>
-<script src="torneo.js?v=aae1838e"></script>
-<script src="scena.js?v=b512ce66"></script>
-<script src="schermate.js?v=0a98ac2b"></script>
+<script src="regole.js?v=ec41aa4a"></script>
+<script src="torneo.js?v=37a36be2"></script>
+<script src="scena.js?v=2510fd91"></script>
+<script src="schermate.js?v=62fedc1f"></script>
 <script src="online.js?v=8dd12a29"></script>
-<script src="gioco.js?v=05db98bc"></script>
+<script src="gioco.js?v=e43dbfbf"></script>
 </body></html>

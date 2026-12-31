@@ -1,4 +1,3 @@
-// MISURE: le tre grandezze dei personaggi, uguali in tutti gli sport di Go Sports (richiesta di Marco, 30/12/2026).
 // Solo aspetto: velocità, forza, portata e quote dei colpi non cambiano.
 // Regola: si misura dai piedi alla cima del cranio, senza capelli, orecchie, ciuffi e corna, in piedi: piccolo 160, normale 180, grande 207 unità
 // (0,89 / 1 / 1,15). Poi si ritocca di pochi punti chi ha testa o spalle più larghe (Runa), perché conta la fisicità e non solo l'altezza.

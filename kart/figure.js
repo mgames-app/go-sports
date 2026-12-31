@@ -1,4 +1,3 @@
-// FIGURE: piloti e kart sono le immagini di Marco. Ogni immagine sta su una forma con un leggero rilievo: quando il kart gira,
 // testa, schiena e ruote si spostano una rispetto all'altra. Due viste: d = da dietro, f = tre quarti davanti (muso a destra).
 const LARGA = 1.95, CG = 22, RG = 26, texturaDi = {}, forme = {};
 const tex = (f, che = 'kart') => texturaDi[che + f] ||= (() => { const t = trama(`${che}-${f}`); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })();

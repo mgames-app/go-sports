@@ -9,7 +9,7 @@
   const inp = { x: 0, y: 0 }, tasti = {}, una = {}, giu = {};
 
   // testi scritti nella pagina, fuori dalle schermate
-  function fissi() { document.documentElement.lang = lingua; document.title = tr('Volley 2 contro 2'); $('pausa').setAttribute('aria-label', tr('Pausa')); $('esci').textContent = tr('Esci'); $('carico').textContent = tr('Carico le immagini'); $('salta').dataset.tasto = tr('Spazio'); $('speciale').dataset.tasto = tr('C o K'); $('colpisci').dataset.tasto = tr('X o J'); }
+  function fissi() { document.documentElement.lang = lingua; document.title = tr('Volley 2 contro 2'); $('pausa').setAttribute('aria-label', tr('Pausa')); $('esci').textContent = tr('Esci'); $('carico').textContent = tr('Carico le immagini'); $('salta').dataset.tasto = tr('Spazio'); $('speciale').dataset.tasto = tr('B o U'); $('morbido').dataset.tasto = tr('V o L'); $('tuffo').dataset.tasto = tr('F o I'); $('colpisci').dataset.tasto = tr('X o J'); }
   fissi();
 
   // --- schermo: col telefono in verticale il gioco si disegna girato ---
@@ -43,12 +43,12 @@
   $('leva').addEventListener('pointerup', lascia); $('leva').addEventListener('pointercancel', lascia);
 
   // --- tasti ---
-  for (const n of ['salta', 'colpisci', 'speciale']) {
+  for (const n of ['salta', 'colpisci', 'morbido', 'tuffo', 'speciale']) {
     const b = $(n);
     b.addEventListener('pointerdown', e => { e.preventDefault(); una[n] = true; giu[n] = true; b.classList.add('giu'); audio(); });
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => { b.classList.remove('giu'); giu[n] = false; });
   }
-  const MAPPA = { ArrowLeft: 'sx', KeyA: 'sx', ArrowRight: 'dx', KeyD: 'dx', ArrowUp: 'su', KeyW: 'su', ArrowDown: 'giu', KeyS: 'giu', Space: 'salta', KeyX: 'colpisci', KeyJ: 'colpisci', KeyC: 'speciale', KeyK: 'speciale' };
+  const MAPPA = { ArrowLeft: 'sx', KeyA: 'sx', ArrowRight: 'dx', KeyD: 'dx', ArrowUp: 'su', KeyW: 'su', ArrowDown: 'giu', KeyS: 'giu', Space: 'salta', KeyX: 'colpisci', KeyJ: 'colpisci', KeyV: 'morbido', KeyL: 'morbido', KeyF: 'tuffo', KeyI: 'tuffo', KeyC: 'salta', KeyK: 'salta', KeyB: 'speciale', KeyU: 'speciale' };
   // con mouse e tastiera si vedono i tasti e sparisce la leva; al primo tocco sullo schermo torna tutto da telefono
   const pc = v => radice.classList.toggle('pc', v);
   pc(matchMedia('(hover:hover) and (pointer:fine)').matches);
@@ -87,7 +87,7 @@
       case 'murone': suona(80, .35, 'square', .2, 200); S.scuoti(8); S.cinema(tr('Muro gigante!'), '#ffe100', e.x, 330); fermo = .16; break;
       case 'svanita': S.sabbia(e.x, e.y, 12, '#5ff0d0', .8, -.1); suona(900, .15, 'sine', .08, 300); break;
       case 'tocco': if (e.alzata) e.y += 90; suona(e.perfetto ? 420 : 300, .1, 'triangle', .28, 170); if (e.tuffo) { S.sabbia(e.x, 0, 16, '#ffe2a0', 1.3); S.scrivi(tr('Presa!'), e.x, e.y + 70, 26, '#5ff0d0'); } if (e.perfetto && mio) { S.scrivi(tr('Perfetto!'), e.x, e.y + 100, 22, '#ffe100'); S.sabbia(e.x, e.y, 6, '#fff', .7, .3); } break;
-      case 'schiacciata': if (e.q > .8 || e.acro) S.effetto('stella', e.x, e.y, e.acro ? 170 : 125, .22, Math.random()); suona(170, .16, 'square', .16, 50); S.scuoti(e.q > .8 ? 11 : 5); S.sabbia(e.x, e.y, e.q > .8 ? 12 : 5, '#fff', 1, .3); if (e.forza > .9) { S.scuoti(13); S.sabbia(e.x, e.y, 10, '#e02b2b', 1.2, .3); } if (e.acro) { S.scuoti(14); S.sabbia(e.x, e.y, 14, '#ffe100', 1.3, .3); } if (e.q > .8 || e.acro || e.forza > .9) { S.scrivi(e.acro ? tr('Acrobazia!') : e.forza > .9 ? tr('Cannonata!') : tr('Schiacciata!'), e.x, e.y + 60, 27, e.forza > .9 && !e.acro ? '#ff7a1a' : '#ffe100'); fermo = .05; } break;
+      case 'schiacciata': if (e.q > .8 || e.acro) S.effetto('stella', e.x, e.y, e.acro ? 170 : 125, .22, Math.random()); suona(170, .16, 'square', .16, 50); S.scuoti(e.q > .8 ? 11 : 5); S.sabbia(e.x, e.y, e.q > .8 ? 12 : 5, '#fff', 1, .3); if (e.acro) { S.scuoti(14); S.sabbia(e.x, e.y, 14, '#ffe100', 1.3, .3); } if (e.q > .8 || e.acro) { S.scrivi(e.acro ? tr('Acrobazia!') : tr('Schiacciata!'), e.x, e.y + 60, 27, '#ffe100'); fermo = .05; } break;
       case 'pallonetto': suona(520, .16, 'sine', .15, 380); S.scrivi(tr('Pallonetto'), e.x, e.y + 50, 22); break;
       case 'capriola': suona(420, .22, 'sine', .13, 980); S.sabbia(e.x, e.y + 20, 8, '#fff', .7, .1); break;
       case 'cometa': suona(140, .2, 'square', .2, 60); suona(400, .6, 'sine', .2, 2200, .05); S.scuoti(14); S.sabbia(e.x, e.y, 24, '#8fe3ff', 1.5, .1); S.cinema(tr('Cometa!'), '#8fe3ff', e.x, e.y); fermo = .3; break;
@@ -125,11 +125,11 @@
     { t: 'Battuta in salto, al rallentatore', d: 'Premi Lancia. Poi premi Batti quando il cerchio si chiude sulla palla.', lento: .4, serve: 1, salto: true, ok: e => e.salto && /buona|perfetta/.test(e.esito) },
     { t: 'Battuta in salto, velocità vera', d: 'Lancia, poi Batti a cerchio chiuso. Fanne due buone.', lento: 1, serve: 2, salto: true, ok: e => e.salto && /buona|perfetta/.test(e.esito) },
   ];
-  function prova(n) { lezione = n; fatte = 0; const p = PROVE[n]; g.scuola = p; g.lento = p.lento; ritenta = 0; preparaBattuta(g); $('esito').textContent = ''; $('tit').textContent = tr('{0} di {1}. {2}', n + 1, PROVE.length, tr(p.t)); $('cosa').textContent = tr(p.d); $('conta').textContent = '○'.repeat(p.serve); $('salta').hidden = !p.salto; }
+  function prova(n) { lezione = n; fatte = 0; const p = PROVE[n]; g.scuola = p; g.lento = p.lento; ritenta = 0; preparaBattuta(g); $('esito').textContent = ''; $('tit').textContent = tr('{0} di {1}. {2}', n + 1, PROVE.length, tr(p.t)); $('cosa').textContent = tr(p.d); $('conta').textContent = '○'.repeat(p.serve); $('salta').hidden = !p.salto; $('tuffo').hidden = $('morbido').hidden = true; }
   async function impara() { await inizia({ livello: 'facile', tipi: [mia, altri] }); $('alto').hidden = $('pausa').hidden = $('speciale').hidden = true; $('lezione').hidden = $('esci').hidden = false; prova(0); }
   function esci() { if (guida) return fineGuida(); fineLezione(); home(); }
   // --- prima partita: tre azioni con la palla che aspetta, poi si gioca davvero ---
-  const PASSI = [['Ricevi', 'Vai con la leva sotto la palla.', 'Vai sotto la palla con le frecce.'], ['Ricevi', 'Premi Colpisci quando il cerchio tocca la palla.'], ['Salta', 'Premi Salta quando il cerchio tocca la palla.'], ['Schiaccia', 'Ora sei in aria: premi Schiaccia.']];
+  const PASSI = [['Ricevi', 'Vai con la leva sotto la palla.', 'Vai sotto la palla con le frecce.'], ['Ricevi', 'Premi Morbido quando il cerchio tocca la palla.'], ['Salta', 'Premi Salta quando il cerchio tocca la palla.'], ['Schiaccia', 'Ora sei in aria: premi Schiaccia.']];
   let guida = null;      // { n: azione, dopo: cosa fare alla fine, pausa, finita }
   async function allenati(tipi, dopo) {
     if (!await inizia({ livello: 'facile', tipi }, true)) return;
@@ -154,14 +154,14 @@
   function ritmo(dt) {
     if (guida.pausa > 0 && (guida.pausa -= dt) <= 0) { if (guida.n === 4) { fineGuida(); return 0; } palleggio(); return 0; }
     const s = g.squadre[0], p = s.g[s.attivo], premuto = {}; if (guida.pausa > 0) { for (const n in una) delete una[n]; return .8; }
-    if (guida.n === 0) { delete una.salta; delete una.colpisci; if (Math.abs(p.x + 390) < 45) { Object.assign(g.palla, guida.ferma); guida.ferma = null; guida.n = 1; mostraPasso(); } return 1; }
-    const a = aiuto(g, s), v = guida.n === 2 ? 'salta' : 'colpisci'; guida.pronto = !!a && a.tasto === v && a.manca < .14;
+    if (guida.n === 0) { for (const n in una) delete una[n]; if (Math.abs(p.x + 390) < 45) { Object.assign(g.palla, guida.ferma); guida.ferma = null; guida.n = 1; mostraPasso(); } return 1; }
+    const a = aiuto(g, s), v = ['', 'morbido', 'salta', 'colpisci'][guida.n]; guida.pronto = !!a && a.tasto === v && a.manca < .14;
     if (guida.pronto) premuto[v] = una[v]; for (const n in una) if (!premuto[n]) delete una[n];
     return una[v] || p.colpo > 0 ? 1 : a && a.tasto === v && a.manca < .03 ? 0 : guida.n === 3 ? .5 : .6;
   }
   function fineGuida() { const d = guida.dopo; guida = null; salva('guida', 1); $('lezione').classList.remove('guida'); $('lezione').hidden = $('esci').hidden = true; $('speciale').hidden = false; $('esci').textContent = tr('Esci'); Scena.pulisci(); d(); }
   const partita = o => leggi('guida', '0') === '1' ? inizia(o) : allenati([mia, o.tipi[1]], () => inizia(o));
-  function fineLezione() { lezione = -1; $('lezione').hidden = $('esci').hidden = true; $('speciale').hidden = $('salta').hidden = false; Scena.pulisci(); }
+  function fineLezione() { lezione = -1; $('lezione').hidden = $('esci').hidden = true; for (const n of ['speciale', 'salta', 'tuffo', 'morbido']) $(n).hidden = false; Scena.pulisci(); }
   function giudica(e) {
     const p = PROVE[lezione], ok = e.tipo === 'servizio' && p.ok(e), ms = e.scarto ? tr('di {0} secondi', Math.abs(e.scarto).toFixed(2).replace('.', lingua === 'it' ? ',' : '.')) : '';
     let s;
@@ -181,7 +181,7 @@
   // --- schermate ---
   const S9 = Schermate, eroi = v => Array.isArray(v) && v.length === 2 && v[0] !== v[1] && v.every(k => EROI.includes(k));
   const dati = (k, d) => { try { return JSON.parse(leggi(k, 'null')) ?? d; } catch { return d; } };
-  let mia = dati('coppia'), altri, livello = NOMI[leggi('livello', '')] ? leggi('livello') : 'facile', torneo = dati('torneo'), posto = 0, guarda, perTorneo = false, isola = 0, potere = '', ultima = null;
+  let mia = dati('coppia'), altri, livello = NOMI[leggi('livello', '')] ? leggi('livello') : 'facile', torneo = dati('torneo'), posto = 0, guarda, perTorneo = false, isola = 0, ultima = null;
   if (!eroi(mia)) mia = ['volpe', 'panda']; if (!Torneo.valido(torneo)) torneo = null;
   const aCaso = () => { const l = EROI.filter(k => !mia.includes(k)), i = Math.random() * l.length | 0, a = l.splice(i, 1)[0]; altri = [a, l[Math.random() * l.length | 0]]; }; aCaso();
   let turno = 0, ancora = null;
@@ -190,18 +190,16 @@
   let ridisegna = null;
   const fuoco = f => { const id = document.activeElement?.id; f(); if (id) $(id)?.focus({ preventScroll: true }); ridisegna = () => fuoco(f); };
   const anticipa = (a, b) => { Scena.squadre([a, b]).catch(() => {}); };      // carica in silenzio chi sta per giocare
-  function home() { stato = 'menu'; torneo ? anticipa(torneo.coppia, torneo.offerte ? [] : torneo.nemici[Torneo.possibili(torneo)[0]]) : anticipa(mia, altri); fuoco(() => schermo(S9.home({ torneo, coppia: torneo ? torneo.coppia : mia, aiuti, suoni, nuovo: leggi('lezione', '0') === '0' }))); }
+  function home() { stato = 'menu'; torneo ? anticipa(torneo.coppia, torneo.nemici[Torneo.possibili(torneo)[0]]) : anticipa(mia, altri); fuoco(() => schermo(S9.home({ torneo, coppia: torneo ? torneo.coppia : mia, aiuti, suoni, nuovo: leggi('lezione', '0') === '0' }))); }
   function conferma() {      // ricominciare cancella i progressi: prima si dice che cosa si perde
-    const i = torneo.vinte.length, p = torneo.poteri.length;
-    schermo(S9.avviso({ titolo: tr('Ricominciare il torneo?'), sotto: tr('Perdi: {0} e {1}. Non si può annullare.', i === 1 ? tr('1 isola vinta') : tr('{0} isole vinte', i), p === 1 ? tr('1 potere') : tr('{0} poteri', p)), mia: torneo.coppia, tasti: [['riprenditorneo', tr('Continua il torneo')], ['azzera', tr('Ricomincia da zero'), 'scuro'], ['home', tr('Indietro'), 'scuro']] }));
+    const i = torneo.vinte.length;
+    schermo(S9.avviso({ titolo: tr('Ricominciare il torneo?'), sotto: i ? tr('Perdi: {0}. Non si può annullare.', i === 1 ? tr('1 isola vinta') : tr('{0} isole vinte', i)) : tr('Riparti dalla prima isola con 3 vite.'), mia: torneo.coppia, tasti: [['riprenditorneo', tr('Continua il torneo')], ['azzera', tr('Ricomincia da zero'), 'scuro'], ['home', tr('Indietro'), 'scuro']] }));
   }
   function comandi() { const vedi = () => fuoco(() => schermo(S9.guida({ pc: radice.classList.contains('pc'), coppia: mia }))); vedi(); Scena.squadre([mia, []]).then(() => stato === 'menu' && $('allenati') && vedi(), () => {}); }
   function scelta(t) { perTorneo = t; guarda = mia[posto]; if (altri.some(k => mia.includes(k))) aCaso(); vediScelta(); }
   const vediScelta = () => { anticipa(mia, perTorneo ? [] : altri); fuoco(() => schermo(S9.scelta({ torneo: perTorneo, mia, guarda, posto, altri, livello, NOMI }))); };
-  async function mappa() { ancora = mappa; const io = ++turno; if (!await prepara([torneo.coppia, []]) || io !== turno) return; stato = 'menu'; if (torneo.offerte) return scegliPotere(); const v = Torneo.possibili(torneo); if (!v.includes(isola)) isola = v[0]; vediMappa(); }
+  async function mappa() { ancora = mappa; const io = ++turno; if (!await prepara([torneo.coppia, []]) || io !== turno) return; stato = 'menu'; const v = Torneo.possibili(torneo); if (!v.includes(isola)) isola = v[0]; vediMappa(); }
   const vediMappa = () => { anticipa([], torneo.nemici[isola]); fuoco(() => schermo(S9.mappa({ t: torneo, scelta: isola }))); };
-  function scegliPotere() { potere = torneo.offerte[0]; vediPoteri(); }
-  const vediPoteri = () => fuoco(() => schermo(S9.poteri({ t: torneo, scelto: potere })));
   function nuovoTorneo() { torneo = Torneo.nuovo(mia); isola = 0; segna(); mappa(); }
   const AZIONI = {
     home, torneo: () => torneo && (torneo.vinte.length || torneo.vite < 3) ? conferma() : scelta(true), azzera: () => scelta(true), libera: () => scelta(false), riprenditorneo: mappa, impara, guida: comandi, allenati: () => allenati([mia, altri], home), riprovacarico: () => ancora?.(),
@@ -212,13 +210,13 @@
     liv: k => { livello = k; salva('livello', k); vediScelta(); },
     pronti: () => perTorneo ? nuovoTorneo() : partita({ livello, tipi: [mia, altri] }),
     isola: n => { isola = +n; vediMappa(); }, gioca: () => partita({ ...Torneo.gara(torneo, isola), isola }),
-    scegli: k => { potere = k; vediPoteri(); }, prendi: () => { Torneo.prendi(torneo, potere); segna(); mappa(); },
+    
     riprendi, rivincita: () => inizia(gara), cambia: () => { aCaso(); scelta(false); }, mappa, lascia: () => gara.isola === undefined ? home() : mappa(),
   };
   $('palco').addEventListener('click', e => { const b = e.target.closest('[data-fa]'); if (!b) return; audio(); AZIONI[b.dataset.fa](b.dataset.arg); });
   $('pausa').addEventListener('click', pausa); $('esci').addEventListener('click', esci);
   // carica le figure di chi gioca; false se la rete non va. La schermata compare solo se c'è davvero da aspettare
-  const DRITTE = ['Il cerchio si stringe attorno alla palla: premi quando la tocca.', 'Tieni premuto Colpisci per tirare più forte.', 'In aria: leva indietro per il pallonetto, su per tirare lungo.', 'Premi Salta due volte: capriola e schiacciata più forte.', 'Se la palla sta uscendo, lasciala cadere.', 'La lineetta bianca sul giallo: battuta perfetta.'];
+  const DRITTE = ['Il cerchio si stringe attorno alla palla: premi quando la tocca.', 'Forte manda subito la palla di là, Morbido la passa al compagno.', 'In aria: Forte schiaccia, Morbido fa il pallonetto. Leva su per tirare lungo.', 'La palla è lontana? Premi Tuffo.', 'Premi Salta due volte: capriola e schiacciata più forte.', 'Se la palla sta uscendo, lasciala cadere.', 'La lineetta bianca sul giallo: battuta perfetta.'];
   let dritta = Math.random() * DRITTE.length | 0;
   async function prepara(tipi) {
     const tutti = tipi.flatMap((l, i) => l.map(k => [k, i])), nome = ([k, i]) => `${k}-${i ? 'viola' : 'rosso'}`; let finita = false, scade, no; if (tutti.every(t => Scena.img[nome(t)])) return true;
@@ -237,8 +235,8 @@
   function vista() { $('menu').hidden = true; for (const i of ['tasti', 'alto', 'pausa', 'leva']) $(i).hidden = false; stato = 'gioca'; for (const n in una) delete una[n]; for (const n in giu) giu[n] = false; for (const n in tasti) tasti[n] = 0; }
   async function inizia(o, solo) {
     if (!solo) ancora = () => inizia(o); const io = ++turno; if (!await prepara(o.tipi) || io !== turno) return false;
-    gara = { livello: o.livello, tipi: o.tipi, poteri: o.poteri, set: o.set, isola: o.isola };
-    g = nuovaPartita({ dx: o.livello, aiuti, tipi: o.tipi, poteri: o.poteri, set: o.set, punti: o.punti, serve: o.serve });
+    gara = { livello: o.livello, tipi: o.tipi, set: o.set, isola: o.isola };
+    g = nuovaPartita({ dx: o.livello, aiuti, tipi: o.tipi, set: o.set, punti: o.punti, serve: o.serve });
     Scena.libera([[...o.tipi[0], ...mia], o.tipi[1]]); Scena.pulisci(); Scena.dimentica(); resto = fermo = 0; vista(); prec = {};
     $('facce0').innerHTML = o.tipi[0].map(k => S9.faccia(k, 0, 38)).join(''); $('facce1').innerHTML = o.tipi[1].map(k => S9.faccia(k, 1, 38)).join(''); return true;
   }
@@ -253,7 +251,8 @@
     if (v) {
       Torneo.vinta(torneo, i);
       if (ISOLE[i].capo) { schermo(S9.avviso({ titolo: tr('Campioni delle isole!'), sotto: tr(torneo.vite === 1 ? 'Hai battuto Oni {0}, con una vita rimasta. La prossima volta cambia coppia: gli avversari saranno diversi.' : 'Hai battuto Oni {0}, con {1} vite rimaste. La prossima volta cambia coppia: gli avversari saranno diversi.', p, torneo.vite), vinto: true, mia: gara.tipi[0], tasti: [['torneo', tr('Nuovo torneo')], ['home', tr('Menu'), 'scuro']] })); torneo = null; segna(); return; }
-      segna(); return scegliPotere();
+      segna(); const n = torneo.vinte.length;
+      return schermo(S9.avviso({ titolo: tr('Isola vinta!'), sotto: tr(n === 1 ? '{0}. Hai vinto 1 isola.' : '{0}. Hai vinto {1} isole.', p, n) + (ISOLE[i].premio === 'vita' ? tr(' Guadagni una vita.') : ''), vinto: true, mia: gara.tipi[0], tasti: [['mappa', tr('Prossima isola')], ['home', tr('Menu'), 'scuro']] }));
     }
     torneo.vite--;
     if (torneo.vite > 0) { segna(); return schermo(S9.avviso({ titolo: tr('Persa'), sotto: tr(torneo.vite === 1 ? '{0}. Ti resta una vita. Puoi riprovare questa isola.' : '{0}. Ti restano {1} vite. Puoi riprovare questa isola.', p, torneo.vite), mia: gara.tipi[0], tasti: [['gioca', tr('Riprova')], ['mappa', tr('Torna alla mappa'), 'scuro']] })); }
@@ -267,18 +266,22 @@
   let prec = {};
   const cambia = (k, v, f) => { if (prec[k] !== v) { prec[k] = v; f(v); } };
   const tacche = document.querySelectorAll('.en b');
+  const scritta = (id, v) => { $(id).textContent = v; $(id).style.setProperty('--f', Math.min(1, 6.9 / Math.max(...v.split(' ').map(p => p.length)))); };      // le parole lunghe si stringono per stare nel tasto
   function pannello() {
     [0, 1].forEach(i => cambia('p' + i, g.punti[i], v => $('punti' + i).textContent = v));
     g.squadre.forEach((s, i) => [0, 1].forEach(n => cambia('e' + i + n, Math.round(clamp(s.energia - n, 0, 1) * 100), v => tacche[i * 2 + n].style.width = v + '%')));
     const s = g.squadre[0], p = s.g[s.attivo], aria = p.y > 30, e = s.energia, m = mossa(g, s, p), batte = g.fase === 'battuta' && g.serve === 0;
     cambia('at', s.attivo, v => [...$('facce0').children].forEach((f, i) => f.classList.toggle('ora1', i === v)));
-    if (m) cambia('s', tr(m.nome), v => $('speciale').textContent = v);
+    if (m) cambia('s', tr(m.nome), v => $('speciale').setAttribute('aria-label', v));
+    cambia('an', Math.round(clamp(e / m.costo, 0, 1) * 50) * 2, v => $('speciale').style.setProperty('--e', v + '%'));      // l'anello mostra quanta energia manca
     cambia('sc', e >= m.costo - .001 ? 'si' : 'no', v => { $('speciale').classList.toggle('si', v === 'si'); $('speciale').classList.toggle('no', v === 'no'); });
-    cambia('l', batte && !g.lancio ? tr('Lancia') : g.fase === 'gioco' && p.y > 40 && !p.doppio && nostra(g, s) ? tr('Capriola') : tr('Salta'), v => $('salta').textContent = v);
-    cambia('c', batte ? tr('Batti') : aria && nostra(g, s) ? tr('Schiaccia') : tr('Colpisci'), v => $('colpisci').textContent = v);
+    cambia('l', batte && !g.lancio ? tr('Lancia') : g.fase === 'gioco' && p.y > 40 && !p.doppio && nostra(g, s) ? tr('Capriola') : tr('Salta'), v => scritta('salta', v));
+    cambia('c', batte ? tr('Batti') : aria && nostra(g, s) ? tr('Schiaccia') : tr('Forte'), v => scritta('colpisci', v));
+    cambia('mo', aria && nostra(g, s) ? tr('Pallonetto') : tr('Morbido'), v => scritta('morbido', v));
+    cambia('mv', g.fase === 'battuta', v => $('morbido').classList.toggle('via', v));
     // il tasto si accende solo a palla in gioco: in battuta si guarda la barra, che lampeggia prima
-    const ora = guida ? (guida.pronto && !guida.pausa ? guida.n === 2 ? 'salta' : 'colpisci' : '') : aiuti && g.fase === 'gioco' ? consiglio(g, s) : '';
-    cambia('o', ora, v => { $('salta').classList.toggle('ora', v === 'salta'); $('colpisci').classList.toggle('ora', v === 'colpisci'); });
+    const ora = guida ? (guida.pronto && !guida.pausa ? ['', 'morbido', 'salta', 'colpisci'][guida.n] || '' : '') : aiuti && g.fase === 'gioco' ? consiglio(g, s) : '';
+    cambia('o', ora, v => { for (const n of ['salta', 'colpisci', 'morbido', 'tuffo']) $(n).classList.toggle('ora', v === n); });
   }
 
   // la palla non deve sparire dietro punteggio e ritratti: quando ci passa, si velano
@@ -295,7 +298,7 @@
       if (lezione >= 0) avanti(dt);
       while (resto >= DT) {
         resto -= DT;
-        passo(g, { ...inp, ...(guida?.n ? { x: 0, y: 0 } : {}), ...una, tieni: !!giu.colpisci }, DT);      // nella guida, una volta sotto la palla, ci resta
+        passo(g, { ...inp, ...(guida?.n ? { x: 0, y: 0 } : {}), ...una, tieni: !!(giu.colpisci || giu.morbido) }, DT);      // nella guida, una volta sotto la palla, ci resta
         for (const n in una) delete una[n]; if (guida?.ferma && guida.n === 0) Object.assign(g.palla, guida.ferma);
         for (const e of g.eventi) evento(e); g.eventi = [];
       }

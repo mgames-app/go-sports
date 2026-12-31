@@ -1,4 +1,3 @@
-// ANGOLI: il pilota disegnato da 6 angoli (immagine di Marco). Fra un angolo e il successivo la figura si trasforma punto per punto:
 // ogni vertice sa dove va nella vista dopo e in quella prima, quindi coda e fascia scorrono invece di saltare. Qui ci sono solo pilota, coda, sedile e volante: il kart è in 3D (kartj.js).
 const angoliDi = {};
 const MANI_Y = 150; // quanto stanno sopra l'origine le mani, in pixel: da lì in su vale la misura del personaggio

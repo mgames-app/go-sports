@@ -36,8 +36,8 @@ const Scena = (() => {
   function misura(w, h) {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = w; H = h; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
-    k = Math.min(w / 1720, h / 640); ox = w / 2; oy = h - Math.max(150 * k, Math.min(h * .27, 130));
-    if (h < 480) { oy = h - Math.max(74, Math.min(88, h * .24)) - 18; k = Math.min(k, oy / 530); }      // schermi bassi: la terra sta sopra i tasti, che sono in fila
+    k = Math.min(w / 1720, h / 640); ox = w / 2; oy = h - Math.max(150 * k, Math.min(h * .27, 158));
+    if (h < 480) { oy = h - 128 * Math.max(.8, Math.min(1, h / 390)) - 8; k = Math.min(k, oy / 530); }      // schermi bassi: la terra sta sopra i tasti (stessa misura in index.html)
     sfondo = document.createElement('canvas'); sfondo.width = w * d; sfondo.height = h * d;
     const s = sfondo.getContext('2d'); s.scale(d, d); dipingi(s);
   }
@@ -127,22 +127,28 @@ const Scena = (() => {
     if (p.giro > 0 || p.magia || p.tuffo || p.posa === 'rovescia') { if (!o.length || Math.hypot(o[o.length - 1].x - q.x, o[o.length - 1].y - q.y) > 16) o.push({ ...q, t: .22 }); }
     for (const z of o) z.t -= dts; while (o.length && (o[0].t <= 0 || o.length > 6)) o.shift();
     for (const z of o) figura(z, colore, z.t * 1.5);
-    if (p.grido > 0) {      // grido di guerra: anello a terra e fiammate che salgono, svaniscono verso la fine
-      const u = Math.min(1, p.grido / 1.2), x = X(p.x); c.strokeStyle = '#ffb13d'; c.lineCap = 'round'; c.globalAlpha = .9 * u; c.lineWidth = 5 * k; c.beginPath(); c.ellipse(x, oy + 4 * k, (62 + Math.sin(tempo * 10) * 6) * k, 13 * k, 0, 0, 7); c.stroke();
-      for (let i = 0; i < 6; i++) { const h = (tempo * 1.7 + i * .37) % 1, a = x + (i - 2.5) * 25 * k, y = Y(p.y + 10 + h * 190); c.globalAlpha = (1 - h) * .85 * u; c.beginPath(); c.moveTo(a, y); c.lineTo(a, y - 34 * k); c.stroke(); } c.globalAlpha = 1;
-    }
     if (q.testa) { const F = FOTO[p.tipo][q.n]; q.y = Math.max(q.y, (alto(F) - 130 - F.ty) * GRANDE * q.sy); }      // allo stacco il piede spinge sulla sabbia, non ci entra dentro
     // cambio di posa: un colpetto elastico invece dello scatto secco (niente doppie immagini)
     if (p._posa !== q.n) { if (p._posa && !(p._posa.startsWith('corsa') && q.n.startsWith('corsa')) && !q.centro) p._molla = 1; p._posa = q.n; }
     if (p._molla > .02) { p._molla *= Math.exp(-dts * 16); const e = 1 - p._molla * .055; q.sy *= e; q.sx /= e; }
     figura(q, colore);
-    if (p.armata) { c.strokeStyle = TINTA[p.T.mossa] || '#ffe100'; c.lineWidth = 5 * k; for (const n of [0, 1, 2]) { const a = tempo * 7 + n * 2.1; c.beginPath(); c.arc(X(p.x), Y(p.y + 95), (100 + n * 7) * k, a, a + 1.2); c.stroke(); } }
-    if (p.tenuto && p.forza > .05 && g.fase === 'gioco') {      // quanto è carico il colpo
-      const pieno = p.forza >= 1, x = X(p.x), y = Y(p.y + 105), r = 92 * k + 6;
-      c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 11; c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.forza); c.stroke();
-      c.strokeStyle = pieno ? '#e02b2b' : '#ffe100'; c.lineWidth = 6; c.stroke();
-    }
-    if (attivo && !aria && !g.scuola) { const y = Y(CENTRO[p.tipo] * 2.95) + Math.sin(tempo * 7) * 4; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(X(p.x) - 13, y - 14); c.lineTo(X(p.x) + 13, y - 14); c.lineTo(X(p.x), y + 4); c.closePath(); c.stroke(); c.fill(); }
+  }
+  // Tutti i segnali sul giocatore stanno qui, nel cerchio sotto ai piedi (come nel calcio): chi si usa ha l'alone,
+  // il colore cambia con la mossa speciale
+  // Stessi colori del calcio: rosso acceso chi si usa, rosso sfumato il compagno, viola gli avversari, lampo bianco al cambio. Il giallo resta ai tempi
+  let ultimoMio = null;
+  function base(g, p, attivo) {
+    const x = X(p.x), y = oy + 4 * k, R = (p.T.solo ? 92 : 58) * k * (misuraDi(p.tipo) > 1.05 ? 1.12 : 1), mio = attivo && !g.scuola?.t;
+    if (mio && ultimoMio !== p) { ultimoMio = p; p._luce = 1; } p._luce = Math.max(0, (p._luce || 0) - dts * 2.2);
+    const T = TINTA[p.T.mossa], magia = p.armata || p.magia ? !T || T === '#ffe100' ? '#ff8a00' : T : p.grido > 0 ? '#ff8a00' : '', luce = mio ? p._luce : 0;
+    c.save(); c.translate(x, y); c.scale(1, .28); const cerchio = r => { c.beginPath(); c.arc(0, 0, r, 0, 7); };
+    const sfuma = (r0, r1, ...f) => { const G = c.createRadialGradient(0, 0, r0, 0, 0, r1); f.forEach((v, i) => G.addColorStop(i / (f.length - 1), v)); c.fillStyle = G; cerchio(r1); c.fill(); };
+    if (magia) { sfuma(R * .8, R * 1.8, magia + 'e6', magia + '66', magia + '00'); c.fillStyle = magia + 'd9'; }
+    else if (mio) { const n = luce > .4 ? '255,255,255' : '255,59,48'; sfuma(R * .8, R * (1.8 + luce), `rgba(${n},.9)`, `rgba(${n},.4)`, `rgba(${n},0)`); c.fillStyle = 'rgba(255,59,48,.8)'; }
+    else if (!p.sq) sfuma(0, R * 1.15, 'rgba(235,40,40,.9)', 'rgba(235,40,40,.85)', 'rgba(235,40,40,.6)', 'rgba(235,40,40,0)');
+    else c.fillStyle = 'rgba(106,53,201,.65)';
+    if (magia || mio || p.sq) { cerchio(R); c.fill(); c.lineWidth = 4 * k + 1.5; c.strokeStyle = magia ? '#fff' : mio ? '#ff5a4d' : '#6a35c9'; c.stroke(); }
+    c.restore();
   }
   // Ombra del clone e lingua della rana
   function clone(g) {
@@ -165,7 +171,7 @@ const Scena = (() => {
     for (const e of foto) { if ((e.n === 'stella') !== dietro) continue; const i = img[e.n], u = e.t / e.d, w = e.w * k * (.55 + .6 * Math.sqrt(u)), h = w * i.height / i.width; c.save(); c.globalAlpha = Math.min(1, (1 - u) * 2.2); c.translate(X(e.x), Y(e.y)); c.rotate(e.gira); c.drawImage(i, -w / 2, /scoppio|sabbia/.test(e.n) ? -h * .8 : -h / 2, w, h); c.restore(); }
   };
 
-  const cerchioFinta = f => { const q = caduta(f); if (q) { c.strokeStyle = q.x < 0 ? '#e02b2b' : '#6a35c9'; c.lineWidth = 4; c.beginPath(); c.ellipse(X(q.x), oy + 4 * k, (22 + q.t * 26) * k, (7 + q.t * 7) * k, 0, 0, 7); c.stroke(); } };
+  const cerchioFinta = f => { const q = caduta(f); if (q) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.ellipse(X(q.x), oy + 4 * k, (22 + q.t * 26) * k, (7 + q.t * 7) * k, 0, 0, 7); c.stroke(); } };
   function manone(p) {
     const u = 1 + Math.sin(tempo * 20) * .04, m = img.mano;
     c.save(); c.translate(X(p.x - p.lato * 40), Y(p.y + 190)); c.scale(-p.lato * k * u, k * u);
@@ -217,23 +223,25 @@ const Scena = (() => {
       c.globalAlpha = 1;
     }
     const b = g.palla, s0 = g.squadre[0], io = s0.livello === null;
+    const vista = g.scuola ? [s0] : g.squadre;             // nella lezione il campo di là è vuoto
+    for (const s of vista) for (const p of s.g) base(g, p, io && !s.i && s.g[s.attivo] === p);
     if (g.fase === 'gioco') {
       const q = caduta(b);
       if (q && q.t > .05) {
         const fu = Math.abs(q.x) > R.campo + 12, x = X(Math.max(-815, Math.min(815, q.x)));
-        c.strokeStyle = fu ? '#fff' : q.x < 0 ? '#e02b2b' : '#6a35c9'; c.lineWidth = 4;
+        c.strokeStyle = '#fff'; c.lineWidth = 4;
         if (fu) { c.beginPath(); c.moveTo(x - 10, oy - 5); c.lineTo(x + 10, oy + 11); c.moveTo(x + 10, oy - 5); c.lineTo(x - 10, oy + 11); c.stroke(); if (io && opz.aiuti && q.x < 0 && b.sq === 1) testo(tr('Fuori, lasciala'), x + 44, oy - 22, 17, '#fff'); }
-        else { c.beginPath(); c.ellipse(x, oy + 4 * k, (22 + q.t * 26) * k, (7 + q.t * 7) * k, 0, 0, 7); c.stroke(); }
+        else { c.beginPath(); c.ellipse(x, oy + 4 * k, (22 + q.t * 26) * k, (7 + q.t * 7) * k, 0, 0, 7); c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); }
       }
       const p = s0.g[s0.attivo];
       if (io && p.y > 30 && nostra(g, s0)) {      // mirino della schiacciata
         const d = opz.x < -.5 ? 190 : opz.y > .45 ? 660 : opz.y < -.45 ? 260 : 460;
         c.fillStyle = '#ffe100'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X(d), oy + 4 * k, 46 * k, 13 * k, 0, 0, 7); c.fill(); c.stroke();
+        if (d === 660 && H < 480) { const y = H - 192 * Math.max(.8, Math.min(1, H / 390)); c.beginPath(); c.moveTo(X(d) - 13, y - 17); c.lineTo(X(d) + 13, y - 17); c.lineTo(X(d), y); c.closePath(); c.fill(); c.stroke(); }      // sui telefoni il tiro lungo cade dietro il tasto Tuffo: lo indica una freccia sopra
       }
     }
     if (g.fase === 'gioco') { if (Math.hypot(b.vx, b.vy) > 780 || b.fuoco) scia.push({ x: b.x, y: rialza(b), f: b.fuoco || b.cometa, c: b.cometa }); else scia.shift(); if (scia.length > (b.fuoco ? 16 : 9)) scia.shift(); } else scia = [];
     alzata(g); effetti(true, dt);
-    const vista = g.scuola ? [s0] : g.squadre;             // nella lezione il campo di là è vuoto
     for (const s of vista) if (s.g[1]) giocatore(g, s.g[1], io && !s.i && s.attivo === 1);
     onda(g); clone(g); rete();
     for (const s of vista) giocatore(g, s.g[0], io && !s.i && s.attivo === 0);
@@ -260,7 +268,7 @@ const Scena = (() => {
     if (A && A.manca < .85 && !(s0.g[s0.attivo].colpo > 0)) {
       const m = Math.max(0, A.manca), ok = m < .09, x = X(b.x), y = Math.max(R.palla * k + 12, Y(rialza(b))), r = R.palla * k + 5 + m * 95, col = A.tasto === 'salta' ? '#fff' : '#ff5a4d';
       c.globalAlpha = Math.min(1, (.85 - A.manca) * 7); c.strokeStyle = INK; c.lineWidth = ok ? 13 : 9; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = ok ? '#ffe100' : col; c.lineWidth = ok ? 8 : 5; c.stroke();
-      const s = A.tasto === 'salta' ? tr('Salta') : s0.g[s0.attivo].y > 30 ? tr('Schiaccia') : tr('Colpisci');
+      const s = A.tasto === 'salta' ? tr('Salta') : A.tasto === 'tuffo' ? tr('Tuffo') : s0.g[s0.attivo].y > 30 ? tr('Schiaccia') : A.tasto === 'morbido' ? tr('Morbido') : tr('Forte');
       testo(s, Math.max(60, Math.min(W - 60, x)), y - r - 10 < 26 ? y + r + 26 : y - r - 10, 21, ok ? '#ffe100' : '#fff'); c.globalAlpha = 1;
     }
     scritte = scritte.filter(s => (s.t += dt) < s.d);

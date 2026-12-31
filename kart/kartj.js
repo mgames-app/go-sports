@@ -1,4 +1,3 @@
-// KART J: il kart in 3D misurato sui 6 angoli della volpe, con la stessa plastica opaca e la stessa luce morbida dall'alto delle immagini di Marco.
 const SJ = 1.95 * 1.2 / 340 * 82, RJ = [['ruotaD', 1.36, .75, 1.35], ['ruotaD', -1.36, .75, 1.35], ['ruotaP', 1.49, .86, -.95], ['ruotaP', -1.49, .86, -.95]], VOLJ = [0, 2.0, .62];
 function plasticaJ(ruota) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => {

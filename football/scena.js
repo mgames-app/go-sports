@@ -13,7 +13,7 @@ const Scena = (() => {
   // si vedono 20 metri di profondità (2 * V) attorno a camY; più lontano il campo prosegue verso l'orizzonte, che è leggermente curvo
   const V = 10, sF = .78, sN = 1.12, SC = y => 1 / Math.max(.3, 1 / sF + (1 / sN - 1 / sF) * (y - camY + V) / (2 * V)), YY = y => yF + (yN - yF) * (SC(y) - sF) / (sN - sF), curva = (X, Y) => { const u = X / W * 2 - 1; return Math.max(0, (yN - Y) / (yN - yF)) * Math.min(4, u * u) * k * .42; };
   const P = (x, y, h = 0) => { const s = SC(y), X = W / 2 + (x - cam) * k * s, Y = YY(y); return [X, Y + curva(X, Y) - h * k * s, s]; };
-  const carica = avanti => new Promise((ok, no) => { facce = new Image(); facce.onload = ok; facce.onerror = no; facce.src = `img-ee2e375d/facce.${window.GO_AVIF ? 'avif' : 'webp'}`; });
+  const carica = avanti => new Promise((ok, no) => { facce = new Image(); facce.onload = ok; facce.onerror = no; facce.src = `img-30eb30ae/facce.${window.GO_AVIF ? 'avif' : 'webp'}`; });
   // carica le figure delle due squadre, poi le mette in campo e lascia andare quelle che non servono più
   async function squadre(divisa, noi, loro, avanti) { const col = divisa === 'b' ? ['b', 'a'] : ['a', 'b'], tutte = [...new Set([noi, loro].flatMap((t, i) => t.map(n => n + '-' + col[i])))]; await Figure.carica(tutte, avanti); [noi, loro].forEach((t, i) => { SQUADRE[i].splice(0, 9, ...t); COLORI[i] = col[i]; TINTE[i] = col[i] === 'b' ? '#1e96e2' : '#d62028'; }); for (const f in Figure.img) if (!tutte.includes(f)) { delete Figure.img[f]; delete sagome[f]; } }
   let ult; const campoNuovo = () => { if (L2 !== G.L2 && ult) misura(...ult); };
@@ -22,7 +22,7 @@ const Scena = (() => {
     const d = Math.min(devicePixelRatio || 1, 2); W = w; H = h; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingQuality = 'high'; yN = h - fascia - 10; k = Math.min(w / 27, (yN - 30) / 6.6); yF = Math.max(yN - k * 6.2, h * .385); if (facce?.width) spalti(); prepara();
   }
   // ---- stadio: gli strati si caricano prima della partita; se mancano resta quello disegnato
-  let stadio = 'arena', strati = null, pronti = {}, tifosi = null; const indirizzoStadio = f => `img-ee2e375d/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, SCALA = .75, PARAPETTO = 44;
+  let stadio = 'arena', strati = null, pronti = {}, tifosi = null; const indirizzoStadio = f => `img-30eb30ae/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, SCALA = .75, PARAPETTO = 44;
   const foto = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = indirizzoStadio(f); });
   async function scegliStadio(n) { const s = STADI[n] ? n : 'arena'; if (!STADI[s].strati) { stadio = s; strati = null; if (W) prepara(); return; } if (stadio === s && strati) return; try { const l = await Promise.all([...['f', 'c', 'l'].map(p => `stadio-${s}-${p}`), 'tifosi'].map(f => f === 'tifosi' && tifosi || foto(f))); strati = { f: l[0], c: l[1], l: l[2] }; tifosi = l[3]; stadio = s; pronti = {}; if (W) prepara(); } catch { } }
   // copia già alla misura dello schermo, così a ogni fotogramma non si rimpicciolisce niente. s = pixel dello schermo per pixel del disegno originale

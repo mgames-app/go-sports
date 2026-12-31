@@ -4,7 +4,7 @@ const Figure = (() => {
   // altezza dal gruppo di grandezza (GRANDEZZA), corporatura dal ruolo: i forti più larghi, gli altri più snelli
   const LARGO = { forte: 1.08, veloce: .95, furbo: .95 }, largo = t => LARGO[REGOLE.CHI[t]] || 1; const mis = t => GRANDEZZA[t], CENTRO = 92;      // tre grandezze come negli altri sport, scritte in figure-dati.js
   const img = {}, PASSO = 38;   // strada in unità per ogni fotogramma di corsa: i piedi non scivolano
-  const indirizzo = f => `img-ee2e375d/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, attese = {}; function una(f) { return img[f] ? Promise.resolve() : attese[f] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; delete attese[f]; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = indirizzo(f); }); }
+  const indirizzo = f => `img-30eb30ae/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, attese = {}; function una(f) { return img[f] ? Promise.resolve() : attese[f] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; delete attese[f]; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = indirizzo(f); }); }
   function carica(nomi, avanti = () => {}) { let n = 0; return Promise.all(nomi.map(f => una(f).then(() => avanti(++n / nomi.length)))); }
   const corsa = (tipo, strada) => 'corsa' + (1 + ((Math.floor(strada / PASSO / mis(tipo)) % 8) + 8) % 8);
   // q: tipo, colore, n (fotogramma), x, y = piedi sullo schermo, scala, f = 1 guarda a destra, -1 a sinistra; facoltativi: gira (radianti), centro (gira intorno alla pancia), su (unità sopra terra), sx, sy, alfa
