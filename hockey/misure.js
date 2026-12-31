@@ -11,8 +11,8 @@ const MISURE = {
   volley: { ninja: 1.09, runa: .94, volpe: .985, gatto: 1, blu: .97, rana: .93, coniglio: .945, gorilla: .93, panda: 1.01, oni: .95 },
   // fotogramma «scheda2» del volley, in piedi: è disegnato a una scala sua
   scheda: { ninja: 1, runa: .89, volpe: 1.03, gatto: 1.035, blu: .91, rana: .885, coniglio: .89, gorilla: 1, panda: 1.056, oni: .93 },
-  // tavole dell'hockey (figure-hockey.js), tutte le pose
-  hockey: { ninja: .95, runa: .93, neve: .955, brace: .96, volpe: 1.02, gatto: 1.01, blu: .915, rana: .87, coniglio: .9, gorilla: 1.01, panda: 1.05, oni: .94 },
+  // tavole dell'hockey (18 personaggi): la misura è già dentro q, in figure-hockey.js
+  hockey: { 'p-otto': 1, 'p-bao': 1, 'p-rosa': 1, dako: 1, otto: 1, argo: 1, ares: 1, tiko: 1, oni: 1, milo: 1, rio: 1, bao: 1, tara: 1, kora: 1, rosa: 1, vega: 1, mia: 1, zuri: 1, luna: 1, lulu: 1, flora: 1 },
   // piloti del kart: solo il corpo sopra le mani, sedile e volante restano fermi. kart = tavole a 6 angoli (da dietro e di lato), kartF = viste davanti, disegnate a un'altra scala
   kart: { ninja: .98, runa: .97, neve: .94, brace: .93, volpe: 1.01, gatto: 1.02, blu: .9, rana: .94, coniglio: .98, gorilla: 1.06, panda: 1.08, oni: 1.03 },
   kartF: { ninja: .95, runa: .98, neve: .96, brace: .98, volpe: .9, gatto: 1.13, blu: .89, rana: .92, coniglio: .91, gorilla: 1.16, panda: 1.03, oni: 1.03 },

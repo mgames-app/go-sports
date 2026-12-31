@@ -2,7 +2,7 @@
 const Scena = (() => {
   const cv = document.getElementById('c'), c = cv.getContext('2d'), { INK, TINTA } = Figure, G = .82, VISTA = 1380, CARTELLO = '"Dela Gothic One","Barlow Condensed",sans-serif', calmo = matchMedia('(prefers-reduced-motion:reduce)');
   const COL = ['rosso', 'viola'], img = {}; let W, H, k, cx, base, prof, alto, tempo = 0, scossa = 0, sfondo, folla = [], pista, neve = [], scritte = [], foto = [], scia = [], onde = [], film = null, gioia = 0, segni = [], cam = 0, camV = 0, lato = 0, sinistra = 0, giri = [], stadio = STADI[4], quale = 4, ultimaMisura;
-  const carica = (nomi, avanti = () => {}) => { let n = 0; return Promise.all(nomi.map(f => img[f] ? avanti(++n / nomi.length) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { const p = () => { img[f] = i; avanti(++n / nomi.length); ok(); }; i.decode ? i.decode().then(p, p) : p(); }; i.onerror = () => no(new Error(f)); i.src = `img-de31d294/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`; }))); };
+  const carica = (nomi, avanti = () => {}) => { let n = 0; return Promise.all(nomi.map(f => img[f] ? avanti(++n / nomi.length) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { const p = () => { img[f] = i; avanti(++n / nomi.length); ok(); }; i.decode ? i.decode().then(p, p) : p(); }; i.onerror = () => no(new Error(f)); i.src = `img-69a70974/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`; }))); };
   const S = z => 1 - .2 * z / R.largo, X = (x, z) => cx + x * k * S(z) - cam * k, Y = (z, y = 0) => base - prof * z / R.largo - y * k * S(z), P = (x, z, y) => [X(x, z), Y(z, y)];
 
   function misura(w, h, fascia) {
@@ -70,24 +70,31 @@ const Scena = (() => {
   }
   const figura = (chiave, tipo, n) => Figure.disegna(c, img[chiave], tipo, n);
   const boss = p => p.capo ? MISURE.boss : 1;      // il capo della finale è più grande, solo da vedere
-  const testa = p => { const V = HOCKEY[p.tipo]; return Math.max(V.f.attesa.by, p.portiere ? 0 : V.f.raccolta.by) / V.q * G * boss(p) + 4; };
+  const testa = p => { const V = HOCKEY[(p.portiere ? 'p-' : '') + p.tipo]; return Math.max(V.f.attesa.by, p.portiere ? 0 : V.f.raccolta.by) / V.q * G * boss(p) + 4; };
   // chi sta davanti a te o al disco diventa trasparente
   function copre(g, p) { const io = g.auto ? null : g.p[g.attivo], a = [], x = X(p.x, p.z), y = Y(p.z), q = k * G * S(p.z) * boss(p); if (p === io) return false; if (io && io.terra <= 0) a.push([X(io.x, io.z), Y(io.z, 80), io.z]); const d = g.disco; if (d.di !== p) a.push([X(d.x + scarto, d.z), Y(d.z), d.di ? d.di.z : d.z]); return a.some(o => p.z < o[2] && Math.abs(o[0] - x) < 56 * q && o[1] < y + 6 && o[1] > y - 200 * q); }
   // spinta, gambe raccolte, altra spinta, gambe raccolte
   function posa(g, p) {
-    const v = Math.hypot(p.vx, p.vz); if (g.fase === 'gol' || g.fase === 'fine') { const vinto = g.fase === 'gol' ? g.chi === p.sq : g.vincitore === p.sq; if (p.terra <= 0 && v < 260) return vinto ? { n: 'esulta', salta: Math.abs(Math.sin(tempo * 7 + p.sfaso)) * 30 } : { n: 'attesa' }; }
-    if (p.terra > 0) { const u = p.terra; return { n: 'terra', gira: u > .25 ? -.12 : 0, salta: u > .6 ? (u - .6) * 60 : 0 }; }
-    if (p.spalla > 0) return { n: 'spallata' }; if (p.tiro > 0) return { n: (.32 - p.tiro) / .1 < .35 ? 'attesa' : 'tiro' }; if (p.carica !== null) return { n: p.carica < .06 ? 'attesa' : 'carica' };
-    if (v > 60 && (g.disco.di === p || p.vai)) { const f = p.passo % 380; return { n: f < 120 ? 'spinta' : f < 190 ? 'raccolta' : f < 310 ? 'spinta2' : 'raccolta', salta: f % 190 < 120 ? 0 : 2 }; }
-    return { n: 'attesa' };
+    const v = Math.hypot(p.vx, p.vz);
+    if (g.fase === 'gol' || g.fase === 'fine') { const vinto = g.fase === 'gol' ? g.chi === p.sq : g.vincitore === p.sq; if (p.terra <= 0 && v < 260) return vinto ? { n: 'esulta', salta: Math.abs(Math.sin(tempo * 7 + p.sfaso)) * 30 } : { n: 'triste' }; }
+    if (p.terra > 0) { if (p._su !== undefined && p.terra > p._su + .1) p._caduta = tempo; p._su = p.terra; const da = tempo - (p._caduta ?? tempo); return da < .24 ? { n: 'vola', salta: Math.sin(da / .24 * Math.PI) * 22, gira: 0 } : p.terra < .26 ? { n: 'rialza', gira: 0 } : { n: 'terra', gira: 0 }; } p._su = 0;
+    if (p.magia > 0) return { n: p.magia > .33 ? 'mossa1' : 'mossa2', gira: 0 };
+    if (p.allungo > 0 || p.tiro > 0 && p.gesto === 'allungo') return { n: 'allungo', gira: 0 };
+    if (p.spalla > 0) return { n: 'spallata', gira: 0 };
+    if (p.tiro > 0) return { n: p.gesto === 'tiro' ? p.tiro > .22 ? 'impatto' : 'tiro' : p.gesto };
+    if (p.carica !== null) return { n: p.carica < .06 ? 'attesa' : 'carica' };
+    // inverte: prima frena di traverso ancora nel verso di prima, poi si gira
+    if (p.svolta > 0) { if (p.vx * p.f < -60) return { n: 'frenata', volta: -1, gira: 0 }; if (p.svolta > .1) return { n: 'gira', gira: 0 }; }
+    if (v > 60 && (g.disco.di === p || p.vai)) { const L = p.scatta ? 470 : 380, f = p.passo % L / L; return { n: f < .32 ? (p.scatta ? 'sprint' : 'spinta') : f < .5 ? 'raccolta' : f < .82 ? (p.scatta ? 'sprint2' : 'spinta2') : 'raccolta2', salta: f % .5 < .32 ? 0 : 2, gira: p.scatta ? 0 : undefined }; }
+    return { n: v > 60 ? 'scivola' : 'attesa' };
   }
   const chiaveFig = (tipo, sq) => 'h-' + tipo + '-' + COL[sq];
   function giocatore(g, p, attivo, dt) {
     const t = posa(g, p), s = S(p.z) * k * G * boss(p), ch = chiaveFig(p.tipo, p.sq); ombra(p.x, p.z, 52 * boss(p)); { const lampo = giri.find(q => q.p === p), chi = p.gelo > 0 ? 'gelo' : p.sq ? null : !attivo ? 'compagno' : g.grido[0] > 0 ? 'forte' : 'tu';
       if (chi) base_(p, chi, attivo ? 58 : 50 * boss(p), p.sq ? null : p.carica, lampo ? 1 - lampo.t / .4 : 0); } p._a = (p._a ?? 1) + ((copre(g, p) ? .42 : 1) - (p._a ?? 1)) * (1 - Math.exp(-dt * 14));
-    if (p._n !== t.n) { if (p._n && !(/^(spinta|raccolta)/.test(p._n) && /^(spinta|raccolta)/.test(t.n))) p._molla = 1; p._n = t.n; } p._molla = (p._molla || 0) * Math.exp(-dt * 15); const e = 1 - p._molla * .06;
+    if (p._n !== t.n) { if (p._n && !(/^(spinta|raccolta|sprint|scivola)/.test(p._n) && /^(spinta|raccolta|sprint|scivola)/.test(t.n))) p._molla = 1; p._n = t.n; } p._molla = (p._molla || 0) * Math.exp(-dt * 15); const e = 1 - p._molla * .06;
     p._piega = (p._piega || 0) + ((clamp(p.vx * p.f / 390, -1, 1) * .13) - (p._piega || 0)) * (1 - Math.exp(-dt * 10));
-    const im = img[ch], fig = a => { c.save(); c.globalAlpha = a; c.translate(X(p.x, p.z), Y(p.z) - (t.salta || 0) * k); c.scale(p.f * s / e, s * e); c.rotate(t.gira ?? p._piega); figura(ch, p.tipo, t.n); c.restore(); };
+    const im = img[ch], fig = a => { c.save(); c.globalAlpha = a; c.translate(X(p.x, p.z), Y(p.z) - (t.salta || 0) * k); c.scale(p.f * (t.volta || 1) * s / e, s * e); c.rotate(t.gira ?? p._piega * .6); figura(ch, p.tipo, t.n); c.restore(); };
     // riflesso sul ghiaccio
     c.save(); c.translate(X(p.x, p.z), Y(p.z) + 1); c.scale(p.f * s, -s * .45); c.globalAlpha = .08 * clamp(p.z / 90, 0, 1); Figure.disegna(c, im, p.tipo, t.n); c.restore();
     fig(p.immune > 0 && p.terra <= 0 && Math.sin(tempo * 40) > .2 ? .55 : p._a);
@@ -95,17 +102,29 @@ const Scena = (() => {
     if (p.lingua && (p.lingua.t -= dt) > 0) { const a = [X(p.x + p.f * 26, p.z), Y(p.z, 118)], b = P(p.lingua.x, p.lingua.z), u = Math.min(1, p.lingua.t / .28), q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; c.lineCap = 'round'; for (const [w, col] of [[11, INK], [6, '#ff6f8f']]) { c.strokeStyle = c.fillStyle = col; c.lineWidth = w * k + 2; via(c, [a, q]); c.stroke(); c.beginPath(); c.arc(q[0], q[1], (w + 5) * k, 0, 7); c.fill(); } }
     if (p.terra > .1) for (let i = 0; i < 3; i++) { const a = tempo * 5 + i * 2.1; c.drawImage(img.stella, X(p.x, p.z) + (Math.cos(a) * 34 - 9 - p.f * 14) * k, Y(p.z, 122) + (Math.sin(a) * 9 - 9) * k, 22 * k, 22 * k); }
   }
+  // portiere: il tuffo dura almeno un attimo, anche se il disco è già passato, e punta verso l'angolo del tiro
+  function posaPortiere(g, q, dt) {
+    q._v = (q._v || 0) + (q.vz - (q._v || 0)) * (1 - Math.exp(-dt * 14)); q._t = Math.max(0, (q._t || 0) - dt);
+    if (g.fase === 'gioco' && !(q.ha > 0) && (q.visto > 0 && Math.abs(q.vz) > 215 || q.para > 0 && q.gesto === 'tuffo')) { if (!(q._t > 0)) q._lato = Math.abs(q.vz) > 1 ? Math.sign(q.vz) : q.lato || 1; q._t = Math.max(q._t, .32); }
+    if (q._t > 0) return 'tuffo';
+    if (g.fase === 'gol' || g.fase === 'fine') return (g.fase === 'gol' ? g.chi : g.vincitore) === q.sq ? 'esulta' : 'triste';
+    if (q.ha > 0) return q.ha > .58 && q.gesto && q.gesto !== 'tuffo' && q.gesto !== 'lancia' ? q.gesto : 'blocca'; if (q.para > 0) return q.gesto === 'tuffo' ? 'bassa' : q.gesto || 'bassa'; if (q.giu > 0) return 'bassa';
+    return Math.abs(q._v) > (q._n === 'passo' ? 45 : 90) ? 'passo' : 'attesa';
+  }
   function portiere(g, q, dt) {
-    const festa = g.fase === 'gol' && g.chi === q.sq || g.fase === 'fine' && g.vincitore === q.sq, triste = (g.fase === 'gol' || g.fase === 'fine') && !festa, n = festa ? 'esulta' : triste ? 'raccolta' : q.giu > 0 ? 'terra' : q.para > 0 ? 'spallata' : 'attesa', s = S(q.z) * k * G * 1.02, f = versoDi(q.sq);
-    ombra(q.x, q.z, 48); if (!q.sq) base_(q, 'compagno', 46); c.save(); c.translate(X(q.x, q.z), Y(q.z)); c.scale(f * s, s); c.rotate(clamp(-q.vz * f / 1600, -.16, .16)); figura(chiaveFig(q.tipo, q.sq), q.tipo, n); c.restore();
+    const n = posaPortiere(g, q, dt), s = S(q.z) * k * G * 1.02, f = versoDi(q.sq), t = 'p-' + q.tipo; if (q._n !== n) { q._molla = q._n ? 1 : 0; q._n = n; } q._molla = (q._molla || 0) * Math.exp(-dt * 15); const e = 1 - q._molla * .06;
+    ombra(q.x, q.z, 48); if (!q.sq) base_(q, 'compagno', 46); c.save(); c.translate(X(q.x, q.z), Y(q.z) - (n === 'esulta' ? Math.abs(Math.sin(tempo * 7)) * 22 * k : 0)); c.scale(f * s / e, s * e); if (n === 'tuffo') c.rotate(-.5 * q._lato); figura(chiaveFig(t, q.sq), t, n); c.restore();
   }
   // il disco si vede sulla pala: scarto solo del disegno, le regole non cambiano
-  const PALA = { attesa: 126, spinta: 108, spinta2: 106, raccolta: 108, carica: 70 }; let scarto = 0, scartoT = 0;
+  let scarto = 0, scartoT = 0;
   // anello arancione sul disco quando è da prendere: libero o in mano agli avversari. Si disegna dopo le figure, così nessun corpo lo copre
+  // la pala nel disegno: punta destra della figura, tranne quando la mazza è alzata
+  const pala = p => { const V = HOCKEY[p.tipo], n = /^(carica|tiro|mossa|vola|terra|rialza|esulta)/.test(p._n) || !V.f[p._n] ? 'attesa' : p._n, f = V.f[n]; return (f.w - f.bx - 26) / V.q * (n === 'frenata' ? -1 : 1); };
   let anello = null;
   function segnaDisco() { if (!anello) return; const [x, y, r] = anello; anello = null; for (const [w, col] of [[5.5, INK], [3, '#ff9d1e']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.ellipse(x, y, r, r * .5, 0, 0, 7); c.stroke(); } }
   function disco(g) {
-    const vero = g.disco, chi = vero.di, meta = chi && !chi.portiere ? chi.x + chi.f * (PALA[chi._n] ?? 90) * MISURE.hockey[chi.tipo] * boss(chi) * G / 1.2 - vero.x : 0; scarto += (meta - scarto) * (1 - Math.exp(-Math.min(.1, Math.abs(tempo - scartoT)) * (chi ? 16 : 9))); scartoT = tempo; if (Math.abs(vero.x) > R.lungo - 6) scarto = 0;
+    if (g.disco.di && g.disco.di.portiere && g.disco.di._n === 'blocca') { scia.length = 0; return; }      // chiuso nel guanto
+    const vero = g.disco, chi = vero.di, meta = chi && !chi.portiere ? chi.x + chi.f * pala(chi) * boss(chi) * G - vero.x : 0; scarto += (meta - scarto) * (1 - Math.exp(-Math.min(.1, Math.abs(tempo - scartoT)) * (chi ? 16 : 9))); scartoT = tempo; if (Math.abs(vero.x) > R.lungo - 6) scarto = 0;
     const d = { ...vero, x: clamp(vero.x + scarto, Math.min(vero.x, R.raggio - R.lungo), Math.max(vero.x, R.lungo - R.raggio)) }, x = X(d.x, d.z), y = Y(d.z, d.y), r = 17 * k * S(d.z) + 2, v = Math.hypot(d.vx, d.vz);
     if (!d.di && v > 420 && g.fase !== 'ingaggio') scia.push({ x: d.x, z: d.z, y: d.y, f: d.fuoco }); else scia.shift(); while (scia.length > (d.fuoco ? 20 : 12)) scia.shift();
     scia.forEach((q, i) => { const u = i / scia.length; c.globalAlpha = u * (q.f ? .8 : .45); c.fillStyle = q.f ? (i % 3 ? '#ff7a1a' : '#ffe100') : '#3a2d80'; c.beginPath(); c.ellipse(X(q.x, q.z), Y(q.z, q.y), r * (q.f ? 1.5 : .95) * u, r * (q.f ? 1.2 : .55) * u, 0, 0, 7); c.fill(); }); c.globalAlpha = 1;
