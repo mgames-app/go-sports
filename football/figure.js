@@ -1,7 +1,7 @@
 // FIGURE: carica gli atlanti dei personaggi e li disegna. Comune agli sport visti di lato. Serve figure-dati.js (riduci-atlanti.py).
 // Le misure sono in "unità" del volley: un personaggio è alto circa 190 unità. scala = pixel dello schermo per unità.
 const Figure = (() => {
-  // altezza dal gruppo di grandezza (GRANDEZZA), corporatura dal ruolo: i forti più larghi, gli altri più snelli (Marco, 31/12)
+  // altezza dal gruppo di grandezza (GRANDEZZA), corporatura dal ruolo: i forti più larghi, gli altri più snelli
   const LARGO = { forte: 1.08, veloce: .95, furbo: .95 }, largo = t => LARGO[REGOLE.CHI[t]] || 1; const mis = t => GRANDEZZA[t], CENTRO = 92;      // tre grandezze come negli altri sport, scritte in figure-dati.js
   const img = {}, PASSO = 38;   // strada in unità per ogni fotogramma di corsa: i piedi non scivolano
   const indirizzo = f => `img-ee2e375d/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`, attese = {}; function una(f) { return img[f] ? Promise.resolve() : attese[f] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[f] = i; delete attese[f]; ok(); }; i.onerror = () => { delete attese[f]; no(new Error(f)); }; i.src = indirizzo(f); }); }

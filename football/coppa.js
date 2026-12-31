@@ -1,4 +1,4 @@
-// COPPA DEGLI STADI: tappe con un bivio e tre vite. Stessa logica del torneo del volley, senza carte bonus (tolte da Marco il 31/12). Solo dati e regole, nessun disegno: gira anche in node.
+// COPPA DEGLI STADI: tappe con un bivio e tre vite. Stessa logica del torneo del volley, senza carte bonus. Solo dati e regole, nessun disegno: gira anche in node.
 // t = difficoltà (0 facile, 1 medio, 2 difficile, in mezzo si sfuma); va = tappe che si aprono dopo; col, riga = posto sulla mappa
 const TAPPE = [
   { stadio: 'antico', t: 0, va: [1, 2], col: 0, riga: .5 },
