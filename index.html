@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:'Go Sports'})</script>
-<script src="aggiorna.js?v=8f7ebfd7" defer data-versione="2ca0d61f" data-su=""></script>
+<script src="aggiorna.js?v=8f7ebfd7" defer data-versione="6ed47818" data-su=""></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <style>
@@ -86,6 +86,8 @@ h1 img{display:block;height:clamp(84px,23vmin,170px);width:auto}
 .s img{--a:min(104cqh,58cqw);bottom:calc(var(--a)*-.13);height:var(--a);width:auto;pointer-events:none}
 .s img:nth-of-type(1){right:calc(var(--a)*.26);z-index:1}.s img:nth-of-type(2){right:calc(var(--a)*-.13)}
 .s img:only-of-type{--a:min(80cqh,50cqw);right:2cqw;bottom:2cqh}
+.s img.cop:only-of-type{left:33%;right:-7%;top:0;bottom:0;width:74%;height:100%;max-width:none;object-fit:cover;object-position:50% 14%;z-index:0;-webkit-mask:linear-gradient(90deg,transparent,#000 16%);mask:linear-gradient(90deg,transparent,#000 16%)}
+@media (orientation:portrait){.s img.cop:only-of-type{left:40%;width:67%}}
 a.s:hover,a.s:focus-visible{border-color:var(--sole);outline:0}a.s:active{filter:brightness(.9)}
 .s.no{background:var(--ink)}.s.no h2{color:#fff}.s.no p{color:var(--sole)}
 @container (max-height:170px){a.s p{display:none}}
@@ -114,7 +116,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 <header><h1><img src="home/logo.webp" alt="Go Sports" width="800" height="513"></h1><div id="lingua" role="group" aria-label="Language"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="it" lang="it" aria-label="Italiano">IT</button></div></header>
 <main id="sport"></main>
 <script src="lingua.js?v=25c5539c"></script>
-<script src="sport.js?v=e1f0e3e2"></script>
+<script src="sport.js?v=f9264b4f"></script>
 <script>
 {
   const q = document.getElementById('sport'), n = SPORT.length, L = c => Lingua.di(...c);
@@ -128,7 +130,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
     q.innerHTML = SPORT.map((s, i) => {
       const largo = unoSolo && i === 0 ? ' largo' : '';
       return s.pronto
-        ? `<a class="s${largo}" href="${s.id}/" style="--c:${s.colore}"><h2>${L(s.nome)}</h2><p>${L(s.sotto)}</p>${(s.figure || []).map(f => `<img src="home/${f}.webp" alt="">`).join('')}<span class="via">${Lingua.di('Play', 'Gioca')}</span></a>`
+        ? `<a class="s${largo}" href="${s.id}/" style="--c:${s.colore}"><h2>${L(s.nome)}</h2><p>${L(s.sotto)}</p>${s.copertina ? `<img class="cop" src="home/${s.copertina}.webp" alt="">` : ''}${(s.figure || []).map(f => `<img src="home/${f}.webp" alt="">`).join('')}<span class="via">${Lingua.di('Play', 'Gioca')}</span></a>`
         : `<div class="s no${largo}"><h2>${L(s.nome)}</h2><p>${Lingua.di('Coming soon', 'In arrivo')}</p></div>`;
     }).join('');
   }
