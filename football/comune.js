@@ -1,7 +1,7 @@
 // Aggiunto da Go Sports agli sport fatti con comuni/comandi.js (ora hockey e calcio), fuori dai loro file. costruisci.py mette i valori di IO.
 // «All sports» nel menu, tasto Indietro (partita, pausa, menu dello sport, menu degli sport) e schermo intero in orizzontale quando si gioca.
 {
-  const IO = {"prova": "footballProva", "palco": "menu", "posto": "position:absolute;left:14px;top:12px;z-index:3;color:#fff;min-height:44px;padding:0 14px;font-size:16px;", "inizia": ["gioca", "ancora", "riprendi"]}, $ = i => document.getElementById(i), stato = () => window[IO.prova]?.stato, casa = () => stato() === 'menu', palco = $(IO.palco || 'palco');
+  const IO = {"prova": "footballProva", "palco": "menu", "posto": "position:absolute;right:14px;top:12px;z-index:3;color:#fff;min-height:44px;padding:0 14px;font-size:16px;", "inizia": ["gioca", "ancora", "riprendi"]}, $ = i => document.getElementById(i), stato = () => window[IO.prova]?.stato, casa = () => stato() === 'menu', palco = $(IO.palco || 'palco');
   const italiano = () => { try { return localStorage.getItem('go-lingua') === 'it'; } catch { return false; } };
   const metti = () => { if (!casa() || $('altrisport')) return; const a = document.createElement('a'); a.id = 'altrisport'; a.className = 'bt t piccolo'; a.href = '../'; a.style.cssText = IO.posto + 'display:grid;place-items:center;text-decoration:none'; a.textContent = italiano() ? 'Altri sport' : 'All sports'; palco.append(a); };
   new MutationObserver(metti).observe(palco, { childList: true }); metti();

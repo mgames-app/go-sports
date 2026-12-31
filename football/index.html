@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Go Sports: Football</title>
-<meta name="description" content="4 vs 4 arcade football against the computer: pick your kit and your four players, plus penalties and free kicks.">
+<meta name="description" content="4 vs 4 arcade football against the computer: a cup across six stadiums, quick matches, penalties and free kicks.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icone/icona-192.png"><link rel="apple-touch-icon" href="../icone/icona-180.png">
 <meta name="theme-color" content="#1d84ee"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Sports">
-<meta property="og:title" content="Go Sports: Football"><meta property="og:description" content="4 vs 4 arcade football against the computer: pick your kit and your four players, plus penalties and free kicks."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Go Sports: Football"><meta property="og:description" content="4 vs 4 arcade football against the computer: a cup across six stadiums, quick matches, penalties and free kicks."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
 <style>@font-face{font-family:"Dela Gothic One";src:url(../font/dela.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../font/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../font/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -62,10 +62,10 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Calcio':'Loading Football',gira:true})</script>
-<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="6ed47818" data-su="../"></script>
+<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="ee1c758e" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
-<link rel="stylesheet" href="stile.css?v=52ab723c"><style>#g #aggiorna{top:10px;bottom:auto;z-index:7}</style></head>
+<link rel="stylesheet" href="stile.css?v=06b84602"><style>#g #aggiorna{top:auto;bottom:10px;z-index:7}</style></head>
 <body><div id="g">
 <canvas id="c"></canvas>
 <div id="hud" hidden>
@@ -73,11 +73,11 @@ Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}c
   <button id="pausa" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500"/></svg></button>
   <p id="dritta" hidden></p><div id="grido" class="t" role="status"></div>
   <div id="leva"></div><i id="base"></i><i id="pomo"></i>
-  <button class="tasto" id="scatta" data-tasto="Shift"><span>Sprint</span></button><button class="tasto" id="alto" data-tasto="V"><span>Cross</span></button><button class="tasto" id="passa" data-tasto="C"><span>Pass</span></button><button class="tasto" id="tira" data-tasto="X"><span>Shoot</span><svg id="carica" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/></svg></button>
+  <button class="tasto" id="scatta" data-tasto="Shift"><span>Sprint</span></button><button class="tasto" id="alto" data-tasto="V"><span>Cross</span></button><button class="tasto" id="passa" data-tasto="C"><span>Pass</span></button><button class="tasto" id="speciale" data-tasto="B"><span>Special</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/></svg></button><button class="tasto" id="tira" data-tasto="X"><span>Shoot</span><svg id="carica" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/></svg></button>
 </div>
 <div id="dito" hidden></div><p id="serie" hidden></p>
 <div id="menu" hidden></div><div id="foglio" hidden></div>
 <p id="carico" class="t"></p>
 </div>
-<script>window.GO_INDIETRO=true</script><script src="regole.js?v=d69aa639"></script><script src="figure-dati.js?v=6caa8fc4"></script><script src="figure.js?v=fa05bd02"></script><script src="comandi.js?v=fc645311"></script><script src="lingua-it.js?v=80a8f879"></script><script src="suoni.js?v=44e8a394"></script><script src="scena.js?v=658f21f2"></script><script src="dramma.js?v=4c3aa3a7"></script><script src="piazzati.js?v=4a349531"></script><script src="gioco.js?v=33c5f363"></script><script src="comune.js?v=bacfe639"></script><script>{const t=setInterval(()=>{if(window.footballProva||document.getElementById("ancora")){clearInterval(t);Attesa.togli()}},50)}</script>
+<script>window.GO_INDIETRO=true</script><script src="regole.js?v=51878024"></script><script src="coppa.js?v=9bfb4af4"></script><script src="figure-dati.js?v=6caa8fc4"></script><script src="figure.js?v=bade99a2"></script><script src="comandi.js?v=fc645311"></script><script src="lingua-it.js?v=f0c0632a"></script><script src="suoni.js?v=44e8a394"></script><script src="stadi.js?v=60643285"></script><script src="scena.js?v=8eab3e7c"></script><script src="dramma.js?v=4c3aa3a7"></script><script src="piazzati.js?v=9032a221"></script><script src="gioco.js?v=de1930a4"></script><script src="comune.js?v=58857f13"></script><script>{const t=setInterval(()=>{if(window.footballProva||document.getElementById("ancora")){clearInterval(t);Attesa.togli()}},50)}</script>
 </body></html>
