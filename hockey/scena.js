@@ -2,7 +2,7 @@
 const Scena = (() => {
   const cv = document.getElementById('c'), c = cv.getContext('2d'), { INK, TINTA } = Figure, G = .82, VISTA = 1380, CARTELLO = '"Dela Gothic One","Barlow Condensed",sans-serif', calmo = matchMedia('(prefers-reduced-motion:reduce)');
   const COL = ['rosso', 'viola'], img = {}; let W, H, k, cx, base, prof, alto, tempo = 0, scossa = 0, sfondo, folla = [], pista, neve = [], scritte = [], foto = [], scia = [], onde = [], film = null, gioia = 0, segni = [], cam = 0, camV = 0, lato = 0, sinistra = 0, giri = [], stadio = STADI[4], quale = 4, ultimaMisura;
-  const carica = (nomi, avanti = () => {}) => { let n = 0; return Promise.all(nomi.map(f => img[f] ? avanti(++n / nomi.length) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { const p = () => { img[f] = i; avanti(++n / nomi.length); ok(); }; i.decode ? i.decode().then(p, p) : p(); }; i.onerror = () => no(new Error(f)); i.src = `img-69a70974/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`; }))); };
+  const carica = (nomi, avanti = () => {}) => { let n = 0; return Promise.all(nomi.map(f => img[f] ? avanti(++n / nomi.length) : new Promise((ok, no) => { const i = new Image(); i.onload = () => { const p = () => { img[f] = i; avanti(++n / nomi.length); ok(); }; i.decode ? i.decode().then(p, p) : p(); }; i.onerror = () => no(new Error(f)); i.src = `img-718fa0c8/${f}.${window.GO_AVIF ? 'avif' : 'webp'}`; }))); };
   const S = z => 1 - .2 * z / R.largo, X = (x, z) => cx + x * k * S(z) - cam * k, Y = (z, y = 0) => base - prof * z / R.largo - y * k * S(z), P = (x, z, y) => [X(x, z), Y(z, y)];
 
   function misura(w, h, fascia) {

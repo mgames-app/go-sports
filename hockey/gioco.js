@@ -17,8 +17,8 @@ const tr = Lingua.tr;
   const K = Comandi.crea({ radice, zona: $('leva'), base: $('base'), pomo: $('pomo'), attivo: () => stato === 'gioca', fascia: 96,
     tasti: { tira: { el: $('tira'), codici: ['KeyX', 'KeyJ', 'Space'] }, passa: { el: $('passa'), codici: ['KeyC', 'KeyK'] }, sponda: { el: $('sponda'), codici: ['KeyV', 'KeyU'] }, scatta: { el: $('scatta'), codici: ['ShiftLeft', 'ShiftRight', 'KeyI'] }, mossa: { el: $('mossa'), codici: ['KeyB', 'KeyL'] } },
     giu: n => { una[n] = true; audio(); }, pausa: () => stato === 'gioca' ? pausa() : stato === 'pausa' && riprendi(), misura: (w, h) => adatta(w, h) });
-  function adatta(w, h) { const z = Math.min(w / 844, h / 390); $('palco').style.transform = `translate(${(w - 844 * z) / 2}px,${(h - 390 * z) / 2}px) scale(${z})`; if (Scena.img.facce) Scena.misura(w, h, 96); }
-  const back = Comandi.indietro(() => { if (stato === 'gioca') { pausa(); return true; } if (stato === 'comandi') { chiudi(); return true; } if (stato === 'pausa' || stato === 'fine' || stato === 'coppa') { home(); return true; } return false; });
+  function adatta(w, h) { const z = Math.min(w / 844, h / 390); $('palco').style.transform = `translate(${(w - 844 * z) / 2}px,${(h - 390 * z) / 2}px) scale(${z})`; $('cop').style.setProperty('--x', (w - 844 * z) / 2 + 300 * z + 'px'); if (Scena.img.facce) Scena.misura(w, h, 96); }
+  const back = Comandi.indietro(() => { if (stato === 'gioca') { pausa(); return true; } if (stato === 'comandi') { chiudi(); return true; } if (stato === 'pausa' || stato === 'fine' || stato === 'coppa' || stato === 'squadra') { home(); return true; } return false; });
 
   // --- suoni ---
   let ac; function audio() { if (!suoni) return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch {} }
@@ -58,20 +58,31 @@ const tr = Lingua.tr;
   // --- schermate ---
   const box = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`, bt = (a, t, x, y, w, h, c = '') => `<button class="bt t ${c}" data-fa="${a}" style="${box(x, y, w, h)}">${t}</button>`, fascia = (x, w, col) => `<div class="fascia" style="left:${x}px;width:${w}px;background:${col}"></div>`;
   const faccia = (t, v, w) => `<i class="fa" style="width:${w}px;height:${w}px;background-size:${w * 18}px ${w * 2}px;background-position:${-POSTO[t] * w}px ${v ? -w : 0}px"></i>`, tacche = n => [1, 2, 3, 4, 5].map(i => `<i class="tacca${i <= n ? ' piena' : ''}"></i>`).join(''), grande = (t, v, posa, x, y, h, gira) => { const V = HOCKEY[t], f = V.f[posa], im = Scena.img[Scena.chiaveFig(t, v)], z = h / 215 / V.q; return im ? `<i style="left:${x - (gira ? f.w - f.bx : f.bx) * z}px;top:${y - f.by * z}px;width:${f.w * z}px;height:${f.h * z}px;background:url(${im.src}) ${-f.x * z}px ${-f.y * z}px/${im.naturalWidth * z}px ${im.naturalHeight * z}px no-repeat;pointer-events:none;${gira ? 'transform:scaleX(-1);' : ''}"></i>` : ''; };
-  const mostra = (h, velo) => { $('palco').innerHTML = h; $('menu').hidden = false; $('menu').classList.toggle('velo', !!velo); radice.classList.toggle('coperto', !!velo); }, partita = v => { for (const i of ['alto', 'conto', 'pausa', 'tasti', 'leva']) $(i).hidden = !v; if (!v) $('dritta').hidden = true; };
+  const mostra = (h, velo) => { $('palco').innerHTML = h; $('cop').hidden = true; $('menu').hidden = false; $('menu').classList.toggle('velo', !!velo); radice.classList.toggle('coperto', !!velo); }, partita = v => { for (const i of ['alto', 'conto', 'pausa', 'tasti', 'leva']) $(i).hidden = !v; if (!v) $('dritta').hidden = true; };
   const effetti = () => { const v = Effetti.vibra; return opzioni(v ? 133 : 196, 338) + bt('scossa', tr(Effetti.scossa ? 'Shake: on' : 'Shake: off'), v ? 481 : 544, 338, 108, 44, 'piccolo' + (Effetti.scossa ? ' acceso' : '')) + (v ? bt('vibrazione', tr(Effetti.vibrazione ? 'Vibration: on' : 'Vibration: off'), 597, 338, 130, 44, 'piccolo' + (Effetti.vibrazione ? ' acceso' : '')) : ''); };
   const opzioni = (x, y) => bt('suoni', tr(suoni ? 'Sound: on' : 'Sound: off'), x, y, 104, 44, 'piccolo' + (suoni ? ' acceso' : '')) + bt('aiuti', tr(aiuti ? 'Tips: on' : 'Tips: off'), x + 112, y, 98, 44, 'piccolo' + (aiuti ? ' acceso' : '')) + bt('lingua', tr('Language: EN'), x + 218, y, 122, 44, 'piccolo');
+  // prima schermata: la copertina e le scelte principali. La squadra si cambia nella pagina dopo
   function home() {
-    stato = 'menu'; festa = inCoppa = false; pubblico(0); partita(false); Scena.pulisci(); document.title = tr('Ice Hockey 2 vs 2'); document.documentElement.lang = Lingua.ora; const [a, b] = altri(), T = TIPI[guarda], servono = figure(coppia, [a, b]);
-    if (servono.some(f => !Scena.img[f])) Scena.carica(servono).then(() => stato === 'menu' && home(), () => {});
+    stato = 'menu'; festa = inCoppa = false; pubblico(0); partita(false); Scena.pulisci(); document.title = tr('Ice Hockey 2 vs 2'); document.documentElement.lang = Lingua.ora; const servono = figure(coppia, altri());
+    if (servono.some(f => !Scena.img[f])) Scena.carica(servono).catch(() => {});
+    mostra(`<div class="pannello"></div><h1 class="t nome" style="left:32px;top:14px;width:290px;text-align:center">${tr('Hockey')}</h1>
+    ${bt('coppa', tr(coppa && !intatta(coppa) ? 'Resume cup' : 'Cup'), 26, 78, 294, 54)}${bt('gioca', tr('Quick match'), 25, 141, 292, 48, 'scuro grosso')}
+    ${Object.keys(LIV).map((l, i) => bt('livello:' + l, tr(LIV[l]), 24 + i * 98, 198, 92, 46, 'piccolo' + (l === livello ? ' acceso' : ''))).join('')}
+    <button class="bt t scuro" data-fa="squadra" style="${box(22, 253, 288, 52)}display:flex;align-items:center;justify-content:center;gap:14px;overflow:hidden">${tr('Team')}<span style="display:flex;gap:4px;transform:skewX(10deg)">${coppia.map(t => `<span style="background:#e02b2b">${faccia(t, 0, 46)}</span>`).join('')}</span></button>
+    ${bt('comandi', tr('Controls'), 21, 314, 139, 46, 'piccolo')}${bt('lingua', tr('Language: EN'), 167, 314, 139, 46, 'piccolo')}`); $('cop').hidden = false;
+  }
+  const intatta = c => c.tappa === 0 && c.vite === Coppa.VITE;
+  function squadra() {
+    if (stato !== 'squadra') back.arma(); stato = 'squadra'; festa = inCoppa = false; pubblico(0); partita(false); Scena.pulisci(); document.title = tr('Ice Hockey 2 vs 2'); document.documentElement.lang = Lingua.ora; const [a, b] = altri(), T = TIPI[guarda], servono = figure(coppia, [a, b]);
+    if (servono.some(f => !Scena.img[f])) Scena.carica(servono).then(() => stato === 'squadra' && squadra(), () => {});
     mostra(`${fascia(-1200, 1650, '#e02b2b')}${fascia(450, 1700, '#5a2bb0')}${fascia(444, 12, '#ffe100')}
     ${grande(b, 1, 'attesa', 775, 330, 200, 1)}${grande(a, 1, 'attesa', 722, 378, 200, 1)}${grande(coppia[0], 0, 'carica', 566, 322, 200)}${grande(coppia[1], 0, 'attesa', 488, 378, 200)}
-    <h1 class="t" style="left:26px;top:10px;font-size:31px;line-height:1.15;white-space:nowrap">${tr('Ice Hockey 2 vs 2')}</h1>${opzioni(492, 10)}
+    <h1 class="t" style="left:26px;top:10px;font-size:31px;line-height:1.15;white-space:nowrap">${tr('Pick two')}</h1>${opzioni(492, 10)}
     ${ORDINE.map((t, i) => `<button class="casella${coppia.includes(t) ? ' presa' : ''}" data-fa="scegli" data-arg="${t}" aria-label="${NOME[t]}" aria-pressed="${coppia.includes(t)}" style="${box(28 + i % 9 * 42 + (i % 9 / 3 | 0) * 3, 72 + (i / 9 | 0) * 49, 39, 45)}"><span style="position:absolute;left:-3px;top:0">${faccia(t, 0, 40)}</span></button>`).join('')}
     ${Object.values(RUOLO).map((n, i) => `<b class="t" style="left:${28 + i * 129}px;top:53px;width:123px;text-align:center;font-size:13px;line-height:17px">${tr(n)}</b>`).join('')}<div class="scheda" style="${box(28, 172, 381, 72)}"></div><p style="left:40px;top:175px;width:366px;font-size:17px;white-space:nowrap"><b style="color:#ffe100;font-size:19px">${NOME[guarda]}</b><br>${tr(SPIEGA[T.mossa])}</p>
     <div style="left:42px;top:222px;width:360px;display:flex;justify-content:space-between;font-size:15px">${['Speed', 'Shot', 'Strength'].map((n, i) => `<span>${tr(n)} ${tacche(T.stat[i])}</span>`).join('')}</div>
     ${Object.keys(LIV).map((l, i) => bt('livello:' + l, tr(LIV[l]), 30 + i * 127, 250, 120, 46, 'piccolo' + (l === livello ? ' acceso' : ''))).join('')}
-    ${bt('gioca', tr('Play'), 32, 308, 138, 64)}${bt('coppa', tr('Cup'), 178, 308, 112, 64)}${bt('comandi', tr('Controls'), 298, 308, 108, 64, 'scuro')}`);
+    ${bt('gioca', tr('Play'), 32, 308, 138, 64)}${bt('coppa', tr('Cup'), 178, 308, 112, 64)}${bt('menu', tr('Menu'), 298, 308, 108, 64, 'scuro')}`);
   }
   // nella partita libera lo stadio cambia ogni volta; nella coppa ce n'è uno per tappa
   let giroStadi = Math.random() * 5 | 0; function inizia() { giroStadi = (giroStadi + 1) % 5; avviaPartita({ tipi: [coppia, altri()], livello, stadio: giroStadi }); }
@@ -85,7 +96,7 @@ const tr = Lingua.tr;
   const cuori = n => `<span role="img" aria-label="${tr('Lives: {0}', n)}">${[1, 2, 3].map(i => `<svg width="30" height="28" viewBox="0 0 32 30" style="margin-left:4px"><path d="M16 28Q2 18 3 10q2-7 9-5 3 1 4 4 1-3 4-4 7-2 9 5 1 8-13 18z" fill="${i <= n ? '#ffe100' : '#ffffff40'}" stroke="#17131f" stroke-width="2.5"/></svg>`).join('')}</span>`;
   const sfondo = `${fascia(-1200, 2050, '#e02b2b')}${fascia(850, 1300, '#5a2bb0')}${fascia(844, 12, '#ffe100')}`;
   function schermoCoppa() {
-    const nuova = stato !== 'coppa'; stato = 'coppa'; festa = false; inCoppa = false; pubblico(0); partita(false); Scena.pulisci(); if (nuova) back.arma(); const intatta = c => c.tappa === 0 && c.vite === Coppa.VITE; if (!coppa || intatta(coppa) && coppa.coppia.join() !== coppia.join()) { coppa = Coppa.nuova(coppia); salvaCoppa(); }
+    const nuova = stato !== 'coppa'; stato = 'coppa'; festa = false; inCoppa = false; pubblico(0); partita(false); Scena.pulisci(); if (nuova) back.arma(); if (!coppa || intatta(coppa) && coppa.coppia.join() !== coppia.join()) { coppa = Coppa.nuova(coppia); salvaCoppa(); }
     const c = coppa;
     mostra(`${sfondo}<h1 class="t" style="left:30px;top:14px;font-size:28px">${tr('Ice Cup')}</h1><div style="left:560px;top:16px;display:flex">${c.coppia.map(t => faccia(t, 0, 48)).join('')}</div><div style="right:34px;top:24px">${cuori(c.vite)}</div>
     ${c.nemici.map((n, i) => `<div class="tappa${i < c.tappa ? ' fatta' : i === c.tappa ? ' ora' : ''}" style="${box(32 + i * 158, 80, 146, 112)};background:linear-gradient(#17131fd0,#17131f20 45%,#17131fd8),url(${Scena.miniatura(i)}) center/cover"><b class="t" style="font-size:12.5px;line-height:26px;white-space:nowrap">${tr(STADI[i].nome)}</b><span>${n.map(t => faccia(t, 1, 54)).join('')}</span><em>${i < c.tappa ? tr('Won') : i === c.tappa ? tr('Next') : nomeTappa(i)}</em></div>`).join('')}
@@ -115,11 +126,11 @@ const tr = Lingua.tr;
   $('palco').addEventListener('click', e => {
     const b = e.target.closest('[data-fa]'); if (!b) return; audio(); const [a, x] = b.dataset.fa.split(':'), di = () => comandiAggiorna();
     if (a === 'gioca') inizia(); else if (a === 'coppa') schermoCoppa(); else if (a === 'azzera' && !b.dataset.sicuro) { b.dataset.sicuro = 1; b.textContent = tr('Lose it all?'); b.classList.remove('scuro'); } else if (a === 'rifai' || a === 'azzera') { coppa = Coppa.nuova(coppia); salvaCoppa(); stato = 'rifai'; schermoCoppa(); } else if (a === 'partitaCoppa') { inCoppa = true; avviaPartita(Coppa.gara(coppa)); }
-    else if (a === 'scossa') { Effetti.scossa = !Effetti.scossa; di(); if (Effetti.scossa) Scena.scuoti(10); } else if (a === 'vibrazione') { Effetti.vibrazione = !Effetti.vibrazione; Effetti.colpo(40); di(); } else if (a === 'menu') home(); else if (a === 'riprendi') riprendi(); else if (a === 'comandi') comandi(); else if (a === 'chiudi') chiudi();
-    else if (a === 'livello') { livello = x; salva('livello', x); home(); } else if (a === 'suoni') { suoni = !suoni; salva('suoni', +suoni); di(); } else if (a === 'aiuti') { aiuti = !aiuti; salva('aiuti', +aiuti); di(); } else if (a === 'lingua') { Lingua.cambia(Lingua.ora === 'it' ? 'en' : 'it'); prec = {}; di(); }
-    else if (a === 'scegli') { const t = b.dataset.arg; guarda = t; if (!coppia.includes(t)) { coppia = [coppia[1], t]; salva('coppia', coppia); } home(); }
+    else if (a === 'scossa') { Effetti.scossa = !Effetti.scossa; di(); if (Effetti.scossa) Scena.scuoti(10); } else if (a === 'vibrazione') { Effetti.vibrazione = !Effetti.vibrazione; Effetti.colpo(40); di(); } else if (a === 'menu') home(); else if (a === 'riprendi') riprendi(); else if (a === 'squadra') squadra(); else if (a === 'comandi') comandi(); else if (a === 'chiudi') chiudi();
+    else if (a === 'livello') { livello = x; salva('livello', x); di(); } else if (a === 'suoni') { suoni = !suoni; salva('suoni', +suoni); di(); } else if (a === 'aiuti') { aiuti = !aiuti; salva('aiuti', +aiuti); di(); } else if (a === 'lingua') { Lingua.cambia(Lingua.ora === 'it' ? 'en' : 'it'); prec = {}; di(); }
+    else if (a === 'scegli') { const t = b.dataset.arg; guarda = t; if (!coppia.includes(t)) { coppia = [coppia[1], t]; salva('coppia', coppia); } squadra(); }
   });
-  const comandiAggiorna = () => stato === 'pausa' ? pausa() : home();
+  const comandiAggiorna = () => stato === 'pausa' ? pausa() : stato === 'squadra' ? squadra() : home();
   $('pausa').addEventListener('click', () => stato === 'gioca' && pausa()); document.addEventListener('visibilitychange', () => document.hidden && stato === 'gioca' && pausa());
 
   // --- barra in alto, tasti, dritte ---
@@ -140,7 +151,7 @@ const tr = Lingua.tr;
 
   const DT = 1 / 120, RITMO = .92;      // un filo più lento del tempo vero, per dare il tempo di leggere l'azione
   function quadro(ms) {
-    requestAnimationFrame(quadro); const dt = Math.min(.05, (ms - ultimo) / 1000 || 0); ultimo = ms; if (stato === 'carica' || stato === 'menu' || stato === 'coppa') return; const gira = stato === 'gioca';
+    requestAnimationFrame(quadro); const dt = Math.min(.05, (ms - ultimo) / 1000 || 0); ultimo = ms; if (stato === 'carica' || stato === 'menu' || stato === 'squadra' || stato === 'coppa') return; const gira = stato === 'gioca';
     const inp = { x: K.x, z: -K.y };
     if (gira) {
       if (fermo > 0) fermo -= dt; else resto += dt * RITMO;
@@ -153,11 +164,11 @@ const tr = Lingua.tr;
   function errore(ancora) { mostra(`<div class="scheda" style="${box(172, 90, 500, 200)}"></div><p style="left:200px;width:444px;top:122px;text-align:center;font-size:22px">${tr('Cannot load the images. Check the connection.')}</p><button class="bt t" id="riprova" style="${box(322, 200, 200, 60)}">${tr('Try again')}</button>`); $('riprova').onclick = ancora; }
   async function avvia() {
     partita(false); $('menu').hidden = true; Attesa.mostra({ testo: tr('Loading the rink'), quota: 0, gira: true });
-    try { await Scena.carica(['facce', 'stella', 'fumo', 'fuoco', ...figure(coppia, altri()), ...ultimi()], Attesa.quota); try { await Promise.race([document.fonts.load('20px "Dela Gothic One"'), new Promise(r => setTimeout(r, 2500))]); } catch {} }
+    try { await Scena.carica(['copertina', 'facce', 'stella', 'fumo', 'fuoco', ...figure(coppia, altri()), ...ultimi()], Attesa.quota); try { await Promise.race([document.fonts.load('20px "Dela Gothic One"'), new Promise(r => setTimeout(r, 2500))]); } catch {} }
     catch { Attesa.togli(); return errore(avvia); }
-    Attesa.togli(); K.misura(); home(); requestAnimationFrame(quadro);
+    $('cop').src = Scena.img.copertina.src; Attesa.togli(); K.misura(); home(); requestAnimationFrame(quadro);
     // le altre figure arrivano mentre si sta nel menu, una alla volta, solo nella memoria del browser
-    await new Promise(r => setTimeout(r, 1500)); if (navigator.connection?.saveData) return; while (window.hockeyProva?.stato !== 'gioca') await new Promise(r => setTimeout(r, 2000)); for (const s of [1, 0]) for (const t of ORDINE) if (!Scena.img[Scena.chiaveFig(t, s)]) try { await (await fetch(`img-69a70974/${Scena.chiaveFig(t, s)}.${window.GO_AVIF ? 'avif' : 'webp'}`)).blob(); } catch { return; }
+    await new Promise(r => setTimeout(r, 1500)); if (navigator.connection?.saveData) return; while (window.hockeyProva?.stato !== 'gioca') await new Promise(r => setTimeout(r, 2000)); for (const s of [1, 0]) for (const t of ORDINE) if (!Scena.img[Scena.chiaveFig(t, s)]) try { await (await fetch(`img-718fa0c8/${Scena.chiaveFig(t, s)}.${window.GO_AVIF ? 'avif' : 'webp'}`)).blob(); } catch { return; }
   }
   avvia();
   window.hockeyIndietro = () => window.sportIndietro(); window.hockeyProva = { K, evento, get g() { return g; }, set g(v) { g = v; }, get coppa() { return coppa; }, get stato() { return stato; } };
