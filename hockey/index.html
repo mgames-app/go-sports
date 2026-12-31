@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Hockey':'Loading Hockey',gira:true})</script>
-<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="71bda5bf" data-su="../"></script>
+<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="78021afa" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
 <style>
@@ -75,24 +75,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#241650;overscroll-beh
 button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .t{font-family:"Dela Gothic One","Barlow Condensed",sans-serif;font-weight:400}
-.fa{display:block;background-image:url(img-ce1d88b4/facce.webp);background-image:image-set(url(img-ce1d88b4/facce.avif) type("image/avif"),url(img-ce1d88b4/facce.webp) type("image/webp"));background-repeat:no-repeat;flex:none}
+.fa{display:block;background-image:url(img-de31d294/facce.webp);background-image:image-set(url(img-de31d294/facce.avif) type("image/avif"),url(img-de31d294/facce.webp) type("image/webp"));background-repeat:no-repeat;flex:none}
 /* in partita */
 #alto{position:absolute;top:8px;left:0;right:0;padding:0 64px 0 12px;display:flex;justify-content:space-between;pointer-events:none}
 .sq{display:flex;gap:8px;align-items:flex-start}.sq:last-child{flex-direction:row-reverse}
-.facce{display:flex}.facce .fa{border:3px solid var(--ink);background-color:var(--c);transform:skewX(-8deg);margin-right:-3px;filter:brightness(.7)}.facce .fa.ora1,.sq:last-child .fa{filter:none}.facce .fa.ora1{border-color:var(--sole);z-index:1}
+.facce{display:flex}.facce .fa{border:3px solid var(--ink);background-color:var(--c);transform:skewX(-8deg);margin-right:-3px;filter:brightness(.7)}.facce .fa.ora1,.sq:last-child .fa{filter:none}.facce .fa.ora1{border-color:#fff;z-index:1}
 .en{width:104px;height:17px;margin-top:4px;background:var(--ink);border:3px solid #fff;transform:skewX(-14deg);overflow:hidden}.en b{display:block;height:100%;background:var(--sole);transform-origin:0 0}.sq:last-child .en{width:64px}.sq:last-child .en b{transform-origin:100% 0}
-#conto{position:absolute;left:50%;top:6px;transform:translateX(-50%) skewX(-8deg);display:flex;border:4px solid var(--ink);background:var(--ink);pointer-events:none}
+#conto{position:absolute;left:50%;top:6px;transform:translateX(-50%) skewX(-8deg);display:flex;border:4px solid var(--ink);background:var(--ink);pointer-events:none;transition:opacity .2s}#conto.via{opacity:.3}
 #conto>*{display:grid;place-items:center;height:38px;font-variant-numeric:tabular-nums}.punto{width:46px;font-size:25px}#punti0{background:var(--rosso)}#punti1{background:var(--viola)}#tempo{min-width:78px;font-size:19px;padding:0 8px}#tempo.poco{color:var(--sole)}
-#dritta{position:absolute;left:170px;right:296px;bottom:22px;text-align:center;font-size:20px;line-height:1.1;text-wrap:balance;pointer-events:none}
+#dritta{position:absolute;left:158px;right:232px;bottom:22px;text-align:center;font-size:20px;line-height:1.1;text-wrap:balance;pointer-events:none}
 #pausa{position:absolute;right:10px;top:8px;width:46px;height:46px;background:var(--ink);display:grid;place-items:center;transform:skewX(-8deg)}
 #leva{position:absolute;left:0;top:0;bottom:0;width:48%}
 #base,#pomo{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 #base{width:88px;height:88px;background:#17131f66;border:4px solid #fff}#pomo{width:42px;height:42px;background:#fff}
-.tasto{position:absolute;bottom:6px;border-radius:50%;font-size:15px;line-height:1.05;display:grid;place-items:center;text-align:center;border:4px solid #fff;touch-action:none;background:var(--ink)}
-.tasto.giu{transform:scale(.93)}
-#tira{right:12px;width:86px;height:86px}#passa{right:110px;width:80px;height:80px}#passa{font-size:13px}#mossa{right:202px;width:74px;height:74px;font:700 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:2px}
-#tira.attacca{background:var(--rosso)}#passa.attacca{background:#1d6fe0}#passa.difende{background:var(--rosso)}
-#mossa.no{border-color:#ffffff80;color:#ffffffa0}#mossa.si{background:var(--sole);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px var(--sole)}
+.tasto{--u:1px;position:absolute;right:calc(var(--r)*var(--u));bottom:calc(var(--b)*var(--u));width:calc(78*var(--u));height:calc(78*var(--u));border-radius:50%;font-size:13px;line-height:1.05;display:grid;place-items:center;text-align:center;border:4px solid #fff;touch-action:none;background:var(--ink)}
+.tasto.ora{border-color:var(--sole);box-shadow:0 0 0 3px var(--sole)}.tasto.giu{transform:scale(.93)}.tasto.sopra{opacity:.4}
+/* diamante a quattro tasti, misure uguali in calcio, volley e hockey: sprint in alto, tiro o spallata a sinistra, passaggio di sponda o allungo a destra, passaggio o cambio in basso; la mossa vicino, più piccola, nell'angolo. Per spostarne uno bastano --r e --b */
+#tira{--r:141;--b:73}#passa{--r:75;--b:7}#sponda{--r:9;--b:73}#scatta{--r:75;--b:139}#scatta,#mossa{border:0;background:radial-gradient(closest-side,var(--ink) 87%,#0000 89%),conic-gradient(var(--anello) calc(var(--q)*1%),#ffffff60 0)}#scatta{--q:100;--anello:#fff}#scatta.vuoto{color:#ffffff90}
+#mossa{--anello:var(--sole);--r:9;--b:7;--q:0;width:calc(58*var(--u));height:calc(58*var(--u));font:700 14px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:0}
+@media (max-height:340px) and (orientation:landscape),(max-width:340px) and (orientation:portrait){.tasto{--u:.86px;font-size:11.5px}#mossa{font-size:13px}}
+#tira.attacca,#tira.difende{background:var(--rosso)}#passa.attacca,#sponda.attacca{background:#3f7fe0}
+#mossa.no{color:#ffffffb0}#mossa.si{background:var(--sole);color:var(--ink);border:3px solid #fff}
 .pc #leva{visibility:hidden}.pc .tasto::after{content:attr(data-tasto);position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);background:#fff;color:var(--ink);font:700 14px/1 "Barlow Condensed",sans-serif;padding:3px 7px;white-space:nowrap}
 /* schermate, disegnate su 844 x 390 e ingrandite */
 #menu{position:absolute;inset:0;z-index:3;overflow:hidden}#menu.velo{background:#17131fb0}
@@ -104,22 +107,21 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .vs{font-size:50px;color:var(--sole);transform:skewX(-10deg);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
 .tacca{display:inline-block;width:13px;height:11px;margin-right:3px;transform:skewX(-14deg);background:#ffffff38}.tacca.piena{background:var(--sole)}
 .scheda{background:var(--ink);transform:skewX(-6deg)}
-.tappa{background:var(--ink);transform:skewX(-6deg);opacity:.62;text-align:center;font-size:17px}.tappa.ora{opacity:1;box-shadow:0 0 0 4px var(--sole)}.tappa.fatta{opacity:1;background:#1c7a45}.tappa span{display:flex;justify-content:center;margin-top:2px}.tappa em{font-style:normal;display:block;font-size:16px}
-.potere{background:var(--ink);color:#fff;text-align:center;transform:skewX(-6deg);border:4px solid var(--sole);padding:0 12px;font-size:19px;line-height:1.15;white-space:normal}.potere b{display:block;color:var(--sole);font-size:17px;font-weight:400;margin:8px 0 6px}.potere:active{filter:brightness(1.3)}
+.tappa{background:var(--ink);transform:skewX(-6deg);overflow:hidden;text-align:center;font-size:17px}.tappa.ora{box-shadow:0 0 0 4px var(--sole)}.tappa.fatta{box-shadow:0 0 0 4px #2fa862}.tappa span{display:flex;justify-content:center;margin-top:2px}.tappa em{font-style:normal;display:block;font-size:16px}
 .ic{display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#righe{font-size:19px;line-height:1.25}#righe div{display:flex;gap:12px;margin-bottom:9px;align-items:baseline}#righe b{color:var(--sole);font-size:16px;flex:0 0 132px}
+#righe{font-size:19px;line-height:1.25}#righe div{display:flex;gap:12px;margin-bottom:6px;align-items:baseline}#righe b{color:var(--sole);font-size:16px;flex:0 0 132px}
 #menu.velo .bt.scuro,#menu.velo .bt.piccolo:not(.acceso){background:#5a3bb8}.coperto #dritta,.coperto #tasti,.coperto #leva{visibility:hidden}
 [hidden]{display:none!important}
 </style><style>#g #aggiorna{top:auto;bottom:10px}</style></head><body>
 <div id="g">
   <canvas id="c"></canvas>
   <div id="leva"><div id="base"></div><div id="pomo"></div></div>
-  <div id="tasti"><button class="tasto t" id="mossa" data-tasto="C / K"><span></span></button><button class="tasto t" id="passa" data-tasto="Z / L"><span></span></button><button class="tasto t" id="tira" data-tasto="X / J"><span></span></button></div>
+  <div id="tasti"><button class="tasto t" id="scatta" data-tasto="Shift"><span></span></button><button class="tasto t" id="mossa" data-tasto="B / L"><span></span></button><button class="tasto t" id="passa" data-tasto="C / K"><span></span></button><button class="tasto t" id="sponda" data-tasto="V / U"><span></span></button><button class="tasto t" id="tira" data-tasto="X / J"><span></span></button></div>
   <div id="alto"><div class="sq" style="--c:var(--rosso)"><div class="facce" id="facce0"></div><div class="en"><b></b></div></div><div class="sq" style="--c:var(--viola)"><div class="facce" id="facce1"></div><div class="en"><b></b></div></div></div>
   <div id="conto" class="t"><div class="punto" id="punti0">0</div><div id="tempo">2:00</div><div class="punto" id="punti1">0</div></div>
   <p id="dritta" style="margin:0" hidden></p>
   <button id="pausa" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="currentColor"/></svg></button>
   <div id="menu"><div id="palco"></div></div>
 </div>
-<script>window.GO_INDIETRO=true</script><script src="comandi.js?v=fc645311"></script><script src="lingua.js?v=e57ae99d"></script><script src="figure-hockey.js?v=1ba3f1dc"></script><script src="figure.js?v=5e434c59"></script><script src="regole.js?v=c24dec14"></script><script src="coppa.js?v=a2b60259"></script><script src="effetti.js?v=c94384eb"></script><script src="scena.js?v=c8922c60"></script><script src="gioco.js?v=d617e840"></script><script src="comune.js?v=7d19a104"></script>
+<script>window.GO_INDIETRO=true</script><script src="comandi.js?v=fc645311"></script><script src="lingua.js?v=afb71786"></script><script src="figure-hockey.js?v=7d434917"></script><script src="misure.js?v=7d619854"></script><script src="figure.js?v=740d1ade"></script><script src="regole.js?v=157bf27a"></script><script src="coppa.js?v=de06f5c0"></script><script src="effetti.js?v=c94384eb"></script><script src="stadi.js?v=23ff017f"></script><script src="scena.js?v=0502509e"></script><script src="gioco.js?v=f66616b6"></script><script src="comune.js?v=7d19a104"></script>
 </body></html>

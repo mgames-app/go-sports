@@ -4,19 +4,24 @@ const R = {
   lungo: 800, largo: 440, angolo: 120, porta: 80, centro: 220, linea: 752,      // porta: mezza larghezza; linea: dove sta il portiere
   durata: 120, attrito: .42, sponda: .82, raggio: 13, bastone: 50, presa: 46,
   carica: .65, tiro: 760, forza: 760, passaggio: 800,
-  spalla: { dura: .26, vel: 660, attesa: .85, tocco: 66 }, terra: .85, immune: 1.1,
+  corpo: 76, largo_: 215,
+  // allungo di bastone (tasto a destra senza disco): ruba il disco senza scontro; a vuoto si resta fermi un attimo
+  allungo: { dura: .2, arriva: 125, attesa: 1.05, vuoto: .45 },
+  spalla: { dura: .26, vel: 660, attesa: .85, tocco: 84 }, terra: .85, immune: 1.1,
   energia: .065,
+  // sprint: una riserva di fiato per squadra, da 0 a 1, separata dalla barra della mossa speciale. Stessi consumi del calcio
+  scatto: { libero: 1.3, disco: 1.2, costo: .34, minimo: .12, ricarica: .1, attesa: .7 },
   livelli: {
-    facile:    { vel: .84, pensa: .30, spalla: 6, mira: .45, portiere: { reazione: .36, vel: 185, tuffo: 230 }, mossa: .25, carica: [.15, .5] },
-    medio:     { vel: .91, pensa: .2, spalla: 3.8, mira: .7,  portiere: { reazione: .29, vel: 210, tuffo: 275 }, mossa: .55, carica: [.3, .8] },
-    difficile: { vel: .97, pensa: .13, spalla: 1.9, mira: .85, portiere: { reazione: .24, vel: 235, tuffo: 310 }, mossa: .9, carica: [.5, 1] },
+    facile:    { vel: .84, scatto: 0.25, pensa: .30, spalla: 6, mira: .45, portiere: { reazione: .36, vel: 185, tuffo: 230 }, mossa: .25, carica: [.15, .5] },
+    medio:     { vel: .9, scatto: 0.5, pensa: .2, spalla: 4.2, mira: .7,  portiere: { reazione: .29, vel: 210, tuffo: 275 }, mossa: .55, carica: [.3, .8] },
+    difficile: { vel: .95, scatto: 0.8, pensa: .14, spalla: 2.5, mira: .85, portiere: { reazione: .24, vel: 235, tuffo: 310 }, mossa: .9, carica: [.5, 1] },
   },
   amico: 'medio',      // il compagno e il tuo portiere giocano sempre a questo livello
 };
 // lama: quanto in fretta il pattino obbedisce (più alto = meno scivolata)
 const TIPI = {
   volpe:    { vel: 390, lama: 3.8, peso: .8,   tiro: 1,    mossa: 'fuoco',     stat: [5, 3, 1] },
-  gorilla:  { vel: 348, lama: 3.3, peso: 1.7,  tiro: 1.16, mossa: 'terremoto', stat: [1, 5, 5] },
+  gorilla:  { vel: 356, lama: 3.6, peso: 1.7,  tiro: 1.16, mossa: 'terremoto', stat: [1, 5, 5] },
   panda:    { vel: 356, lama: 3.7, peso: 1.35, tiro: 1.02, mossa: 'muro',      stat: [2, 3, 4] },
   blu:      { vel: 384, lama: 4.9, peso: .95,  tiro: .95,  mossa: 'scatto',    stat: [4, 2, 3] },
   ninja:    { vel: 374, lama: 4.2, peso: 1,    tiro: 1.03, mossa: 'scatto',    stat: [3, 3, 3] },
@@ -33,11 +38,11 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, dist = (a, b) => Math.hypo
 const versoDi = s => s ? -1 : 1;      // da che parte attacca la squadra
 
 function nuovaPartita({ tipi = [['volpe', 'gorilla'], ['blu', 'panda']], livello = 'facile', auto = false, durata = R.durata, poteri = [], capo = false } = {}) {
-  const g = { livello, auto, tempo: durata, punti: [0, 0], fase: 'ingaggio', t: 0, oro: false, vincitore: null, eventi: [], energia: [.35, .35], ricarica: [1, 1], muro: [0, 0], grido: [0, 0], finti: [], onde: [], attivo: 0, cambio: 0, blocco: 0,
+  const g = { livello, auto, tempo: durata, punti: [0, 0], fase: 'ingaggio', t: 0, oro: false, vincitore: null, eventi: [], energia: [.35, .35], fiato: [1, 1], riposo: [0, 0], ricarica: [1, 1], muro: [0, 0], grido: [0, 0], finti: [], onde: [], attivo: 0, cambio: 0, blocco: 0,
     disco: { x: 0, z: R.centro, vx: 0, vz: 0, y: 0, di: null, per: null, ultimo: null, libero: 0, fuoco: false },
     p: [], portieri: [0, 1].map(s => ({ sq: s, portiere: true, tipo: ['rana', 'panda', 'gorilla'].find(k => !tipi[s].includes(k)), x: -versoDi(s) * R.linea, z: R.centro, vz: 0, para: 0, ha: 0, visto: 0, giu: 0 })),
     stat: [0, 1].map(() => ({ tiri: 0, parate: 0, spallate: 0, passaggi: 0 })) };
-  tipi.forEach((l, s) => l.forEach((k, n) => g.p.push({ sq: s, n, tipo: k, T: { ...TIPI[k] }, x: 0, z: 0, vx: 0, vz: 0, f: versoDi(s), dx: versoDi(s), dz: 0, carica: null, spalla: 0, pausa: 0, terra: 0, immune: 0, tiro: 0, contrasto: 0, passo: 0, pensa: 0, meta: null, attesa: 0, gelo: 0, sfaso: Math.random() * 9 })));
+  tipi.forEach((l, s) => l.forEach((k, n) => g.p.push({ sq: s, n, tipo: k, T: { ...TIPI[k] }, x: 0, z: 0, vx: 0, vz: 0, f: versoDi(s), dx: versoDi(s), dz: 0, carica: null, nuovo: 0, allungo: 0, lento: 0, spalla: 0, pausa: 0, terra: 0, immune: 0, tiro: 0, contrasto: 0, passo: 0, pensa: 0, meta: null, attesa: 0, gelo: 0, sfaso: Math.random() * 9 })));
   for (const k of poteri) { const P = POTERI[k]; P.g?.(g); if (P.T) for (const p of g.p) if (!p.sq) P.T(p.T); }
   // il capo della finale: più veloce e quasi impossibile da spostare
   if (capo) for (const p of g.p) if (p.sq && p.tipo === 'oni') { p.capo = true; Object.assign(p.T, { vel: 372, lama: 3.6, peso: 2.5, alzata: .6 }); }
@@ -66,7 +71,7 @@ function dice(g, tipo, o = {}) { g.eventi.push({ tipo, ...o }); }
 function ingaggio(g) {
   g.fase = 'ingaggio'; g.t = 0; g.muro = [0, 0]; g.grido = [0, 0]; g.finti = []; g.onde = [];
   Object.assign(g.disco, { x: 0, z: R.centro, vx: 0, vz: 0, y: 0, di: null, per: null, ultimo: null, libero: 0, fuoco: false });
-  for (const p of g.p) { const L = versoDi(p.sq); Object.assign(p, { x: -L * (p.n ? 330 : 74), z: p.n ? (p.sq ? 300 : 140) : R.centro - 2, vx: 0, vz: 0, f: L, dx: L, dz: 0, carica: null, spalla: 0, pausa: 0, terra: 0, immune: 0, tiro: 0, contrasto: 0, pensa: 0, meta: null, gelo: 0 }); }
+  for (const p of g.p) { const L = versoDi(p.sq); Object.assign(p, { x: -L * (p.n ? 330 : 74), z: p.n ? (p.sq ? 300 : 140) : R.centro - 2, vx: 0, vz: 0, f: L, dx: L, dz: 0, carica: null, spalla: 0, pausa: 0, terra: 0, immune: 0, tiro: 0, contrasto: 0, pensa: 0, meta: null, gelo: 0, allungo: 0, lento: 0 }); }
   for (const k of g.portieri) Object.assign(k, { z: R.centro, para: 0, ha: 0, visto: 0, giu: 0 });
   g.attivo = 0;
 }
@@ -97,14 +102,22 @@ function tira(g, p, forza, mira = 0) {
   lascia(g, p, Math.cos(a) * v, Math.sin(a) * v); d.vy = 90 + 150 * forza; p.tiro = .32; p.carica = null; p.f = L; g.stat[p.sq].tiri++;
   dice(g, 'tiro', { p, forza, x: d.x, z: d.z });
 }
-function passa(g, p) {
-  const d = g.disco; if (d.di !== p) return; const q = altro(g, p); p.carica = null;
+// strada del passaggio: diretta, oppure di rimbalzo contro la sponda quando lo sceglie chi gioca
+function rotta(g, p, sponda) {
+  const d = g.disco, q = altro(g, p);
   const punta = (x, z) => Math.hypot(x - d.x, z - d.z), T = punta(q.x, q.z) / R.passaggio, qx = clamp(q.x + q.vx * T * .8, -730, 730), qz = clamp(q.z + q.vz * T * .8, 25, R.largo - 25);
-  // se in mezzo c'è un avversario si passa di sponda, dalla parte più libera
-  const libera = (x, z) => ingombro(g, p.sq, d, x, z); let tx = qx, tz = qz, sp = false, meglio = libera(qx, qz);
-  if (meglio < 46) for (const Z of [0, R.largo]) { const mz = 2 * Z - qz, u = (Z - d.z) / (mz - d.z), mx = d.x + (qx - d.x) * u, l = Math.min(libera(mx, Z), ingombro(g, p.sq, { x: mx, z: Z }, qx, qz)); if (l > meglio + 14 && Math.abs(mx) < R.lungo - R.angolo) { meglio = l; tx = qx; tz = mz; sp = true; } }
-  const a = Math.atan2(tz - d.z, tx - d.x), v = R.passaggio * (sp ? 1.12 : 1);
-  lascia(g, p, Math.cos(a) * v, Math.sin(a) * v); d.per = q; d.vy = 0; p.tiro = .22; if (Math.abs(q.x - p.x) > 20) p.f = Math.sign(q.x - p.x);
+  const libera = (x, z) => ingombro(g, p.sq, d, x, z); let tx = qx, tz = qz, sp = false, bx = 0, bz = 0, meglio = -1;
+  // fra le due sponde vince quella più libera; vicino agli angoli il rimbalzo non torna, quindi si evitano. Il disco rimbalzando perde velocità di traverso (R.sponda): si mira tenendone conto
+  if (sponda) for (const Z of [R.raggio, R.largo - R.raggio]) {
+    const prima = Math.abs(Z - d.z), dopo = Math.abs(Z - qz) / R.sponda, X = clamp(q.x + q.vx * Math.hypot(q.x - d.x, prima + dopo) / R.passaggio * .8, -730, 730), mx = d.x + (X - d.x) * prima / (prima + dopo || 1);
+    const l = Math.min(libera(mx, Z), ingombro(g, p.sq, { x: mx, z: Z }, X, qz)); if (l > meglio && Math.abs(mx) < R.lungo - R.angolo) { meglio = l; tx = mx; tz = Z + (Z > R.centro ? 1 : -1) * .01; sp = true; bx = mx; bz = Z; }
+  }
+  return { q, tx, tz, sp, mx: bx, mz: bz };
+}
+function passa(g, p, sponda) {
+  const d = g.disco; if (d.di !== p) return; const { q, tx, tz, sp } = rotta(g, p, sponda); p.carica = null;
+  const a = Math.atan2(tz - d.z, tx - d.x), v = R.passaggio * (sp ? 1.35 : 1);
+  lascia(g, p, Math.cos(a) * v, Math.sin(a) * v); d.per = q; d.rimbalza = sp; d.vy = 0; p.tiro = .22; if (Math.abs(q.x - p.x) > 20) p.f = Math.sign(q.x - p.x);
   dice(g, 'passa', { p, q, sponda: sp });
 }
 // distanza minima degli avversari dalla linea
@@ -116,6 +129,18 @@ function spallata(g, p, x, z) {
   if (c) { x = c.x + c.vx * .12 - p.x; z = c.z + c.vz * .12 - p.z; } const n = Math.hypot(x, z); if (n < .1) { x = p.dx; z = p.dz; } else { x /= n; z /= n; }
   p.spalla = R.spalla.dura; p.pausa = R.spalla.attesa; p.dx = x; p.dz = z; if (Math.abs(x) > .2) p.f = Math.sign(x); p.vx = x * R.spalla.vel; p.vz = z * R.spalla.vel; p.preso = false;
   dice(g, 'spallata', { p });
+}
+function allunga(g, p) {
+  if (p.pausa > 0 || p.terra > 0 || p.spalla > 0 || g.disco.di === p) return; const d = g.disco;
+  p.allungo = R.allungo.dura; p.pausa = R.allungo.attesa; p.tiro = R.allungo.dura + .08; if (Math.abs(d.x - p.x) > 12) p.f = Math.sign(d.x - p.x); dice(g, 'allungo', { p });
+}
+// finché il bastone è teso: se arriva al disco lo prende
+function bastone(g, dt) {
+  const d = g.disco; for (const p of g.p) if (p.allungo > 0) {
+    const c = d.di; p.allungo -= dt; if (p.terra > 0 || c === p) { p.allungo = 0; continue; }
+    if (!(c && (c.portiere || c.sq === p.sq)) && !d.fuoco && dist(p, d) < R.allungo.arriva) { if (c) { c.carica = null; c.pausa = .5; } d.per = null; prendi(g, p); p.allungo = 0; p.pausa = 0; p.tiro = 0; if (c) dice(g, 'ruba', { p, c }); }
+    else if (p.allungo <= 0) { p.allungo = 0; p.lento = R.allungo.vuoto; }
+  }
 }
 function abbatti(g, o, x, z, tempo = R.terra) {
   if (o.immune > 0 || o.terra > 0 || g.grido[o.sq] > 0) return false;
@@ -143,10 +168,10 @@ function mossa(g, p) {
 }
 function prendi(g, p) {
   const d = g.disco, da = d.ultimo; if (d.per === p && da && da !== p) { g.stat[p.sq].passaggi++; g.energia[p.sq] = Math.min(1, g.energia[p.sq] + .1); }
-  const volo = d.per === p; Object.assign(d, { di: p, vx: 0, vz: 0, y: 0, vy: 0, per: null, fuoco: false, tripla: false, ultimo: p }); g.finti = []; p.contrasto = 0; p.alVolo = volo ? .5 : 0; dice(g, 'prende', { p, volo });
+  const volo = d.per === p; Object.assign(d, { di: p, vx: 0, vz: 0, y: 0, vy: 0, per: null, fuoco: false, tripla: false, ultimo: p }); g.finti = []; p.contrasto = 0; p.alVolo = volo ? .5 : 0; p.nuovo = volo ? 0 : .22; p.voglia = false; dice(g, 'prende', { p, volo });
 }
 
-// --- un passo di gioco. inp: { x, z, tieni, preme, passa, mossa }
+// --- un passo di gioco. inp: { x, z, tieni, preme, passa, sponda, scatta, mossa }
 function passo(g, inp, dt) {
   g.t += dt; const d = g.disco;
   if (g.fase === 'ingaggio') { if (g.t > 1.25) { g.fase = 'gioco'; g.t = 0; d.vz = caso(-50, 50); dice(g, 'via'); } return; }
@@ -154,12 +179,12 @@ function passo(g, inp, dt) {
   if (g.fase === 'fine') { muoviTutti(g, dt, true); return; }
   g.tempo -= dt;
   if (g.tempo <= 0 && !g.oro) { if (g.punti[0] !== g.punti[1]) { g.vincitore = g.punti[0] > g.punti[1] ? 0 : 1; g.fase = 'fine'; g.t = 0; g.tempo = 0; dice(g, 'fine'); return; } g.oro = true; dice(g, 'oro'); }
-  for (const s of [0, 1]) { g.energia[s] = Math.min(1, g.energia[s] + R.energia * g.ricarica[s] * dt); g.muro[s] = Math.max(0, g.muro[s] - dt); g.grido[s] = Math.max(0, g.grido[s] - dt); }
+  for (const s of [0, 1]) { g.energia[s] = Math.min(1, g.energia[s] + R.energia * g.ricarica[s] * dt); if (g.riposo[s] > 0) g.riposo[s] -= dt; else g.fiato[s] = Math.min(1, g.fiato[s] + R.scatto.ricarica * dt); g.muro[s] = Math.max(0, g.muro[s] - dt); g.grido[s] = Math.max(0, g.grido[s] - dt); }
   g.finti = g.finti.filter(f => { f.x += f.vx * dt; f.z += f.vz * dt; return Math.abs(f.x) < R.lungo - 20 && f.z > 8 && f.z < R.largo - 8; });
   g.onde = g.onde.filter(o => (o.t += dt) < .5);
   if (!g.auto) { controllo(g, inp, dt); comanda(g, io(g), inp, dt); }
   for (const p of g.p) if (g.auto || p !== io(g)) computer(g, p, dt);
-  muoviTutti(g, dt); contatti(g, dt); moto(g, dt); for (const k of g.portieri) portiere(g, k, dt); contese(g, dt);
+  muoviTutti(g, dt); contatti(g, dt); moto(g, dt); bastone(g, dt); for (const k of g.portieri) portiere(g, k, dt); contese(g, dt);
 }
 // Chi comandi: sempre chi ha il disco o chi lo sta per ricevere; altrimenti il più vicino, senza cambiare di continuo
 function controllo(g, inp, dt) {
@@ -167,30 +192,34 @@ function controllo(g, inp, dt) {
   if (tuo) n = g.p.indexOf(tuo);
   else {
     const p = io(g), q = altro(g, p);
-    if (inp.preme && !(d.di === null && dist(p, d) < 90)) { n = g.p.indexOf(q); g.blocco = 1.3; }
-    else if (g.blocco <= 0 && g.cambio > .55 && p.spalla <= 0) { const bersaglio = { x: d.x + (d.vx || 0) * .25, z: d.z + (d.vz || 0) * .25 }; if (dist(q, bersaglio) + (q.terra > 0 ? 300 : 0) + 85 < dist(p, bersaglio) + (p.terra > 0 ? 300 : 0)) n = g.p.indexOf(q); }
+    if (inp.passa && !(d.di === null && dist(p, d) < 90)) { n = g.p.indexOf(q); g.blocco = 1.3; }
+    else if (g.blocco <= 0 && g.cambio > .55 && p.spalla <= 0) { const bersaglio = { x: d.x + (d.vx || 0) * .25, z: d.z + (d.vz || 0) * .25 }; if (dist(q, bersaglio) + (q.terra > 0 ? 300 : 0) + 100 < dist(p, bersaglio) + (p.terra > 0 ? 300 : 0)) n = g.p.indexOf(q); }
   }
   if (n !== g.attivo) { g.p[g.attivo].carica = null; g.attivo = n; g.cambio = 0; dice(g, 'cambio', { p: g.p[n] }); }
 }
 function comanda(g, p, inp, dt) {
-  const d = g.disco, n = Math.hypot(inp.x, inp.z); p.vai = n > .12 ? { x: inp.x / Math.max(1, n), z: inp.z / Math.max(1, n) } : null; p.mira = inp.z; if (p.terra > 0) return;
+  const d = g.disco, n = Math.hypot(inp.x, inp.z); p.vai = n > .12 ? { x: inp.x / Math.max(1, n), z: inp.z / Math.max(1, n) } : null; p.mira = inp.z; p.vuole = !!inp.scatta && n > .3; if (p.terra > 0) return;
   if (d.di === p) {
-    if (inp.tieni || inp.preme) { if (p.carica === null) { p.carica = p.alVolo || 0; } p.carica = Math.min(1, p.carica + dt / R.carica); }
+    // chi ha appena rubato il disco può avere ancora il dito su Spallata: per un attimo un colpetto non vale come tiro, tenere premuto sì
+    if (inp.preme) p.voglia = true; else if (!inp.tieni) p.voglia = false;
+    if (p.carica === null && !p.nuovo && (inp.preme || inp.tieni && (p.voglia || p.alVolo))) p.carica = p.alVolo || (inp.preme ? 0 : .3);
+    if (p.carica !== null && (inp.tieni || inp.preme)) { p.carica = Math.min(1, p.carica + dt / R.carica); }
     else if (p.carica !== null) tira(g, p, p.carica, inp.z);
-    if (inp.passa && d.di === p) passa(g, p);
-  } else { p.carica = null; if (inp.passa && d.per !== p) spallata(g, p, inp.x, inp.z); }
+    if (d.di === p && (inp.passa || inp.sponda)) passa(g, p, !inp.passa);
+  } else { p.carica = null; if (inp.preme && d.per !== p) spallata(g, p, inp.x, inp.z); else if (inp.sponda && d.per !== p) allunga(g, p); }
   if (inp.mossa) if (!mossa(g, p)) dice(g, 'niente', { p, manca: g.energia[p.sq] < 1 });
 }
 
 // --- pattinata: il corpo insegue la direzione, quindi curva scivolando
 function muoviTutti(g, dt, festa) {
   for (const p of g.p) {
-    for (const k of ['pausa', 'immune', 'tiro', 'attesa', 'gelo']) p[k] = Math.max(0, p[k] - dt);
+    for (const k of ['pausa', 'immune', 'tiro', 'attesa', 'gelo', 'nuovo', 'lento']) p[k] = Math.max(0, p[k] - dt);
     if (festa) { p.vx *= Math.exp(-dt * 1.6); p.vz *= Math.exp(-dt * 1.6); p.spalla = 0; p.carica = null; }
     else if (p.terra > 0) { p.vx *= Math.exp(-dt * 2.3); p.vz *= Math.exp(-dt * 2.3); }
     else if (p.spalla > 0) { p.spalla -= dt; if (p.spalla <= 0) { p.vx *= .5; p.vz *= .5; } }
     else {
-      const v = p.vai, m = p.T.vel * (p.sq || g.auto === 'pari' ? livelloDi(g, p.sq).vel : 1) * (p.carica !== null ? .6 : 1) * (p.gelo > 0 ? .42 : 1) * (g.grido[p.sq] > 0 ? 1.1 : 1) * (g.disco.di === p ? .93 : 1), e = 1 - Math.exp(-dt * (v ? p.T.lama * (p.gelo > 0 ? .5 : 1) : 1.5));
+      const v = p.vai, F = R.scatto; p.scatta = !!(p.vuole && v && p.carica === null && !(p.gelo > 0) && g.fase === 'gioco' && g.fiato[p.sq] > (p.scatta ? .01 : F.minimo)); if (p.scatta) { g.fiato[p.sq] = Math.max(0, g.fiato[p.sq] - F.costo * dt); g.riposo[p.sq] = F.attesa; }
+      const m = p.T.vel * (p.scatta ? g.disco.di === p ? F.disco : F.libero : 1) * (p.sq || g.auto === 'pari' ? livelloDi(g, p.sq).vel : 1) * (p.carica !== null ? .6 : 1) * (p.gelo > 0 ? .42 : 1) * (p.lento > 0 ? .45 : 1) * (g.grido[p.sq] > 0 ? 1.1 : 1) * (g.disco.di === p ? .93 : 1), e = 1 - Math.exp(-dt * (v ? p.T.lama * (p.gelo > 0 ? .5 : 1) : 1.5));
       const vecchia = Math.hypot(p.vx, p.vz);
       if (v && vecchia > 210 && (p.vx * v.x + p.vz * v.z) < -.25 * vecchia && !p.frena) { p.frena = .35; dice(g, 'frena', { p }); }
       p.vx += ((v ? v.x * m : 0) - p.vx) * e; p.vz += ((v ? v.z * m : 0) - p.vz) * e;
@@ -208,7 +237,7 @@ function contatti(g, dt) {
       p.preso = true; const aveva = g.disco.di === o, f = clamp(p.T.peso / o.T.peso, .55, 1.6);
       if (abbatti(g, o, p.dx * 420 * f, p.dz * 420 * f, R.terra * (.75 + f * .25))) { g.stat[p.sq].spallate++; g.energia[p.sq] = Math.min(1, g.energia[p.sq] + .18); p.vx *= .35; p.vz *= .35; p.spalla = 0; p.pausa = .25; dice(g, 'botta', { p, o, aveva }); }
     }
-    if (D < 56 && a.terra <= 0 && b.terra <= 0) { const m = (56 - D) / 2 / D, t = a.T.peso + b.T.peso, x = (b.x - a.x) * m * 2, z = (b.z - a.z) * m * 2; a.x -= x * b.T.peso / t; a.z -= z * b.T.peso / t; b.x += x * a.T.peso / t; b.z += z * a.T.peso / t; }
+    if (D < R.corpo && a.terra <= 0 && b.terra <= 0) { const m = (R.corpo - D) / 2 / D, t = a.T.peso + b.T.peso, x = (b.x - a.x) * m * 2, z = (b.z - a.z) * m * 2; a.x -= x * b.T.peso / t; a.z -= z * b.T.peso / t; b.x += x * a.T.peso / t; b.z += z * a.T.peso / t; }
   }
 }
 function moto(g, dt) {
@@ -242,7 +271,8 @@ function contese(g, dt) {
   if (d.di || d.libero > 0) return; const v = Math.hypot(d.vx, d.vz); let meglio = null, D = 1e9;
   for (const p of g.p) {
     if (p.terra > 0 || p === d.ultimo && p.pausa > .02 && v > 120) continue;
-    const suo = d.per === p, m = p.T.presa || 0, r = suo ? R.presa + 16 : v > 900 ? 0 : v > 620 ? 27 + m * .4 : R.presa + m, k = Math.min(Math.hypot(p.x + p.f * 22 - d.x, p.z - d.z), dist(p, d) + 6); if (k < r && k < D) { D = k; meglio = p; }
+    const suo = d.per === p, m = p.T.presa || 0, r = suo ? R.presa + 16 : d.per && d.rimbalza ? (v > 900 ? 0 : 22) :      // di sponda è più difficile da intercettare: è il motivo per sceglierla
+       v > 900 ? 0 : v > 620 ? 27 + m * .4 : R.presa + m, k = Math.min(Math.hypot(p.x + p.f * 22 - d.x, p.z - d.z), dist(p, d) + 6); if (k < r && k < D) { D = k; meglio = p; }
   }
   if (meglio) prendi(g, meglio);
 }
@@ -276,7 +306,9 @@ function portiere(g, k, dt) {
 // --- computer: un compito per volta, semplice da leggere per chi guarda
 function computer(g, p, dt) {
   const d = g.disco, L = versoDi(p.sq), V = livelloDi(g, p.sq), q = altro(g, p); if (p.terra > 0) { p.vai = null; return; }
-  p.pensa -= dt;
+  p.pensa -= dt; p.vuole = false;
+  // il computer scatta quando ha pista libera davanti o deve rincorrere; il tuo compagno non tocca il tuo fiato
+  if (p.sq || g.auto) { if (p.pensa <= 0) p.voglio = Math.random() < V.scatto; if (p.voglio && g.fiato[p.sq] > (p.scatta ? .1 : .5)) p.vuole = d.di === p ? p.carica === null && ingombro(g, p.sq, p, p.x + L * 260, p.z) > 95 : p.primo && dist(p, d) > 230; }
   if (d.di === p) {
     const gx = L * R.lungo, D = Math.hypot(gx - p.x, R.centro - p.z), nemici = g.p.filter(o => o.sq !== p.sq && o.terra <= 0), vicino = nemici.reduce((m, o) => Math.min(m, dist(o, p)), 999);
     if (p.carica !== null) { p.carica = Math.min(1, p.carica + dt / R.carica); if (p.carica >= p.fino || vicino < 62) { const k = g.portieri[1 - p.sq]; tira(g, p, p.carica, Math.random() < V.mira ? (k.z > R.centro ? -1 : 1) : caso(-1, 1)); } p.vai = { x: L * .8, z: (R.centro - p.z) / 300 }; return; }
@@ -294,23 +326,30 @@ function computer(g, p, dt) {
   p.carica = null; const nostro = d.di && d.di.sq === p.sq || d.per && d.per.sq === p.sq;
   if (d.per === p) { vaiA(p, { x: d.x + d.vx * .18, z: d.z + d.vz * .18 }, .4); return; }
   if (nostro) {      // si smarca: più avanti e dall'altra parte
-    const c = d.di || d.per; if (p.pensa <= 0) { p.pensa = .35; const o = g.p.filter(o => o.sq !== p.sq).sort((a, b) => dist(a, p) - dist(b, p))[0]; let z = c.z > R.centro ? 105 : 335; if (o && Math.abs(o.z - z) < 60 && dist(o, p) < 130) z += o.z > z ? -45 : 45; p.meta = { x: clamp((c.x || 0) * 1 + L * 210, -540, 540), z: clamp(z, 50, 390) }; } vaiA(p, p.meta, 1, 40); return;
+    const c = d.di || d.per; if (p.pensa <= 0) { p.pensa = .35; const o = g.p.filter(o => o.sq !== p.sq).sort((a, b) => dist(a, p) - dist(b, p))[0]; let z = c.z > R.centro ? 105 : 335; if (o && Math.abs(o.z - z) < 60 && dist(o, p) < 130) z += o.z > z ? -45 : 45; p.meta = { x: clamp((c.x || 0) * 1 + L * 210, -540, 540), z: clamp(z, 50, 390) }; spazio(g, p, p.meta); } vaiA(p, p.meta, 1, 40); return;
   }
   const mio = dist(p, d), suo = dist(q, d) + (q.terra > 0 ? 400 : 0), primo = p.sq === 0 && !g.auto ? false : mio < suo + (p.primo ? 60 : 0); p.primo = primo;
   const c = d.di;
   if (g.energia[p.sq] >= 1 && p.pensa <= 0 && Math.random() < V.mossa * .5) { const pericolo = (c && c.sq !== p.sq || !c && d.vx * -L > 400) && (d.x * -L) > 330; if (p.T.mossa === 'muro' && pericolo || p.T.mossa === 'terremoto' && c && c.sq !== p.sq && dist(c, p) < 210 || c && c.sq !== p.sq && !c.portiere && (p.T.mossa === 'lingua' && dist(c, p) < 330 || p.T.mossa === 'gelo' && dist(c, p) < 300 || p.T.mossa === 'grido')) { mossa(g, p); } }
   const libero = !c && !(p.sq === 0 && !g.auto && dist(io(g), d) < mio + 60);
-  if (primo || libero && mio < 260) {
+  if (primo || libero && mio < 260 && p.sq === 0 && !g.auto) {
     if (c && c.sq !== p.sq && !c.portiere) {
-      if (p.pensa <= 0) { p.pensa = V.pensa; p.meta = { x: c.x + c.vx * .22 - L * 26, z: c.z + c.vz * .22 }; if (dist(p, c) < 125 && p.attesa <= 0 && Math.random() < .5) { spallata(g, p, 0, 0); p.attesa = V.spalla * caso(.8, 1.5); } }
+      if (p.pensa <= 0) { p.pensa = V.pensa; // chi pressa sta a due passi e affonda ogni tanto
+        const u = p.attesa > 0 ? 135 : 26; p.meta = { x: c.x + c.vx * .22 - L * u, z: c.z + c.vz * .22 + (p.attesa > 0 ? (R.centro - c.z) * .2 : 0) }; if (dist(p, c) < 125 && p.attesa <= 0 && Math.random() < .5) { spallata(g, p, 0, 0); p.attesa = V.spalla * caso(.8, 1.5); } }
       vaiA(p, p.meta || c); return;
     }
     if (p.pensa <= 0) { p.pensa = V.pensa * .6; const T = clamp(mio / 520, 0, .6); p.meta = { x: d.x + d.vx * T, z: d.z + d.vz * T }; } vaiA(p, p.meta || d, .5); return;
   }
   // copre la porta, fra il disco e il portiere
-  if (p.pensa <= 0) { p.pensa = V.pensa * 1.5; const px = -L * R.lungo, u = .45; p.meta = { x: clamp(px + (d.x - px) * u, -620, 620), z: R.centro + (d.z - R.centro) * .55 }; } vaiA(p, p.meta, 1, 34);
+  // uno solo pressa: l'altro resta largo, fra l'avversario libero e la porta
+  if (p.pensa <= 0) { p.pensa = V.pensa * 1.5; const px = -L * R.lungo, u = .45, o = c && c.sq !== p.sq && !c.portiere ? altro(g, c) : null; let x = px + (d.x - px) * u, z = R.centro + (d.z - R.centro) * .55; if (o) { x = x * .5 + (o.x + (px - o.x) * .3) * .5; z = z * .45 + o.z * .55; } p.meta = { x: clamp(x, -620, 620), z: clamp(z, 60, 380) }; spazio(g, p, p.meta); } vaiA(p, p.meta, 1, 34);
   // il tuo compagno contrasta chi gli arriva addosso
   if (c && c.sq !== p.sq && !c.portiere && dist(p, c) < 88 && p.attesa <= 0) { spallata(g, p, 0, 0); p.attesa = V.spalla * caso(1, 1.6); }
 }
+// sposta la meta lontano da dove si gioca il disco: sullo schermo conta soprattutto la distanza in orizzontale
+function spazio(g, p, m) {
+  const d = g.disco; for (const o of [d.di && !d.di.portiere && d.di !== p ? d.di : { x: d.x, z: d.z }, ...g.p.filter(o => o !== p && o !== d.di)]) { const x = m.x - o.x, z = (m.z - o.z) * .55, D = Math.hypot(x, z); if (D < R.largo_) { const verso = (Math.abs(x) > 12 ? Math.sign(x) : -versoDi(p.sq)), q = Math.sqrt(Math.max(0, R.largo_ ** 2 - z * z)); let nx = o.x + verso * q; if (Math.abs(nx) > 600) nx = o.x - verso * q; m.x = m.x + (nx - m.x) * (o === d.di ? 1 : .6); } }
+  m.x = clamp(m.x, -620, 620);
+}
 function vaiA(p, m, minimo = .6, basta = 14) { if (!m) { p.vai = null; return; } const x = m.x - p.x, z = m.z - p.z, D = Math.hypot(x, z); if (D < basta) { p.vai = null; return; } const f = clamp(D / 90, minimo, 1); p.vai = { x: x / D * f, z: z / D * f }; }
-if (typeof module !== 'undefined') module.exports = { R, TIPI, POTERI, COL_DISCO, difficolta, mossa, prendi, spallata, nuovaPartita, passo, io, altro, dist, versoDi, ingombro };
+if (typeof module !== 'undefined') module.exports = { R, TIPI, POTERI, COL_DISCO, difficolta, mossa, prendi, spallata, nuovaPartita, passo, io, altro, dist, versoDi, ingombro, rotta };
