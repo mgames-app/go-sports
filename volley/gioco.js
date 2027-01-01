@@ -17,7 +17,7 @@
     const w = innerWidth, h = innerHeight; girato = h > w && matchMedia('(pointer:coarse)').matches;
     const a = girato ? h : w, b = girato ? w : h;
     radice.style.cssText = `width:${a}px;height:${b}px;transform-origin:0 0;transform:${girato ? `translateX(${w}px) rotate(90deg)` : 'none'}`;
-    const z = Math.min(a / 844, b / 390); $('palco').style.transform = `translate(${(a - 844 * z) / 2}px,${(b - 390 * z) / 2}px) scale(${z})`;
+    const z = Math.min(a / 844, b / 390); $('cop').style.setProperty('--x', (a - 844 * z) / 2 + 300 * z + 'px'); $('palco').style.transform = `translate(${(a - 844 * z) / 2}px,${(b - 390 * z) / 2}px) scale(${z})`;
     Scena.misura(a, b); posaLeva();
   }
   const locale = e => girato ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
@@ -182,20 +182,20 @@
   const S9 = Schermate, eroi = v => Array.isArray(v) && v.length === 2 && v[0] !== v[1] && v.every(k => EROI.includes(k));
   const dati = (k, d) => { try { return JSON.parse(leggi(k, 'null')) ?? d; } catch { return d; } };
   let mia = dati('coppia'), altri, livello = NOMI[leggi('livello', '')] ? leggi('livello') : 'facile', torneo = dati('torneo'), posto = 0, guarda, perTorneo = false, isola = 0, ultima = null;
-  if (!eroi(mia)) mia = ['volpe', 'panda']; if (!Torneo.valido(torneo)) torneo = null;
-  const aCaso = () => { const l = EROI.filter(k => !mia.includes(k)), i = Math.random() * l.length | 0, a = l.splice(i, 1)[0]; altri = [a, l[Math.random() * l.length | 0]]; }; aCaso();
+  if (!eroi(mia)) mia = ['argo', 'ares']; if (!Torneo.valido(torneo)) torneo = null;
+  const aCaso = () => { const l = EROI.filter(k => !mia.includes(k)), i = Math.random() * l.length | 0, a = l.splice(i, 1)[0]; const m = l.filter(k => TIPI[k].ruolo !== TIPI[a].ruolo); altri = [a, m[Math.random() * m.length | 0]]; }; aCaso();
   let turno = 0, ancora = null;
   const segna = () => salva('torneo', torneo ? JSON.stringify(torneo) : 'null');
-  function schermo(html, trasparente = false) { velo = trasparente; $('palco').innerHTML = html; S9.disegnaPose($('palco'), Scena.img); $('menu').hidden = false; for (const i of ['tasti', 'alto', 'pausa', 'leva']) $(i).hidden = true; ridisegna = null; }
+  function schermo(html, trasparente = false) { velo = trasparente; $('cop').hidden = true; $('palco').innerHTML = html; S9.disegnaPose($('palco'), Scena.img); $('menu').hidden = false; for (const i of ['tasti', 'alto', 'pausa', 'leva']) $(i).hidden = true; ridisegna = null; }
   let ridisegna = null;
   const fuoco = f => { const id = document.activeElement?.id; f(); if (id) $(id)?.focus({ preventScroll: true }); ridisegna = () => fuoco(f); };
   const anticipa = (a, b) => { Scena.squadre([a, b]).catch(() => {}); };      // carica in silenzio chi sta per giocare
-  function home() { stato = 'menu'; torneo ? anticipa(torneo.coppia, torneo.nemici[Torneo.possibili(torneo)[0]]) : anticipa(mia, altri); fuoco(() => schermo(S9.home({ torneo, coppia: torneo ? torneo.coppia : mia, aiuti, suoni, nuovo: leggi('lezione', '0') === '0' }))); }
+  function home() { stato = 'menu'; torneo ? anticipa(torneo.coppia, torneo.nemici[Torneo.possibili(torneo)[0]]) : anticipa(mia, altri); fuoco(() => { schermo(S9.home({ torneo, nuovo: leggi('lezione', '0') === '0' })); $('cop').hidden = false; }); }
   function conferma() {      // ricominciare cancella i progressi: prima si dice che cosa si perde
     const i = torneo.vinte.length;
     schermo(S9.avviso({ titolo: tr('Ricominciare il torneo?'), sotto: i ? tr('Perdi: {0}. Non si può annullare.', i === 1 ? tr('1 isola vinta') : tr('{0} isole vinte', i)) : tr('Riparti dalla prima isola con 3 vite.'), mia: torneo.coppia, tasti: [['riprenditorneo', tr('Continua il torneo')], ['azzera', tr('Ricomincia da zero'), 'scuro'], ['home', tr('Indietro'), 'scuro']] }));
   }
-  function comandi() { const vedi = () => fuoco(() => schermo(S9.guida({ pc: radice.classList.contains('pc'), coppia: mia }))); vedi(); Scena.squadre([mia, []]).then(() => stato === 'menu' && $('allenati') && vedi(), () => {}); }
+  function comandi() { const vedi = () => fuoco(() => schermo(S9.guida({ pc: radice.classList.contains('pc'), coppia: mia, aiuti, suoni }))); vedi(); Scena.squadre([mia, []]).then(() => stato === 'menu' && $('allenati') && vedi(), () => {}); }
   function scelta(t) { perTorneo = t; guarda = mia[posto]; if (altri.some(k => mia.includes(k))) aCaso(); vediScelta(); }
   const vediScelta = () => { anticipa(mia, perTorneo ? [] : altri); fuoco(() => schermo(S9.scelta({ torneo: perTorneo, mia, guarda, posto, altri, livello, NOMI }))); };
   async function mappa() { ancora = mappa; const io = ++turno; if (!await prepara([torneo.coppia, []]) || io !== turno) return; stato = 'menu'; const v = Torneo.possibili(torneo); if (!v.includes(isola)) isola = v[0]; vediMappa(); }
@@ -219,7 +219,7 @@
   const DRITTE = ['Il cerchio si stringe attorno alla palla: premi quando la tocca.', 'Forte manda subito la palla di là, Morbido la passa al compagno.', 'In aria: Forte schiaccia, Morbido fa il pallonetto. Leva su per tirare lungo.', 'La palla è lontana? Premi Tuffo.', 'Premi Salta due volte: capriola e schiacciata più forte.', 'Se la palla sta uscendo, lasciala cadere.', 'La lineetta bianca sul giallo: battuta perfetta.'];
   let dritta = Math.random() * DRITTE.length | 0;
   async function prepara(tipi) {
-    const tutti = tipi.flatMap((l, i) => l.map(k => [k, i])), nome = ([k, i]) => `${k}-${i ? 'viola' : 'rosso'}`; let finita = false, scade, no; if (tutti.every(t => Scena.img[nome(t)])) return true;
+    const tutti = tipi.flatMap((l, i) => l.map(k => [k, i])), nome = ([k, i]) => `${FIGURA(k)}-${i ? 'viola' : 'rosso'}`; let finita = false, scade, no; if (tutti.every(t => Scena.img[nome(t)])) return true;
     const quota = () => tutti.filter(t => Scena.img[nome(t)]).length / tutti.length;
     const vesti = () => {      // ritratti e consiglio dentro la schermata comune di Go Sports
       const e = document.getElementById('attesa'), d = e?.querySelector('.in'); if (!d || finita) return;
@@ -313,9 +313,10 @@
   async function avvia(d = {}) {
     const c = $('carico');
     let rotto = false; c.onclick = null; c.textContent = tr('Carico le immagini');
+    const cop = $('cop'); cop.src = 'img-772dc6b3/copertina.' + (window.GO_AVIF ? 'avif' : 'webp'); const pronta = Promise.race([cop.decode(), new Promise(r => setTimeout(r, 6000))]).catch(() => {});      // se tarda, il menu si apre lo stesso
     try { await Scena.carica(u => { if (!rotto) c.textContent = tr('Carico le immagini: {0}%', Math.round(u * 100)); }); }
     catch { rotto = true; c.innerHTML = `<span>${tr('Non riesco a caricare le immagini. Controlla la connessione.')}<br><button class="bt t" id="riprovacarico" style="margin-top:20px;padding:14px 26px">${tr('Riprova')}</button></span>`; $('riprovacarico').onclick = () => { Scena.scorda(); avvia(d); }; return; }
-    pronto = true; c.hidden = true; misura(); if (!torneo && Torneo.valido(d.torneo)) torneo = d.torneo; home();
+    await pronta; pronto = true; c.hidden = true; misura(); if (!torneo && Torneo.valido(d.torneo)) torneo = d.torneo; home();
     if (d.gara && d.gara.tipi && (d.gara.isola === undefined ? d.gara.tipi.every(eroi) && NOMI[d.gara.livello] : torneo)) { await inizia({ ...(d.gara.isola === undefined ? d.gara : { ...Torneo.gara(torneo, d.gara.isola), isola: d.gara.isola }), punti: d.punti, serve: d.serve }); pausa(); }
     requestAnimationFrame(quadro);
   }

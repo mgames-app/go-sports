@@ -2,15 +2,15 @@
 // Nel codice i testi restano in italiano e passano da tr(): qui sotto c'è l'inglese di ognuno. {0}, {1} sono i pezzi variabili.
 const EN = {
   // menu
-  'Volley<br>2 contro 2': 'Volley<br>2 vs 2', 'Volley 2 contro 2': 'Volley 2 vs 2', 'Torneo delle isole': 'Island tournament', 'Riprendi il torneo': 'Resume tournament', 'Ricomincia': 'Restart', 'Partita libera': 'Quick match', 'Impara la battuta': 'Learn to serve', 'Comandi': 'Controls',
+  'Volley 2 contro 2': 'Volley 2 vs 2', 'Torneo delle isole': 'Island tournament', 'Riprendi il torneo': 'Resume tournament', 'Ricomincia': 'Restart', 'Partita libera': 'Quick match', 'Impara la battuta': 'Learn to serve', 'Comandi': 'Controls',
   'Aiuti: sì': 'Assist: on', 'Aiuti: no': 'Assist: off', 'Suoni: sì': 'Sound: on', 'Suoni: no': 'Sound: off', 'Lingua: IT': 'Language: EN', 'Vibrazione: sì': 'Vibration: on', 'Vibrazione: no': 'Vibration: off', 'Scossa schermo: sì': 'Screen shake: on', 'Scossa schermo: no': 'Screen shake: off', 'Indietro': 'Back', 'Pronti': 'Ready', 'Esci': 'Exit', 'Gioca': 'Play', 'Pausa': 'Pause', 'Menu': 'Menu',
   'Velocità': 'Speed', 'Salto': 'Jump', 'Potenza': 'Power', 'Mira': 'Aim', 'Difesa': 'Defense', 'Facile': 'Easy', 'Medio': 'Medium', 'Difficile': 'Hard',
-  'Forte': 'Strong', 'Debole': 'Weak', '1 tacca': '1 bar', '2 tacche': '2 bars', '6 partite a 7 punti, 3 vite. Avversari diversi a ogni isola.': '6 matches to 7 points, 3 lives. New opponents on every island.',
+  'Forte': 'Strong', 'Punto forte': 'Strength', 'Punto debole': 'Weakness', '1 tacca': '1 bar', '2 tacche': '2 bars', '6 partite a 7 punti, 3 vite. Avversari diversi a ogni isola.': '6 matches to 7 points, 3 lives. New opponents on every island.',
   // personaggi
-  'Ninja blu': 'Blue Ninja', 'Ninja': 'Ninja', 'Volpe': 'Fox', 'Panda': 'Panda', 'Coniglio': 'Rabbit', 'Gatto': 'Cat', 'Gorilla': 'Gorilla', 'Rana': 'Frog', 'Runa': 'Runa', 'Oni': 'Oni',
-  'Capriola devastante': 'Devastating flip spike', 'Nessuno, ma niente eccelle': 'None, but nothing stands out', 'Battuta in salto': 'Jump serve', 'Mura male': 'Poor blocking', 'Muro e ricezione': 'Blocking and receiving', 'Lentezza': 'Slow',
-  'Salto altissimo': 'Huge jump', 'Colpi leggeri': 'Light hits', 'Mira perfetta': 'Perfect aim', 'Soffre le palle forti': 'Struggles with hard hits', 'Schiacciata potente': 'Powerful spike', 'Lento e impreciso': 'Slow and inaccurate', 'Tuffi lunghissimi': 'Very long dives', 'Muro basso': 'Low block',
-  'Niente la travolge né la stordisce': "Can't be knocked down or stunned", 'Salta poco': 'Low jump', 'Enorme, tocca tre volte di fila': 'Huge, hits three times in a row', 'Lento a tornare': 'Slow to recover',
+  'Dako': 'Dako', 'Tara': 'Tara', 'Otto': 'Otto', 'Kora': 'Kora', 'Argo': 'Argo', 'Rosa': 'Rosa', 'Ares': 'Ares', 'Vega': 'Vega', 'Tiko': 'Tiko', 'Mia': 'Mia', 'Oni': 'Oni', 'Zuri': 'Zuri', 'Milo': 'Milo', 'Luna': 'Luna', 'Rio': 'Rio', 'Lulu': 'Lulu', 'Bao': 'Bao', 'Flora': 'Flora',
+  'Battuta in salto': 'Jump serve', 'Mura male': 'Poor blocking',
+  'Mira perfetta': 'Perfect aim', 'Soffre le palle forti': 'Struggles with hard hits', 'Schiacciata potente': 'Powerful spike', 'Lento e impreciso': 'Slow and inaccurate',
+  'Enorme, tocca tre volte di fila': 'Huge, hits three times in a row', 'Lento a tornare': 'Slow to recover',
   // mosse
   'Scatto': 'Dash', 'Appare dove cade la palla e la riceve bene.': 'Appears where the ball lands and receives it cleanly.', 'Clone': 'Clone', 'Una copia riceve al posto suo: lui resta libero di colpire.': 'A copy makes the receive, leaving the ninja free to attack.',
   'Lingua': 'Tongue', 'Prende la palla al volo da lontano.': 'Grabs the ball in the air from far away.', 'Grido di guerra': 'War cry', 'Per 8 secondi la coppia corre e salta di più.': 'For 8 seconds the team runs faster and jumps higher.',

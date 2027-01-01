@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Go Sports: Volley</title>
-<meta name="description" content="2 vs 2 volleyball against the computer: nine characters, special moves and an island tournament.">
+<meta name="description" content="2 vs 2 volleyball against the computer: eighteen characters, special moves and an island tournament.">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icone/icona-192.png"><link rel="apple-touch-icon" href="../icone/icona-180.png">
 <meta name="theme-color" content="#1d84ee"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Sports">
-<meta property="og:title" content="Go Sports: Volley"><meta property="og:description" content="2 vs 2 volleyball: nine characters, special moves and an island tournament."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Go Sports: Volley"><meta property="og:description" content="2 vs 2 volleyball: eighteen characters, special moves and an island tournament."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
 <style>@font-face{font-family:"Dela Gothic One";src:url(../font/dela.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../font/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../font/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Volley':'Loading Volley',gira:true})</script>
-<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="30bfd956" data-su="../"></script>
+<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="e54dbc75" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>
 <style>
@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#17131f;overscroll-beh
 button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .t{font-family:"Dela Gothic One","Barlow Condensed",sans-serif;font-weight:400}
-.fa{display:block;background-image:url(img-0d49d996/facce.webp);background-image:image-set(url(img-0d49d996/facce.avif) type("image/avif"),url(img-0d49d996/facce.webp) type("image/webp"));background-repeat:no-repeat;flex:none}
+.fa{display:block;background-image:url(img-772dc6b3/facce.webp);background-image:image-set(url(img-772dc6b3/facce.avif) type("image/avif"),url(img-772dc6b3/facce.webp) type("image/webp"));background-repeat:no-repeat;flex:none}
 /* in partita */
 #alto{position:absolute;top:8px;left:0;right:0;padding:0 62px 0 10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #alto>*{transition:opacity .15s}#alto>.velato{opacity:.22}
@@ -138,10 +138,15 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .banda{left:-1500px;width:3900px;height:1500px;background:#17131feb}
 .cartello{background:#17131f;transform:skewX(-10deg)}
 .capo{left:637px;top:-700px;width:1400px;height:1800px;overflow:hidden;transform:skewX(-13.4deg);background:#7a1424}
-.capo img{-webkit-mask-image:linear-gradient(#0000,#000 14%);mask-image:linear-gradient(#0000,#000 14%);transform:translate(20px,700px) skewX(13.4deg)}
+.capo img{-webkit-mask-image:linear-gradient(#0000,#000 14%);mask-image:linear-gradient(#0000,#000 14%);transform:translate(20px,700px) skewX(13.4deg) scaleX(-1)}
 .capo::after{content:"";position:absolute;inset:0;background:linear-gradient(#17131f00 49%,#17131f 58%)}
 .bt{background:var(--sole);color:var(--ink);font-size:20px;transform:skewX(-10deg);white-space:nowrap}
 #palco .bt span{position:static}
+.bt.stretto{font-size:15px!important}
+/* copertina: riempie tutto ciò che sta a destra del pannello; --x lo calcola misura() */
+#cop{position:absolute;left:var(--x);top:0;width:calc(100% - var(--x));height:100%;object-fit:cover;object-position:51% 45%;background:#1565c0;pointer-events:none}
+.pannello{left:-1200px;top:-600px;width:1536px;height:1600px;background:#a3161d;border-right:8px solid var(--ink);transform:skewX(-4deg);transform-origin:50% 49.7%}
+h1.nome{font-size:44px;line-height:1.1;transform:skewX(-6deg);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;white-space:nowrap}
 .bt.scuro{background:var(--ink);color:#fff;font-size:17px}.bt.bianco{background:#fff;font-size:17px}
 .bt.vetro{background:#ffffff2e}.bt.piccolo{background:#17131f90;color:#fff;font:700 18px "Barlow Condensed",sans-serif}.bt.piccolo.acceso{background:#fff;color:var(--ink)}
 .bt:active{filter:brightness(.88)}
@@ -174,17 +179,14 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <div id="lezione" hidden><p id="tit" class="t"></p><p id="cosa"></p><p id="conta"></p><p id="esito" aria-live="polite"></p></div>
   <button id="esci" class="t" hidden>Exit</button>
   <p id="carico" class="t">Loading images</p>
-  <div id="menu" hidden><div id="palco"></div></div>
+  <div id="menu" hidden><img id="cop" alt="" hidden><div id="palco"></div></div>
 </div>
-<script src="lingua.js?v=cdac8589"></script>
-<script src="fotogrammi.js?v=20cabb5a"></script>
-<script src="misure.js?v=7d619854"></script>
-<script src="mani.js?v=058637d5"></script>
-<script src="grandezze.js?v=5861ecc5"></script>
-<script src="regole.js?v=ec41aa4a"></script>
-<script src="torneo.js?v=37a36be2"></script>
-<script src="scena.js?v=2510fd91"></script>
-<script src="schermate.js?v=62fedc1f"></script>
-<script src="online.js?v=8dd12a29"></script>
-<script src="gioco.js?v=6085d3ed"></script>
+<script src="lingua.js?v=4799c315"></script>
+<script src="fotogrammi.js?v=4614f59e"></script>
+<script src="regole.js?v=bb646c1c"></script>
+<script src="torneo.js?v=18c69eb9"></script>
+<script src="scena.js?v=f9c192df"></script>
+<script src="schermate.js?v=521a789f"></script>
+<script src="online.js?v=c8057f07"></script>
+<script src="gioco.js?v=626ac9c2"></script>
 </body></html>

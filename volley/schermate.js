@@ -1,25 +1,24 @@
 // Disegno delle schermate (stile Sfida) in un palco di 844 x 390, ingrandito o rimpicciolito per stare nello schermo.
 const Schermate = (() => {
   const box = (x, y, w, h, s = '') => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${s}`;
-  const ordine = Object.keys(FOTO), STAT = ['Velocità', 'Salto', 'Potenza', 'Mira', 'Difesa'];
-  const faccia = (k, viola, w, stile = '') => `<i class="fa" style="width:${w}px;height:${w}px;background-size:${w * ordine.length}px ${w * 2}px;background-position:${-ordine.indexOf(k) * w}px ${viola ? -w : 0}px;${stile}"></i>`;
+  const ordine = EROI, STAT = ['Velocità', 'Salto', 'Potenza', 'Mira', 'Difesa'];
+  const faccia = (k, viola, w, stile = '') => `<i class="fa" style="width:${w}px;height:${w}px;background-size:${w * ordine.length}px ${w * 2}px;background-position:${-ordine.indexOf(FIGURA(k)) * w}px ${viola ? -w : 0}px;${stile}"></i>`;
   const coppia = c => c.map(k => tr(TIPI[k].nome)).join(' + ');
   const bt = (id, testo, x, y, w, h, extra = '', arg = '') => `<button class="bt t ${extra}" id="${id}" data-fa="${id}" data-arg="${arg}" style="${box(x, y, w, h)}"><span>${testo}</span></button>`;
   const fascia = (x, w, col, extra = '') => `<div class="fascia" style="left:${x}px;width:${w}px;background:${col};${extra}"></div>`;
   const righe = 'repeating-linear-gradient(90deg,#fff0 0 30px,#ffffff12 30px 35px)';
   // figura in piedi: x a sinistra, piedi = dove poggia, h = altezza di un personaggio di misura normale; gli altri in proporzione
-  const grande = (k, viola, x, piedi, h, stile = '') => { const a = h * rispetto(k, 'scheda2'); return `<img src="img-0d49d996/grande-${k}-${viola ? 'viola' : 'rosso'}.webp" alt="" style="left:${x}px;top:${(piedi - a).toFixed(1)}px;height:${a.toFixed(1)}px;${stile}">`; };
+  const grande = (k, viola, x, piedi, h, stile = '') => { const a = h * rispetto(k, 'scheda2'); return `<img src="img-772dc6b3/grande-${k}-${viola ? 'viola' : 'rosso'}.webp" alt="" style="left:${x}px;top:${(piedi - a).toFixed(1)}px;height:${a.toFixed(1)}px;${stile}">`; };
   const barre = v => [0, 1, 2, 3, 4].map(j => `<i class="tacca${j < v ? ' piena' : ''}"></i>`).join('');
   // figura presa dai fotogrammi già caricati
   function posa(k, n, x, y, h, stile = '') { const f = FOTO[k][n], z = h / f.h; return `<canvas class="posa" data-k="${k}" data-n="${n}" width="${f.w}" height="${f.h}" style="left:${x - f.w * z / 2}px;top:${y - h}px;width:${f.w * z}px;height:${h}px;${stile}"></canvas>`; }
 
-  function home({ torneo, coppia: c, aiuti, suoni, nuovo }) {
-    return `${fascia(-900, 1330, '#e02b2b')}${fascia(-900, 1330, righe)}${fascia(430, 1500, '#5a2bb0')}${fascia(424, 12, '#ffe100')}
-    ${grande(c[1], 0, 636, 446, 390)}${grande(c[0], 0, 462, 446, 390)}
-    <h1 class="t" id="titolo" style="left:24px;top:14px;font-size:40px;line-height:1">${tr('Volley<br>2 contro 2')}</h1>
-    ${torneo ? bt('riprenditorneo', tr('Riprendi il torneo'), 24, 104, 330, 58) + bt('torneo', tr('Ricomincia'), 24, 170, 160, 48, 'scuro') + bt('libera', tr('Partita libera'), 194, 170, 190, 48, 'scuro') : bt('torneo', tr('Torneo delle isole'), 24, 104, 330, 58) + bt('libera', tr('Partita libera'), 24, 170, 250, 48, 'scuro')}
-    ${bt('impara', tr('Impara la battuta'), 24, 226, 230, 48, nuovo ? 'bianco' : 'scuro')}${bt('guida', tr('Comandi'), 264, 226, 130, 48, 'scuro')}
-    ${opzioni(24, 288, aiuti, suoni)}`;
+  function home({ torneo, nuovo }) {
+    // copertina a destra (#cop in index.html), scelte nel pannello. Sotto Lingua resta libera la riga 309-355: il sito ci mette «Altri sport»
+    return `<div class="pannello"></div><h1 class="t nome" id="titolo" style="left:32px;top:14px;width:290px;text-align:center">Volley</h1>
+    ${torneo ? bt('riprenditorneo', tr('Riprendi il torneo'), 26, 78, 294, 54) + bt('torneo', tr('Ricomincia'), 25, 141, 128, 48, 'scuro stretto') + bt('libera', tr('Partita libera'), 161, 141, 156, 48, 'scuro stretto') : bt('torneo', tr('Torneo delle isole'), 26, 78, 294, 54) + bt('libera', tr('Partita libera'), 25, 141, 292, 48, 'scuro')}
+    ${bt('impara', tr('Impara la battuta'), 24, 198, 288, 48, nuovo ? 'bianco' : 'scuro')}
+    ${bt('guida', tr('Comandi'), 23, 255, 139, 46, 'piccolo')}${bt('lingua', tr('Lingua: IT'), 169, 255, 139, 46, 'piccolo')}`;
   }
   const opzioni = (x, y, aiuti, suoni) => bt('aiuti', tr(aiuti ? 'Aiuti: sì' : 'Aiuti: no'), x, y, 114, 44, 'piccolo ' + (aiuti ? 'acceso' : ''), '').replace('data-fa', `aria-pressed="${aiuti}" data-fa`) + bt('suono', tr(suoni ? 'Suoni: sì' : 'Suoni: no'), x + 121, y, 114, 44, 'piccolo ' + (suoni ? 'acceso' : '')).replace('data-fa', `aria-pressed="${suoni}" data-fa`) + bt('lingua', tr('Lingua: IT'), x + 242, y, 114, 44, 'piccolo lingua')
     + [...(Effetti.vibra ? [['vibra', Effetti.vibrazione ? 'Vibrazione: sì' : 'Vibrazione: no', Effetti.vibrazione]] : []), ['scossa', Effetti.scossa ? 'Scossa schermo: sì' : 'Scossa schermo: no', Effetti.scossa]].map(([id, n, v], i) => bt(id, tr(n), x + i * 181, y + 51, 175, 44, 'piccolo ' + (v ? 'acceso' : '')).replace('data-fa', `aria-pressed="${v}" data-fa`)).join('');
@@ -27,15 +26,15 @@ const Schermate = (() => {
   function scelta({ torneo, mia, guarda, posto, altri, livello, NOMI }) {
     const T = TIPI[guarda], M = MOSSE[T.mossa];
     return `${fascia(-900, 1310, '#e02b2b')}${fascia(-900, 1310, righe)}${fascia(410, 130, '#17131f')}${fascia(540, 1400, '#5a2bb0')}${fascia(540, 1400, righe)}
-    ${grande(mia[1], 0, 176, 392, 340, `${posto === 1 ? '' : 'filter:brightness(.8)'}`)}${grande(mia[0], 0, 14, 392, 340, `${posto === 0 ? '' : 'filter:brightness(.8)'}`)}
-    ${torneo ? `<img src="img-0d49d996/grande-oni-viola.webp" alt="" style="left:560px;top:30px;width:330px">` : grande(altri[1], 1, 706, 392, 330, 'transform:scaleX(-1);filter:brightness(.8)') + grande(altri[0], 1, 600, 392, 330, 'transform:scaleX(-1)')}
+    ${grande(mia[1], 0, 118, 392, 322, `${posto === 1 ? '' : 'filter:brightness(.8)'}`)}${grande(mia[0], 0, -24, 392, 322, `${posto === 0 ? '' : 'filter:brightness(.8)'}`)}
+    ${torneo ? `<img src="img-772dc6b3/grande-oni-viola.webp" alt="" style="left:590px;top:14px;width:250px;transform:scaleX(-1)">` : grande(altri[1], 1, 712, 392, 318, 'transform:scaleX(-1);filter:brightness(.8)') + grande(altri[0], 1, 606, 392, 318, 'transform:scaleX(-1)')}
     <h2 class="t" id="titolo" style="left:18px;top:6px;font-size:23px">${coppia(mia)}</h2>
     <div class="t" style="right:16px;top:8px;font-size:18px;-webkit-text-stroke:6px #17131f;paint-order:stroke fill">${torneo ? tr('Torneo delle isole') : coppia(altri)}</div>
     <div class="t vs" style="left:384px;top:30px">VS</div>
-    <div style="${box(336, 102, 220, 142)}">${EROI.map((k, i) => { const n = mia.indexOf(k); return `<button class="casella${k === guarda ? ' vista' : n >= 0 ? ' presa' : ''}" id="eroe-${k}" data-fa="eroe" data-arg="${k}" aria-label="${tr(TIPI[k].nome)}" style="${box(((i % 4) + (i >> 2 === EROI.length - 1 >> 2 ? (3 - (EROI.length - 1) % 4) / 2 : 0)) * 55 + 10 - (i >> 2) * 7, (i >> 2) * 47, 52, 44, `background:${TIPI[k].col}`)}">${faccia(k, 0, 52, 'left:-3px;top:-5px;transform:skewX(8deg)')}${n >= 0 ? `<b class="t">${n + 1}</b>` : ''}</button>`; }).join('')}</div>
+    <div style="${box(276, 102, 310, 142)}">${EROI.map((k, i) => { const n = mia.indexOf(k); return `<button class="casella${k === guarda ? ' vista' : n >= 0 ? ' presa' : ''}" id="eroe-${k}" data-fa="eroe" data-arg="${k}" aria-label="${tr(TIPI[k].nome)}" style="${box(i % 6 * 49 + 14 - (i / 6 | 0) * 7, (i / 6 | 0) * 47, 46, 44, `background:${TIPI[k].col}`)}">${faccia(k, 0, 46, 'left:-3px;top:-3px;transform:skewX(8deg)')}${n >= 0 ? `<b class="t">${n + 1}</b>` : ''}</button>`; }).join('')}</div>
     <div class="banda" style="top:248px"></div>
     <div class="t" style="left:18px;top:253px;font-size:21px;color:#ffe100">${tr(T.nome)}</div>
-    <div style="left:18px;top:284px;font-size:17px;line-height:1.25">${tr('Forte')}: ${tr(T.forte).toLowerCase()}<br>${tr('Debole')}: ${tr(T.debole).toLowerCase()}</div>
+    <div style="left:18px;top:284px;font-size:17px;line-height:1.25">${tr('Punto forte')}: ${tr(T.forte).toLowerCase()}<br>${tr('Punto debole')}: ${tr(T.debole).toLowerCase()}</div>
     <div style="left:18px;top:330px;width:300px;font-size:17px;line-height:1.15"><b style="color:#ffe100">${tr(M.nome)}</b> (${M.costo === 1 ? tr('1 tacca') : tr('2 tacche')}). ${tr(M.che)}</div>
     <div style="left:334px;top:257px">${STAT.map((n, i) => `<div style="${box(0, i * 25, 190, 22)}font-size:17px"><span style="left:0;top:0">${tr(n)}</span><span style="left:74px;top:4px;white-space:nowrap">${barre(T.barre[i])}</span></div>`).join('')}</div>
     ${torneo ? `<div style="left:556px;top:258px;width:270px;font-size:17px;line-height:1.2">${tr('6 partite a 7 punti, 3 vite. Avversari diversi a ogni isola.')}</div>` : Object.entries(NOMI).map(([k, n], i) => bt('liv-' + k, tr(n[0]), 548 + i * 92, 256, 90, 46, 'piccolo ' + (k === livello ? 'acceso' : '')).replace(`data-fa="liv-${k}"`, `data-fa="liv" aria-pressed="${k === livello}"`).replace('data-arg=""', `data-arg="${k}"`)).join('')}
@@ -48,7 +47,7 @@ const Schermate = (() => {
     const via = Torneo.possibili(t), qui = t.vinte.length ? t.vinte[t.vinte.length - 1] : -1, I = ISOLE[s], N = t.nemici[s], capo = I.capo;
     const strade = ISOLE.flatMap((i, a) => i.va.map(b => [a, b]));
     return `<div class="pieno" style="background:#2a1f66"></div>${fascia(-900, 1100, '#e02b2b')}${fascia(200, 460, righe)}
-    <div class="capo"><img src="img-0d49d996/grande-oni-viola.webp" alt="" style="left:-118px;top:4px;width:440px"></div>
+    <div class="capo"><img src="img-772dc6b3/grande-oni-viola.webp" alt="" style="left:-8px;top:26px;width:270px"></div>
     <svg width="844" height="390" viewBox="0 0 844 390" style="left:0;top:0;overflow:visible"><path d="M785-430L487 825" stroke="#ffe100" stroke-width="6"/>${[[150, 350], [250, 60], [520, 300], [380, 350], [250, 250]].map(([x, y]) => `<path d="M${x} ${y}l16-9 16 9 16-9" stroke="#fff5" stroke-width="4" fill="none"/>`).join('')}
     ${strade.map(([a, b]) => { const A = ISOLE[a], B = b === 7 ? { x: 650, y: 140 } : ISOLE[b], i = t.vinte.indexOf(a), f = i >= 0 && t.vinte[i + 1] === b, ora = a === qui && b === s; return `<path d="M${A.x} ${A.y}L${B.x} ${B.y}" stroke="${f || ora ? '#ffe100' : '#fff'}" stroke-width="${f || ora ? 9 : 5}" ${f ? '' : `stroke-dasharray="12 9" opacity="${ora ? 1 : .7}"`}/>`; }).join('')}
     ${ISOLE.slice(0, 7).map((i, n) => isola(i, TINTE[n], n === s)).join('')}</svg>
@@ -73,18 +72,23 @@ const Schermate = (() => {
     ${tasti.map(([id, s, tipo = ''], i) => bt(id, s, 24, (velo ? 130 : 196) + i * 62, 300, 52, tipo && !vinto && !velo ? tipo + ' vetro' : tipo)).join('')}${velo ? opzioni(360, 132, aiuti, suoni) : ''}`;
   }
   // quattro figure, ognuna con il tasto da premere
-  function guida({ pc, coppia: [a, b] }) {
+  // le opzioni stanno nella pagina dei comandi, in alto a destra
+  function interruttori(pc, aiuti, suoni) {
+    const L = [['aiuti', aiuti ? 'Aiuti: sì' : 'Aiuti: no', aiuti, 108], ['suono', suoni ? 'Suoni: sì' : 'Suoni: no', suoni, 108], ...(Effetti.vibra ? [['vibra', Effetti.vibrazione ? 'Vibrazione: sì' : 'Vibrazione: no', Effetti.vibrazione, 134]] : []), ['scossa', Effetti.scossa ? 'Scossa schermo: sì' : 'Scossa schermo: no', Effetti.scossa, 164]];
+    let x = 826; return L.reverse().map(([id, n, v, w]) => (x -= w + 6, bt(id, tr(n), x, 8, w, 44, 'piccolo ' + (v ? 'acceso' : '')).replace('data-fa', `aria-pressed="${v}" data-fa`))).join('');
+  }
+  function guida({ pc, coppia: [a, b], aiuti, suoni }) {
     const Q = [[tr('Muovi'), a, 'corsa1', 'leva', tr('Frecce'), tr('Il compagno si sposta da solo.')], [tr('Forte'), b, 'terra4', 'colpisci', tr('X o J'), tr('Schiacci in aria. Da terra tiri subito di là.')], [tr('Morbido'), a, 'terra3', 'morbido', tr('V o L'), tr('Passi al compagno. In aria è un pallonetto.')],
       [tr('Tuffo'), b, 'terra7', 'tuffo', tr('F o I'), tr('Per le palle lontane. La palla va al compagno.')], [tr('Salta'), a, 'salto4', 'salta', tr('Spazio'), tr('Per schiacciare o murare. Due volte: capriola.')], [tr('Mossa speciale'), b, 'battuta4', 'mossa', tr('B o U'), tr("Quando il tasto è giallo hai l'energia che serve.")]];
     const tasto = { leva: 'background:#17131f55', colpisci: 'background:#e02b2b', mossa: 'background:#ffe100;color:#17131f;border-color:#17131f' }, nero = 'background:#17131f';
     return `<div class="pieno" style="background:#5a2bb0"></div>${fascia(-900, 1330, '#e02b2b')}${fascia(-900, 1330, righe)}
-    <h1 class="t" id="titolo" style="left:24px;top:12px;font-size:28px">${tr('Comandi')}</h1>${pc ? `<div style="right:24px;top:20px;font-size:18px">${tr('Esc: pausa. Vanno bene anche i tasti WASD.')}</div>` : ''}
+    <h1 class="t" id="titolo" style="left:24px;top:12px;font-size:28px">${tr('Comandi')}</h1>${interruttori(pc, aiuti, suoni)}${pc ? `<div style="left:488px;top:331px;width:180px;font-size:17px;line-height:1.15">${tr('Esc: pausa. Vanno bene anche i tasti WASD.')}</div>` : ''}
     ${Q.map(([t, k, n, tipo, chiave, s], i) => { const f = FOTO[k][n], h = Math.min(88, 84 * f.h / f.w), x = 22 + i % 3 * 270, y = 60 + (i / 3 | 0) * 128; return `<div class="scheda" style="${box(x + 4, y, 256, 120)}"></div>
     ${posa(k, n, x + 50, y + 110, h)}
     ${pc ? `<div class="capotasto t" style="${box(x + 100, y + 32, chiave.length * 10 + 24, 28)}"><span>${chiave}</span></div>` : tipo === 'leva' ? `<div class="tondo" style="${box(x + 98, y + 42, 56, 56, tasto.leva)}"></div><div class="tondo" style="${box(x + 113, y + 57, 26, 26, 'background:#fff')}"></div>` : `<div class="tondo t" style="${box(x + 98, y + 42, 56, 56, (tasto[tipo] || nero) + ';font-size:' + (t.length > 6 ? 9 : 11) + 'px')}">${tipo === 'mossa' ? '<svg viewBox="0 0 24 24" width="32" style="position:static" aria-hidden="true"><path d="M13.500 1 4 13.500h6L8.500 23 20 9.500h-6.500L16 1z" fill="currentColor"/></svg>' : `<span>${t}</span>`}</div>`}
     <div class="t" style="left:${x + 100}px;top:${y + 9}px;font-size:16px;color:#ffe100;white-space:nowrap">${t}</div><div style="left:${x + (pc ? 98 : 162)}px;top:${y + (pc ? 68 : 33)}px;width:${pc ? 152 : 92}px;font-size:${pc ? 16 : 15}px;line-height:1.08">${s}</div>`; }).join('')}
     ${bt('allenati', tr('Prova i colpi'), 24, 326, 210, 50)}${bt('impara', tr('Impara la battuta'), 250, 326, 220, 50, 'scuro')}${bt('home', tr('Indietro'), 676, 326, 144, 50, 'scuro')}`;
   }
-  function disegnaPose(el, img) { for (const c of el.querySelectorAll('.posa')) { const f = FOTO[c.dataset.k][c.dataset.n], i = img[c.dataset.k + '-rosso']; if (i) c.getContext('2d').drawImage(i, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); } }
+  function disegnaPose(el, img) { for (const c of el.querySelectorAll('.posa')) { const f = FOTO[c.dataset.k][c.dataset.n], i = img[FIGURA(c.dataset.k) + '-rosso']; if (i) c.getContext('2d').drawImage(i, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); } }
   return { home, scelta, mappa, avviso, guida, disegnaPose, faccia };
 })();

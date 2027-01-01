@@ -63,7 +63,7 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:'Go Sports'})</script>
-<script src="aggiorna.js?v=8f7ebfd7" defer data-versione="30bfd956" data-su=""></script>
+<script src="aggiorna.js?v=8f7ebfd7" defer data-versione="e54dbc75" data-su=""></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <style>
@@ -116,7 +116,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 <header><h1><img src="home/logo.webp" alt="Go Sports" width="800" height="513"></h1><div id="lingua" role="group" aria-label="Language"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="it" lang="it" aria-label="Italiano">IT</button></div></header>
 <main id="sport"></main>
 <script src="lingua.js?v=25c5539c"></script>
-<script src="sport.js?v=854e84b5"></script>
+<script src="sport.js?v=12f87d4b"></script>
 <script>
 {
   const q = document.getElementById('sport'), n = SPORT.length, L = c => Lingua.di(...c);
@@ -149,10 +149,10 @@ header{display:flex;justify-content:space-between;align-items:flex-start}
 addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData || !window.GO_AVIF) return;
   let c; try { c = JSON.parse(localStorage.getItem('volley-coppia')); } catch {}
-  if (!Array.isArray(c)) c = ['volpe', 'panda'];
+  const noti = ["ares", "argo", "bao", "dako", "flora", "kora", "lulu", "luna", "mia", "milo", "oni", "otto", "rio", "rosa", "tara", "tiko", "vega", "zuri"]; if (!Array.isArray(c) || !c.every(k => noti.includes(k))) c = ['argo', 'ares'];      // chi aveva scelto personaggi eliminati
   const prendi = u => fetch(u, { priority: 'low' }).then(r => r.blob()).catch(() => {});
-  await Promise.all(["volley/lingua.js?v=cdac8589", "volley/fotogrammi.js?v=20cabb5a", "volley/misure.js?v=7d619854", "volley/mani.js?v=058637d5", "volley/grandezze.js?v=5861ecc5", "volley/regole.js?v=ec41aa4a", "volley/torneo.js?v=37a36be2", "volley/scena.js?v=2510fd91", "volley/schermate.js?v=62fedc1f", "volley/online.js?v=8dd12a29", "volley/gioco.js?v=6085d3ed", "volley/img-0d49d996/facce.avif", "volley/img-0d49d996/baia.avif", "volley/img-0d49d996/palla.avif", "volley/img-0d49d996/sabbia.avif", "volley/img-0d49d996/mano.avif", "volley/img-0d49d996/fumo.avif", "volley/img-0d49d996/stella.avif", "volley/img-0d49d996/scoppio.avif", "volley/img-0d49d996/fuoco.avif", "volley/img-0d49d996/cometa.avif"].map(prendi));
-  for (const k of c) if (/^[a-z]+$/.test(k)) await prendi(`volley/img-0d49d996/${k}-rosso.avif`);
+  await Promise.all(["volley/lingua.js?v=4799c315", "volley/fotogrammi.js?v=4614f59e", "volley/regole.js?v=bb646c1c", "volley/torneo.js?v=18c69eb9", "volley/scena.js?v=f9c192df", "volley/schermate.js?v=521a789f", "volley/online.js?v=c8057f07", "volley/gioco.js?v=626ac9c2", "volley/img-772dc6b3/copertina.avif", "volley/img-772dc6b3/facce.avif", "volley/img-772dc6b3/baia.avif", "volley/img-772dc6b3/palla.avif", "volley/img-772dc6b3/sabbia.avif", "volley/img-772dc6b3/mano.avif", "volley/img-772dc6b3/fumo.avif", "volley/img-772dc6b3/stella.avif", "volley/img-772dc6b3/scoppio.avif", "volley/img-772dc6b3/fuoco.avif", "volley/img-772dc6b3/cometa.avif"].map(prendi));
+  for (const k of c) await prendi(`volley/img-772dc6b3/${k}-rosso.avif`);
   // poi kart, hockey e calcio, uno alla volta
   for (const u of ["kart/three.min.js?v=f34446bf", "kart/modelli-mondo.js?v=15c1e3e2", "kart/modelli-kart2.js?v=3f203246", "kart/seduto-dati.js?v=852437c4", "hockey/comandi.js?v=fc645311", "hockey/lingua.js?v=062c924d", "hockey/figure-hockey.js?v=10bafa5e", "hockey/misure.js?v=75113cfc", "hockey/figure.js?v=740d1ade", "hockey/regole.js?v=6202f02f", "hockey/coppa.js?v=de06f5c0", "hockey/effetti.js?v=c94384eb", "hockey/stadi.js?v=23ff017f", "hockey/scena.js?v=9aa2e5d2", "hockey/gioco.js?v=cd3a9e33", "hockey/comune.js?v=26fd7444", "hockey/img-718fa0c8/copertina.avif", "hockey/img-718fa0c8/facce.avif", "hockey/img-718fa0c8/stella.avif", "hockey/img-718fa0c8/fumo.avif", "hockey/img-718fa0c8/fuoco.avif", "hockey/img-718fa0c8/h-argo-rosso.avif", "hockey/img-718fa0c8/h-ares-rosso.avif", "hockey/img-718fa0c8/h-p-otto-rosso.avif", "hockey/img-718fa0c8/h-p-bao-viola.avif", "football/regole.js?v=51878024", "football/coppa.js?v=93a33caa", "football/figure-dati.js?v=6caa8fc4", "football/figure.js?v=e7087cb7", "football/comandi.js?v=fc645311", "football/lingua-it.js?v=f0c0632a", "football/suoni.js?v=44e8a394", "football/stadi.js?v=60643285", "football/scena.js?v=cb1f2dfe", "football/dramma.js?v=4c3aa3a7", "football/piazzati.js?v=9032a221", "football/gioco.js?v=b18a3b4c", "football/comune.js?v=58857f13", "football/img-30eb30ae/facce.avif", "football/img-30eb30ae/copertina.avif", "football/img-30eb30ae/tifosi.avif", "football/img-30eb30ae/stadio-antico-f.avif", "football/img-30eb30ae/stadio-antico-c.avif", "football/img-30eb30ae/stadio-antico-l.avif", "football/img-30eb30ae/stadio-monti-f.avif", "football/img-30eb30ae/stadio-monti-c.avif", "football/img-30eb30ae/stadio-monti-l.avif", "football/img-30eb30ae/argo-a.avif", "football/img-30eb30ae/vega-a.avif", "football/img-30eb30ae/ares-a.avif", "football/img-30eb30ae/rio-a.avif"]) await prendi(u);
 }, 300));

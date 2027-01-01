@@ -37,18 +37,16 @@ function difficolta(t) {
 }
 // Personaggi: 1 = normale. mira: errore del tiro (basso = preciso); ric: aggiunta alla ricezione; giro: forza dopo la capriola; batt: margine in battuta
 const BASE = { corsa: 1, salto: 1, tiro: 1, mira: 1, ric: 0, muro: 1, tuffo: 1, giro: R.capriola.forza, batt: 1, carica: 1, costo: 1, alto: 0, salda: false };      // salda: niente la travolge né la stordisce
-const TIPI = {
-  blu:      { nome: 'Ninja blu', forte: 'Capriola devastante', debole: 'Nessuno, ma niente eccelle', mossa: 'scatto', barre: [3, 3, 3, 3, 3], col: '#4a4386', giro: 1.26, carica: .7 },
-  ninja:    { nome: 'Ninja', forte: 'Battuta in salto', debole: 'Mura male', mossa: 'clone', barre: [3, 3, 3, 3, 2], col: '#c8322f', batt: 1.35, muro: .75, carica: .7 },
-  volpe:    { nome: 'Volpe', forte: 'Velocità', debole: 'Mura male', mossa: 'vite', barre: [5, 3, 3, 3, 2], col: '#ef8420', corsa: 1.18, muro: .72, carica: 1.3, tiro: 1.08 },
-  panda:    { nome: 'Panda', forte: 'Muro e ricezione', debole: 'Lentezza', mossa: 'muro', barre: [1, 2, 3, 3, 5], col: '#2f8f6b', corsa: .82, salto: .97, muro: 1.15, ric: .05, carica: .8 },
-  coniglio: { nome: 'Coniglio', forte: 'Salto altissimo', debole: 'Colpi leggeri', mossa: 'cometa', barre: [4, 5, 1, 3, 3], col: '#e88fa3', salto: 1.12, corsa: 1.1, tiro: .98, carica: 1.3 },
-  gatto:    { nome: 'Gatto', forte: 'Mira perfetta', debole: 'Soffre le palle forti', mossa: 'tripla', barre: [4, 3, 3, 5, 1], col: '#8b5cc7', mira: .3, corsa: 1.12, ric: -.08, carica: 1.3 },
-  gorilla:  { nome: 'Gorilla', forte: 'Schiacciata potente', debole: 'Lento e impreciso', mossa: 'terremoto', barre: [1, 2, 5, 1, 3], col: '#7a4c33', tiro: 1.14, corsa: .8, salto: .96, mira: 1.8, muro: 1.1, carica: 1.2 },
-  rana:     { nome: 'Rana', forte: 'Tuffi lunghissimi', debole: 'Muro basso', mossa: 'lingua', barre: [4, 4, 2, 3, 4], col: '#7bb62d', tuffo: 1.5, corsa: 1.04, muro: .65, tiro: .92, carica: .7 },
-  runa:     { nome: 'Runa', forte: 'Niente la travolge né la stordisce', debole: 'Salta poco', mossa: 'grido', barre: [3, 1, 3, 3, 4], col: '#b9832f', salto: .95, ric: .06, tiro: 1.05, salda: true },
-  oni:      { nome: 'Oni', forte: 'Enorme, tocca tre volte di fila', debole: 'Lento a tornare', mossa: 'terremoto', barre: [3, 4, 5, 3, 4], col: '#a3182a', solo: true, corsa: 1.35, salto: 1.08, tiro: 1.06, muro: 1.15, tuffo: 1.3, ric: .1, carica: 1.5, alto: 34 },
+// i 18 personaggi di Go Sports. Una serie di numeri per ruolo: dentro lo stesso ruolo cambiano aspetto e misura, non la forza
+const RUOLI = {
+  forte:  { forte: 'Schiacciata potente', debole: 'Lento e impreciso', mossa: 'terremoto', barre: [1, 2, 5, 1, 3], col: '#c9502c', tiro: 1.1, corsa: .8, salto: .96, mira: 1.8, muro: 1.1, carica: 1.2 },
+  veloce: { forte: 'Velocità', debole: 'Mura male', mossa: 'vite', barre: [5, 3, 3, 3, 2], col: '#2f8fd0', corsa: 1.18, muro: .72, carica: 1.3, tiro: 1.08 },
+  furbo:  { forte: 'Mira perfetta', debole: 'Soffre le palle forti', mossa: 'tripla', barre: [3, 3, 3, 5, 1], col: '#dfa21c', mira: .3, corsa: 1.08, ric: -.08, carica: 1.4 },
 };
+const SQUADRE = { forte: 'Dako Tara Otto Kora Argo Rosa', veloce: 'Ares Vega Tiko Mia Oni Zuri', furbo: 'Milo Luna Rio Lulu Bao Flora' }, TIPI = {};
+for (const ruolo in SQUADRE) for (const nome of SQUADRE[ruolo].split(' ')) TIPI[nome.toLowerCase()] = { nome, ruolo, ...RUOLI[ruolo] };
+// il capo del torneo: Oni ingrandito, da solo contro due
+TIPI.capo = { nome: 'Oni', forte: 'Enorme, tocca tre volte di fila', debole: 'Lento a tornare', mossa: 'terremoto', barre: [3, 4, 5, 3, 4], col: '#a3182a', solo: true, corsa: 1.42, salto: 1.08, tiro: 1.1, muro: 1.15, tuffo: 1.4, ric: .12, carica: 1.7, alto: 34 };
 const EROI = Object.keys(TIPI).filter(k => !TIPI[k].solo);
 const MOSSE = {
   scatto:    { nome: 'Scatto', costo: 1, dove: 'difesa', che: 'Appare dove cade la palla e la riceve bene.' },
@@ -71,7 +69,7 @@ const quota = p => salto(p) ** 2 / (2 * R.gravitaSalto) + 151 + p.T.alto;       
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const gauss = () => (Math.random() + Math.random() + Math.random()) * 2 / 3 - 1;
 
-function nuovaPartita({ sx = null, dx = 'medio', aiuti = true, punti = [0, 0], serve = 0, tipi = [['volpe', 'panda'], ['ninja', 'gatto']], set = R.puntiSet } = {}) {
+function nuovaPartita({ sx = null, dx = 'medio', aiuti = true, punti = [0, 0], serve = 0, tipi = [['ares', 'argo'], ['vega', 'rio']], set = R.puntiSet } = {}) {
   // sx null = persona; altrimenti livello del computer
   const g = {
     aiuti, set, punti: [...punti], serve, fase: 'attesa', t: 0, eventi: [], vincitore: null, scambio: 0,
@@ -207,7 +205,7 @@ function colpisci(g, p, q, inp) {
     const err = gauss() * (forza === null ? 150 : 100 + 50 * forza) * (1 - q) + gauss() * (forza || 0) * P.sbanda;
     const sbaglio = err * T.mira, arma = p.magia === 'attacco' ? T.mossa : '', K = T.tiro;
     const stanchi = 1 + clamp((g.tocchiScambio - 12) * .012, 0, .3);   // negli scambi lunghi si tira più forte, così finiscono
-    p.posa = 'schiaccia'; p.posaT = .3; s.stat.schiacciate++;
+    p.posa = 'schiaccia'; p.posaT = .3; p.speciale = !!arma; s.stat.schiacciate++;
     if (arma === 'tripla') {      // tre palle, una sola vera
       tira(b, -L * mira, R.tripla * K); ev.tipo = 'tripla';
       g.finte = [260, 460, 660].filter(d => d !== mira).map(d => { const f = { x: b.x, y: b.y, vx: 0, vy: 0, rot: 0 }; tira(f, -L * d, R.tripla * K); return f; });

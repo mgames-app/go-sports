@@ -14,7 +14,7 @@ const Scena = (() => {
   let W, H, k, ox, oy, sfondo, tempo = 0, scossa = 0, scritte = [], polvere = [], scia = [], film = null;
   const GIRATA = R.capriola.pronta + .04;
   const INK = '#17131f', CARTELLO = '"Dela Gothic One","Barlow Condensed",sans-serif';
-  const PASSO = { blu: 32, ninja: 35, volpe: 37, panda: 43, coniglio: 37, gatto: 40, gorilla: 50, rana: 42, runa: 45, oni: 63 };      // strada fatta in ogni fotogramma di corsa: così i piedi non scivolano
+  const PASSO = 37;      // strada fatta in ogni fotogramma di corsa da chi è di misura normale: così i piedi non scivolano
   const GRANDE = 1.12;      // misura dei personaggi rispetto al campo
   const COLORI = ['rosso', 'viola'];      // rosso = tu, viola = computer
   const TINTA = { vite: '#ff7a1a', cometa: '#8fe3ff', tripla: '#5ff0d0', terremoto: '#ff8a00' };
@@ -23,13 +23,13 @@ const Scena = (() => {
   const prendi = f => attese[f] ??= new Promise((ok, no) => {
     const i = new Image(); let avif = !!window.GO_AVIF;      // il sito può servire copie più leggere; se mancano si torna al webp
     i.onload = () => { const pronta = () => { img[f] = i; ok(); }; i.decode ? i.decode().then(pronta, pronta) : pronta(); };
-    i.onerror = () => { if (avif) { avif = false; i.src = `img-0d49d996/${f}.webp`; return; } delete attese[f]; no(new Error(f)); };
-    i.src = `img-0d49d996/${f}.${avif ? 'avif' : 'webp'}`;
+    i.onerror = () => { if (avif) { avif = false; i.src = `img-772dc6b3/${f}.webp`; return; } delete attese[f]; no(new Error(f)); };
+    i.src = `img-772dc6b3/${f}.${avif ? 'avif' : 'webp'}`;
   });
   const carica = (avanti, file = FILE) => { let n = 0; return Promise.all(file.map(f => prendi(f).then(() => avanti(++n / file.length)))); };
-  const squadre = (tipi, avanti = () => {}) => carica(avanti, tipi.flatMap((t, i) => t.map(k => `${k}-${COLORI[i]}`)));      // solo chi è in campo
+  const squadre = (tipi, avanti = () => {}) => carica(avanti, tipi.flatMap((t, i) => t.map(k => `${FIGURA(k)}-${COLORI[i]}`)));      // solo chi è in campo
   // memoria: via gli atlanti già caricati di chi non serve più (quelli ancora in arrivo restano, si tolgono la volta dopo)
-  const libera = tipi => { const serve = new Set(tipi.flatMap((t, i) => t.map(k => `${k}-${COLORI[i]}`))); for (const f of Object.keys(img)) if (!FILE.includes(f) && !serve.has(f)) { delete img[f]; delete attese[f]; } };
+  const libera = tipi => { const serve = new Set(tipi.flatMap((t, i) => t.map(k => `${FIGURA(k)}-${COLORI[i]}`))); for (const f of Object.keys(img)) if (!FILE.includes(f) && !serve.has(f)) { delete img[f]; delete attese[f]; } };
   let foto = [];      // effetti disegnati: sabbia, fumo, scoppio, stella
   const X = x => ox + x * k, Y = y => oy - y * k;
 
@@ -64,12 +64,9 @@ const Scena = (() => {
     }
     if (p.T.solo) {                                // il boss ha le sue pose
       const z = g.scenetta;
-      if (z) return z.tipo === 'furia' ? { ...T('acro3'), gira: Math.sin(tempo * 60) * .02 } : T(z.t > 1 ? 'acro1' : 'acro2');
-      if (p.stordito > 0) return T('acro7');
-      if (p.giro > .05) return { ...T('acro6'), centro: 1, gira: (1 - p.giro / R.capriola.dura) * Math.PI * 2 };
-      if (p.magia === 'attacco' || p.armata) return aria ? { ...T(p.T.mossa === 'terremoto' ? 'acro4' : 'salto3'), centro: 1 } : T('battuta4');
-      if (p.posa === 'triste' && !aria && g.vincitore !== null) return T('acro8');
-      if (p._botta > .2 && g.onda) return T('acro5');
+      if (z) return z.tipo === 'furia' ? { ...T('battuta4'), gira: Math.sin(tempo * 60) * .02 } : T(z.t > 1 ? 'battuta4' : 'battuta5');
+      if (p.magia === 'attacco' || p.armata) return aria ? T(p.vy > 200 ? 'salto2' : 'salto3', -20) : T('battuta4');
+      if (p._botta > .2 && g.onda) return T('terra2');
     }
     if (p.stordito > 0) return { ...T('battuta7'), gira: Math.sin(tempo * 13) * .09 };
     if (g.lingua && g.lingua.p === p) return T('terra1');
@@ -80,10 +77,11 @@ const Scena = (() => {
     if (p.tuffo) { const u = Math.min(1, (p.colpoT || 0) / .1); return p.colpo > 0 ? { ...T('terra7'), alto: 14 + 38 * u, gira: (u - 1) * .35 } : { ...T('terra8'), alto: Math.max(0, Math.min(1, (p.aTerra - .22) / .12)) * 36 }; }
     if (aria && p.posa === 'muro') return T('salto8');
     if (p.giro > GIRATA) { const u = (R.capriola.dura - p.giro) / (R.capriola.dura - GIRATA); return { ...T('acro1'), centro: 1, gira: u * (1.7 - .7 * u) * Math.PI * 2 }; }      // torna dritto prima di colpire
-    if (p.posa === 'rovescia') return { ...T(p.posaT > .3 ? 'acro7' : 'acro8'), centro: 1, gira: p.posaT > .3 ? 0 : (p.posaT - .3) * 3 };
-    if (p.magia === 'attacco' || aria && p.armata) return p.T.mossa === 'cometa' ? { ...T('acro6'), centro: 1 } : p.T.mossa === 'terremoto' ? { ...T(aria ? 'acro1' : 'battuta4'), centro: 1, gira: aria ? tempo * 14 : 0 } : T('acro' + (2 + Math.floor(tempo * 24) % 4));
+    if (p.posa === 'rovescia') return { ...T('acro1'), centro: 1, gira: -(.45 - p.posaT) * 7 };
+    if (p.magia === 'attacco') return p.T.mossa === 'terremoto' ? T('acro2', -42, 8) : { ...T('acro1'), centro: 1, gira: tempo * 16 };
+    if (aria && p.armata) return T(p.vy > 200 ? 'salto2' : 'salto3', -20);
     if (aria) {
-      if (p.posa === 'schiaccia') return p.posaT > .12 ? T('salto4', -42, 8) : T('salto5', -10);
+      if (p.posa === 'schiaccia') return p.posaT > .12 ? T(p.speciale ? 'acro2' : 'salto4', -42, 8) : T('salto5', -10);
       if (p.magia === 'muro' || p.posa === 'muro' || !mia && Math.abs(p.x) < 140 && p.vy > -500) return T('salto8');
       if (p.posa === 'alza') return T('terra6', -20);
       if (mia && Math.abs(p.x) < 460) return p.vy > 420 ? T('salto2', -8) : T('salto3', -20);
@@ -93,14 +91,14 @@ const Scena = (() => {
     if (p.posa === 'alza') return T('terra6', -10);
     if (p.posa === 'bagher') return T('terra4', -26);
     if (p.posa === 'grida') return { ...T('battuta4'), gira: Math.sin(tempo * 60) * .02 };
-    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / ((PASSO[p.tipo] || 38) * misuraDi(p.tipo))) % 8));
+    p._corre = Math.abs(p.vx) > (p._corre ? 40 : 95); if (p._corre) return T('corsa' + (1 + Math.floor(p.passo / (PASSO * misuraDi(p.tipo))) % 8));
     if (p.armata) return T('battuta4');
     if (g.fase === 'gioco' && attivoOra(g, p) && b.y < 340 && Math.abs(b.x - p.x) < 180) return toccaA(g, s) === 1 ? T('terra5', -14) : T('terra3', -18);
     if (p._botta > .35) return T('salto7');
     return T(g.fase === 'gioco' && !mia && b.sq !== p.sq && b.tocchi >= 2 ? 'terra2' : 'terra1');      // si abbassa quando sta per arrivare l'attacco
   }
   function figura(q, colore, alfa = 1) {
-    const F = FOTO[q.tipo][q.n], im = img[q.tipo + '-' + colore], w = largo(F), h = alto(F); if (!im) return; c.save(); c.globalAlpha = alfa;
+    const F = FOTO[q.tipo][q.n], im = img[FIGURA(q.tipo) + '-' + colore], w = largo(F), h = alto(F); if (!im) return; c.save(); c.globalAlpha = alfa;
     c.translate(X(q.x), Y(q.y)); c.scale(q.f * k * GRANDE * q.sx, k * GRANDE * q.sy);
     if (q.centro) { c.translate(0, -CENTRO[q.tipo]); if (q.gira) c.rotate(q.gira); c.translate(-F.bx, -F.by); }
     else c.rotate(q.gira || 0), c.translate(q.dx + (F.ax || 0) - F.bx, q.testa ? -130 - F.ty : -h);
@@ -121,7 +119,6 @@ const Scena = (() => {
     const al = aria && !t.centro ? 1 + Math.min(.07, Math.abs(p.vy) / 11000) : 1 - p._botta * .13 + fermo;
     const q = { n: t.n, tipo: p.tipo, x: p.x, y: p.y + (t.alto || 0) + (t.salta || 0) + (t.dy || 0), f, dx: t.dx, centro: t.centro, gira: t.gira, testa: aria && !t.centro, sx: 1 / Math.sqrt(al), sy: al };
     q.dx = verso(p, 'dx', t.dx, 30);
-    if (t.n === 'acro7' && p.posa === 'rovescia') q.x -= f * 26;      // nella rovesciata è il piede che tocca la palla
     const m = p.contatto; if (m && (m.t += dts) < .3 && !t.centro) { const u = Math.max(0, 1 - Math.max(0, m.t - .06) / .24), largo = m.muro ? 80 : 45; q.x += clamp(m.x, -largo, largo) * u; if (aria) q.y += clamp(m.y, -40, 40) * u; }
     const o = p._ombre ??= [];                                       // scia di ombre nelle acrobazie
     if (p.giro > 0 || p.magia || p.tuffo || p.posa === 'rovescia') { if (!o.length || Math.hypot(o[o.length - 1].x - q.x, o[o.length - 1].y - q.y) > 16) o.push({ ...q, t: .22 }); }
