@@ -18,18 +18,25 @@ const Scena = (() => {
   const GRANDE = 1.12;      // misura dei personaggi rispetto al campo
   const COLORI = ['rosso', 'viola'];      // rosso = tu, viola = computer
   const TINTA = { vite: '#ff7a1a', cometa: '#8fe3ff', tripla: '#5ff0d0', terremoto: '#ff8a00' };
+  // luoghi: a che altezza dell'immagine comincia il terreno, e se i piedi alzano polvere chiara invece di sabbia
+  const LUOGHI = {      // terzo valore: un velo d'aria sugli sfondi fitti, così palla e giocatori staccano
+    baia: [.698], pescatori: [.6908, 0, '#ffe3cc2e'], canyon: [.7046, 0, '#ffe0c048'], ciliegi: [.6908, 1, '#d4e8ff40'], tempio: [.6939, 1, '#dcf2e03c'], ghiaccio: [.6886, 1], vento: [.7099, 1, '#dcf0ff3c'], vulcano: [.695, 1, '#7d72b43c'],
+    lanterne: [.6854, 0, '#26347c66'], giungla: [.695, 0, '#cdf3ef38'], terme: [.7003, 1], scuola: [.6897, 0, '#fff0d64c'], cielo: [.7046, 1]
+  };
+  let luogo = 'baia'; const fondale = n => n === 'baia' ? n : 'luogo-' + n;
   const img = {}, FILE = ['baia', 'palla', 'fuoco', 'cometa', 'scoppio', 'sabbia', 'fumo', 'mano', 'stella'];
   const attese = {};
   const prendi = f => attese[f] ??= new Promise((ok, no) => {
     const i = new Image(); let avif = !!window.GO_AVIF;      // il sito può servire copie più leggere; se mancano si torna al webp
     i.onload = () => { const pronta = () => { img[f] = i; ok(); }; i.decode ? i.decode().then(pronta, pronta) : pronta(); };
-    i.onerror = () => { if (avif) { avif = false; i.src = `img-772dc6b3/${f}.webp`; return; } delete attese[f]; no(new Error(f)); };
-    i.src = `img-772dc6b3/${f}.${avif ? 'avif' : 'webp'}`;
+    i.onerror = () => { if (avif) { avif = false; i.src = `img-3f40e9f4/${f}.webp`; return; } delete attese[f]; no(new Error(f)); };
+    i.src = `img-3f40e9f4/${f}.${avif ? 'avif' : 'webp'}`;
   });
-  const carica = (avanti, file = FILE) => { let n = 0; return Promise.all(file.map(f => prendi(f).then(() => avanti(++n / file.length)))); };
-  const squadre = (tipi, avanti = () => {}) => carica(avanti, tipi.flatMap((t, i) => t.map(k => `${FIGURA(k)}-${COLORI[i]}`)));      // solo chi è in campo
+  const carica = (avanti, file = FILE) => { let n = 0; return Promise.all(file.map(f => (f.startsWith('luogo-') ? prendi(f).catch(() => {}) : prendi(f)).then(() => avanti(++n / file.length)))); };
+  // uno sfondo che non arriva non ferma la partita: si gioca sulla baia
+  const squadre = (tipi, avanti = () => {}, dove) => carica(avanti, [...tipi.flatMap((t, i) => t.map(k => `${FIGURA(k)}-${COLORI[i]}`)), ...(dove ? [fondale(dove)] : [])]);      // solo chi è in campo
   // memoria: via gli atlanti già caricati di chi non serve più (quelli ancora in arrivo restano, si tolgono la volta dopo)
-  const libera = tipi => { const serve = new Set(tipi.flatMap((t, i) => t.map(k => `${FIGURA(k)}-${COLORI[i]}`))); for (const f of Object.keys(img)) if (!FILE.includes(f) && !serve.has(f)) { delete img[f]; delete attese[f]; } };
+  const libera = tipi => { const serve = new Set(tipi.flatMap((t, i) => t.map(k => `${FIGURA(k)}-${COLORI[i]}`))); serve.add(fondale(luogo)); for (const f of Object.keys(img)) if (!FILE.includes(f) && !serve.has(f)) { delete img[f]; delete attese[f]; } };
   let foto = [];      // effetti disegnati: sabbia, fumo, scoppio, stella
   const X = x => ox + x * k, Y = y => oy - y * k;
 
@@ -42,9 +49,10 @@ const Scena = (() => {
     const s = sfondo.getContext('2d'); s.scale(d, d); dipingi(s);
   }
   function dipingi(s) {
-    // la sabbia dell'immagine comincia al 69,8% dell'altezza: la si fa cadere appena dietro il campo
-    const i = img.baia, riva = oy - 30 * k, z = Math.max(W / i.width, (H - riva) / (i.height * .302), riva / (i.height * .698));
-    s.imageSmoothingQuality = 'high'; s.drawImage(i, (W - i.width * z) / 2, riva - i.height * .698 * z, i.width * z, i.height * z);
+    // il terreno dell'immagine si fa cominciare appena dietro il campo
+    const i = img[fondale(luogo)] || img.baia, su = i === img.baia ? LUOGHI.baia[0] : LUOGHI[luogo][0], riva = oy - 30 * k, z = Math.max(W / i.width, (H - riva) / (i.height * (1 - su)), riva / (i.height * su));
+    s.imageSmoothingQuality = 'high'; s.drawImage(i, (W - i.width * z) / 2, riva - i.height * su * z, i.width * z, i.height * z);
+    const velo = i !== img.baia && LUOGHI[luogo][2]; if (velo) { s.fillStyle = velo; s.fillRect(0, 0, W, riva); }
     const gi = (x, y, z) => [X(x * (1 + z * .05)), y + z * 34 * k];
     s.beginPath(); [[-740, -.6], [740, -.6], [740, 1], [-740, 1]].forEach(([x, z], i) => s[i ? 'lineTo' : 'moveTo'](...gi(x, oy, z))); s.closePath();
     s.fillStyle = '#fff3cf80'; s.fill(); s.strokeStyle = '#c8322f'; s.lineWidth = 5 * k; s.lineJoin = 'round'; s.stroke();
@@ -162,7 +170,9 @@ const Scena = (() => {
     if (Math.abs(o.x - (o.fumo ?? -99)) > 85) { o.fumo = o.x; effetto('sabbia', o.x * L, 8, 170, .45); if (Effetti.scossa) scossa = Math.max(scossa, 9); }
     for (const [w, col] of [[13, INK], [6, '#ff8a00']]) { c.strokeStyle = col; c.lineWidth = w * k + 1; c.lineJoin = 'miter'; c.beginPath(); for (let i = 0; i < 12; i++) c[i ? 'lineTo' : 'moveTo'](X(Math.max(0, o.x - i * 26) * L), oy + (i % 2 ? 9 : -5) * k); c.stroke(); }
   }
-  const effetto = (n, x, y, w, d, gira = 0) => foto.push({ n, x, y, w, d, t: 0, gira });
+  // su erba, neve e pietra la nuvoletta di sabbia diventa polvere chiara
+  const chiara = () => { if (!img.polvere && img.sabbia) { const s = img.sabbia, t = document.createElement('canvas'), q = t.getContext('2d'); t.width = s.width; t.height = s.height; q.drawImage(s, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = .72; q.fillStyle = '#f3f4fb'; q.fillRect(0, 0, t.width, t.height); img.polvere = t; } return !!img.polvere; };
+  const effetto = (n, x, y, w, d, gira = 0) => foto.push({ n: n === 'sabbia' && LUOGHI[luogo][1] && chiara() ? 'polvere' : n, x, y, w, d, t: 0, gira });
   const effetti = (dietro, dt = 0) => {      // le stelle dei colpi stanno dietro ai giocatori, sabbia e fumo davanti
     foto = foto.filter(e => (e.t += dt) < e.d);
     for (const e of foto) { if ((e.n === 'stella') !== dietro) continue; const i = img[e.n], u = e.t / e.d, w = e.w * k * (.55 + .6 * Math.sqrt(u)), h = w * i.height / i.width; c.save(); c.globalAlpha = Math.min(1, (1 - u) * 2.2); c.translate(X(e.x), Y(e.y)); c.rotate(e.gira); c.drawImage(i, -w / 2, /scoppio|sabbia/.test(e.n) ? -h * .8 : -h / 2, w, h); c.restore(); }
@@ -196,7 +206,8 @@ const Scena = (() => {
     if (col || fu) {      // immagini con la scia: il centro della palla non è il centro dell'immagine
       const [cx, cy, dm] = col ? [.5, .83, .9] : [.79, .55, .37], w = r * 2.3 / dm, h = w * i.height / i.width;
       c.rotate(col ? (b.vy > 0 ? Math.PI : 0) : Math.atan2(-b.vy, b.vx)); c.drawImage(i, -w * cx, -h * cy, w, h);
-    } else { c.rotate(b.rot); c.drawImage(i, -r * 1.06, -r * 1.06, r * 2.12, r * 2.12); }
+    } else { c.beginPath(); c.arc(0, 0, r * 1.06 + 2.5, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#1b1830b0'; c.stroke(); c.rotate(b.rot);      // bordo bianco: stacca anche da lanterne, aquiloni e fogliame
+      c.drawImage(i, -r * 1.06, -r * 1.06, r * 2.12, r * 2.12); }
     c.restore();
   }
 
@@ -276,9 +287,9 @@ const Scena = (() => {
   function testo(s, x, y, g, col) { c.font = `${g * .84}px ${CARTELLO}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = g * .24; c.strokeStyle = INK; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
   return {
     get palla() { return dove; }, scorda: () => { for (const f in attese) if (!img[f]) delete attese[f]; },
-    libera, misura, disegna, carica, img, squadre, effetto, dimentica: () => { scia = []; polvere = []; film = null; }, cinema: (s, col, x, y) => { film = { s, col, x, y, t: .75 }; }, pulisci: () => { scritte = []; foto = []; },
+    libera, misura, luogo: n => { n = LUOGHI[n] ? n : 'baia'; if (n === luogo) return; luogo = n; if (sfondo) misura(W, H); }, fondale, disegna, carica, img, squadre, effetto, dimentica: () => { scia = []; polvere = []; film = null; }, cinema: (s, col, x, y) => { film = { s, col, x, y, t: .75 }; }, pulisci: () => { scritte = []; foto = []; },
     scrivi: (s, x, y, g = 24, col = '#fff', d = .9) => scritte.push({ s, x, y, g, col, d, t: 0 }),
     scuoti: n => { if (Effetti.scossa) scossa = Math.max(scossa, n); else scossa = 0; },
-    sabbia: (x, y, n, col = '#ffe2a0', f = 1, g = 1) => { for (let i = 0; i < n; i++) polvere.push({ x, y: y + 4, vx: (Math.random() - .5) * 420 * f, vy: Math.random() * 330 * f, r: 3 + Math.random() * 6, t: .3 + Math.random() * .4, col, g }); },
+    sabbia: (x, y, n, col = LUOGHI[luogo][1] ? '#f3f4fb' : '#ffe2a0', f = 1, g = 1) => { for (let i = 0; i < n; i++) polvere.push({ x, y: y + 4, vx: (Math.random() - .5) * 420 * f, vy: Math.random() * 330 * f, r: 3 + Math.random() * 6, t: .3 + Math.random() * .4, col, g }); },
   };
 })();
