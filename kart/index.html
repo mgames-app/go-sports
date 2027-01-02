@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Go Sports: Kart</title>
-<meta name="description" content="3D kart racing against seven computer rivals: twelve drivers, drifting, turbo and items.">
+<meta name="description" content="3D kart racing against seven computer rivals: eighteen drivers, two tracks, drifting, turbo and items.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icone/icona-192.png"><link rel="apple-touch-icon" href="../icone/icona-180.png">
 <meta name="theme-color" content="#1d84ee"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Go Sports">
-<meta property="og:title" content="Go Sports: Kart"><meta property="og:description" content="3D kart racing: twelve drivers, drifting, turbo and items."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Go Sports: Kart"><meta property="og:description" content="3D kart racing: eighteen drivers, two tracks, drifting, turbo and items."><meta property="og:image" content="https://mgames-app.github.io/go-sports/anteprima.jpg?v=28a2a80a"><meta name="twitter:card" content="summary_large_image">
 <style>@font-face{font-family:"Dela Gothic One";src:url(../font/dela.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../font/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../font/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -62,18 +62,21 @@
   return { mostra, quota, testo, togli, get aperta() { return !!el; } };
 })();
 Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}catch{}})()?'Carico Kart':'Loading Kart'})</script>
-<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="1f13dabf" data-su="../"></script>
+<script src="../aggiorna.js?v=8f7ebfd7" defer data-versione="1440b6b0" data-su="../"></script>
 <script>window.GO_AVIF=true;(i=>{i.onerror=()=>GO_AVIF=false;i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAi/aICGg0IyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg'})(new Image)</script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script><link rel="stylesheet" href="stile.css?v=aade59e5"><style>#menu:not([hidden])~#aggiorna{bottom:47%}@media(orientation:landscape){#menu:not([hidden])~#aggiorna{left:16px;bottom:76px;transform:none}}@media(orientation:portrait){#menu header{margin-top:56px}}</style></head>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('../sw.js').catch(()=>{})</script><link rel="stylesheet" href="stile.css?v=faa0e581"><style>#menu:not([hidden])~#aggiorna{bottom:47%}@media(orientation:landscape){#menu:not([hidden])~#aggiorna{left:16px;bottom:76px;transform:none}}@media(orientation:portrait){#menu header{margin-top:56px}#menu:not([hidden])~#aggiorna{bottom:auto;top:210px}#menu.prima:not([hidden])~#aggiorna{top:auto;bottom:10px}}@media(orientation:portrait) and (max-height:719px){#menu:not(.prima):not([hidden])~#aggiorna{top:80px}}</style></head>
 <body>
 <canvas id="tela"></canvas>
 <div id="fumo" aria-hidden="true"></div>
-<main id="menu" hidden>
-  <header><img src="img-12ff76db/logo.webp" alt="Go Sports" width="512" height="328"><h1>Kart</h1></header>
+<main id="menu" class="prima" hidden>
+  <img id="cop" alt="">
+  <header><img src="img-f5e20399/logo.webp" alt="Go Sports" width="512" height="328"><h1>Kart</h1></header>
   <nav><a id="altri" class="bt p" href="../" hidden><span data-t="altri"></span></a><button id="lingua" class="bt p" data-et="lingua"></button><button class="bt p audio" data-et="suono"><span><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onde" d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="croce" d="M16 9l5 6M21 9l-5 6"/></svg></span></button></nav>
+  <button id="entra" class="bt g"><span data-t="gioca"></span></button>
   <section>
     <div id="piloti"></div>
     <div id="scheda"><div><strong id="nome"></strong><p id="detto"></p></div><div id="barre"></div></div>
+    <div id="piste"></div>
     <div id="livelli"></div>
     <div class="fila"><button id="impara" class="bt"><span data-t="impara"></span></button><button id="corri" class="bt g"><span data-t="corri"></span></button></div>
   </section>
@@ -81,14 +84,16 @@ Attesa.mostra({testo:(()=>{try{return localStorage.getItem('go-lingua')==='it'}c
 <div id="gara" hidden>
   <div id="posto"></div>
   <div id="info"><span id="giro"></span><span id="tempo"></span></div>
+  <div id="specchio" hidden aria-hidden="true"><i id="mira" hidden></i></div>
   <canvas id="mappa" width="220" height="220"></canvas>
   <button id="pausa" class="bt p" data-et="pausa"><span><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></svg></span></button>
   <div id="avviso" role="status"></div><div id="grido"></div>
   <div id="zona"><p id="guida"><svg viewBox="0 0 64 24"><path d="M14 4 5 12l9 8M50 4l9 8-9 8M8 12h48"/></svg><span data-t="sterza"></span></p><b id="sin"><svg viewBox="0 0 24 24"><path d="M15.500 4 7 12l8.500 8z" fill="currentColor"/></svg></b><b id="des"><svg viewBox="0 0 24 24"><path d="m8.500 4 8.500 8-8.500 8z" fill="currentColor"/></svg></b><div id="leva"><i></i></div></div>
   <div id="lezione" role="status"></div><button id="saltalez" class="bt p"><span data-t="salta"></span></button>
   <button id="ogg"><span></span></button>
+  <button id="mossa"><span></span></button>
   <button id="der"><span data-t="derapa"></span></button>
 </div>
 <div id="foglio" hidden><div class="carta"></div></div>
-<script src="lingua.js?v=6efe9cd8"></script><script>window.GO_VERSIONI={"three.min": "f34446bf", "modelli-mondo": "15c1e3e2", "figure-dati": "5211804a", "pilota-dati": "864af57b", "seduto-dati": "852437c4", "misure": "9b5b8a14", "modelli-kart2": "3f203246", "pista": "82342516", "gara": "0be65211", "piloti": "c41bb125", "modelli": "6c7e23fd", "kartj": "3168dd9a", "angoli": "92e55f70", "figure": "33c43327", "mondo": "f5a83c95", "suoni": "bbaa1b5d", "gioco": "17eac653"};document.addEventListener('click',e=>{if(e.target.closest('#altri')&&!history.state?.kart&&history.length>1&&document.referrer===new URL('../',location.href).href){e.preventDefault();history.back()}})</script><script src="carica.js?v=7f6724ba"></script>
+<script src="lingua.js?v=6408d63f"></script><script>window.GO_VERSIONI={"three.min": "f34446bf", "modelli-mondo": "15c1e3e2", "pilota-dati": "386fc9b9", "seduto-dati": "3229f2c3", "modelli-kart2": "bd976cc9", "pista": "7aa6e91f", "gara": "1b306658", "piloti": "48d7c4e6", "modelli": "6c7e23fd", "kartj": "d29ea69c", "angoli": "44947a40", "figure": "a959ff76", "mondo": "f5a83c95", "mondo-vulcano": "c551b791", "suoni": "dc76c01d", "gioco": "1afe185a"};document.addEventListener('click',e=>{if(e.target.closest('#altri')&&!history.state?.kart&&history.length>1&&document.referrer===new URL('../',location.href).href){e.preventDefault();history.back()}})</script><script src="carica.js?v=1784665b"></script>
 </body></html>

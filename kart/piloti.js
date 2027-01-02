@@ -1,15 +1,23 @@
-// PILOTI: chi si può scegliere. vel, acc, man, peso: 1 = nella media. barre: velocità, ripresa, tenuta, peso
+// barre, da 1 a 5: velocità, turbo, tenuta, forza, oggetti. Le barre SONO le caratteristiche: i numeri del gioco escono da qui sotto, nessun altro vantaggio nascosto.
+const DOTI = { vel: [.989, .9945, 1, 1.0055, 1.011], spinta: [.8, .9, 1, 1.11, 1.21], der: [.86, .96, 1.06, 1.17, 1.3], man: [.95, .98, 1, 1.04, 1.08], peso: [.75, .95, 1.25, 1.65, 2.1], ogg: [0, .15, .3, .5, .7] };
+// id, ruolo, nome, inglese, italiano, colore del kart, colore dei bordi, barre
 const PILOTI = [
-  { id: 'ninja', nome: ['Ninja', 'Ninja'], detto: ['Good at everything', 'Bravo in tutto'], tinta: '#e0262c', vel: 1, acc: 1, man: 1, peso: 1, barre: [3, 3, 3, 2] },
-  { id: 'volpe', nome: ['Fox', 'Volpe'], detto: ['Quick off the line', 'Riparte subito'], tinta: '#f58a12', vel: .987, acc: 1.35, man: 1.05, peso: .8, barre: [2, 5, 4, 1] },
-  { id: 'gorilla', nome: ['Gorilla', 'Gorilla'], detto: ['Top speed, slow to restart', 'Il più veloce, riparte piano'], tinta: '#1d8a4d', vel: 1.018, acc: .75, man: .95, peso: 1.9, barre: [5, 1, 2, 5] },
-  { id: 'panda', nome: ['Panda', 'Panda'], detto: ['Heavy: pushes rivals aside', 'Pesante: sposta gli altri'], tinta: '#f4f1ec', vel: 1.007, acc: .9, man: 1, peso: 1.6, barre: [4, 2, 3, 4] },
-  { id: 'coniglio', nome: ['Rabbit', 'Coniglio'], detto: ['The quickest to restart', 'Il più rapido a ripartire'], tinta: '#19b5b5', vel: .985, acc: 1.45, man: 1.03, peso: .75, barre: [2, 5, 3, 1] },
-  { id: 'gatto', nome: ['Cat', 'Gatto'], detto: ['Turns on a dime', 'Gira come nessuno'], tinta: '#f5b81a', vel: .994, acc: 1.1, man: 1.12, peso: .8, barre: [2, 4, 5, 1] },
-  { id: 'rana', nome: ['Frog', 'Rana'], detto: ['Light and nimble', 'Leggera e agile'], tinta: '#8fd61f', vel: .99, acc: 1.25, man: 1.08, peso: .75, barre: [2, 4, 4, 1] },
-  { id: 'blu', nome: ['Blue Ninja', 'Ninja blu'], detto: ['Fast and precise', 'Veloce e preciso'], tinta: '#2c56e8', vel: 1.004, acc: 1, man: 1.02, peso: .9, barre: [4, 3, 3, 2] },
-  { id: 'runa', nome: ['Runa', 'Runa'], detto: ['Steady under pressure', 'Salda, non si smuove'], tinta: '#a9622b', vel: 1.004, acc: .95, man: 1, peso: 1.35, barre: [3, 3, 3, 4] },
-  { id: 'neve', nome: ['Neve', 'Neve'], detto: ['Smooth in the bends', 'Morbida in curva'], tinta: '#9cc9f2', vel: .996, acc: 1.12, man: 1.08, peso: .9, barre: [3, 4, 4, 2] },
-  { id: 'brace', nome: ['Brace', 'Brace'], detto: ['Fiery pace, lighter kart', 'Passo di fuoco, kart leggero'], tinta: '#ff6b2b', vel: 1.01, acc: 1, man: .98, peso: .85, barre: [4, 3, 2, 2] },
-  { id: 'oni', nome: ['Oni', 'Oni'], detto: ['The heaviest of all', 'Il più pesante di tutti'], tinta: '#7a3fc0', vel: 1.02, acc: .7, man: .93, peso: 2.1, barre: [5, 1, 1, 5] },
-];
+  ['dako', 0, 'Dako', 'Long turbos, hard shoulders', 'Turbo lunghi e spallate dure', '#e0262c', '#fff0dd', [3, 4, 2, 4, 1]],
+  ['tara', 0, 'Tara', 'Strong and steady', 'Forte e salda', '#0f7f99', '#fff0dd', [2, 4, 3, 4, 2]],
+  ['otto', 0, 'Otto', 'Small, with the longest turbo', 'Piccolo, col turbo più lungo', '#6a35c9', '#ffd21f', [2, 5, 3, 3, 2]],
+  ['kora', 0, 'Kora', 'Short, sturdy, sticks to the road', 'Bassa, robusta, incollata alla strada', '#e83e8c', '#ffffff', [2, 4, 4, 3, 1]],
+  ['argo', 0, 'Argo', 'Nobody can push him', 'Nessuno riesce a spostarlo', '#1f3f9e', '#ffc91c', [2, 5, 1, 5, 1]],
+  ['rosa', 0, 'Rosa', 'Heavy and hard to stop', 'Pesante, difficile da fermare', '#b94fd6', '#ffffff', [3, 4, 1, 5, 1]],
+  ['ares', 1, 'Ares', 'Fast and balanced', 'Veloce ed equilibrato', '#2c56e8', '#ffffff', [5, 2, 3, 2, 2]],
+  ['vega', 1, 'Vega', 'Flat out on the straights', 'Imprendibile sui rettilinei', '#34363f', '#e0262c', [5, 3, 2, 2, 2]],
+  ['tiko', 1, 'Tiko', 'Quick and light', 'Rapido e leggero', '#8fd61f', '#fff0dd', [4, 3, 4, 1, 2]],
+  ['nera', 1, 'Nera', 'Fast through the bends', 'Veloce anche in curva', '#ffd21f', '#34363f', [4, 2, 5, 1, 2]],
+  ['oni', 1, 'Oni', 'Top speed, little grip', 'Velocissimo, poca tenuta', '#0e8a44', '#ffc91c', [5, 3, 2, 3, 1]],
+  ['zuri', 1, 'Zuri', 'Long stride, good shoulders', 'Falcata lunga e buone spalle', '#e8590c', '#fff0dd', [5, 2, 3, 3, 1]],
+  ['milo', 2, 'Milo', 'A bit of everything, good items', 'Un po’ di tutto, buoni oggetti', '#eef1f6', '#2c56e8', [3, 3, 3, 2, 4]],
+  ['luna', 2, 'Luna', 'Always the right item', 'Ha sempre l’oggetto giusto', '#a78bfa', '#ffc91c', [3, 3, 4, 1, 5]],
+  ['rio', 2, 'Rio', 'Light, sharp, sly', 'Leggero, preciso, furbo', '#3fd0bf', '#fff0dd', [3, 3, 4, 1, 4]],
+  ['mia', 2, 'Mia', 'Best grip of all', 'La tenuta migliore di tutti', '#3fa9f5', '#ffd21f', [3, 2, 5, 1, 4]],
+  ['bao', 2, 'Bao', 'Heavy but cunning', 'Pesante ma astuto', '#a3163a', '#fff0dd', [3, 3, 2, 4, 4]],
+  ['flora', 2, 'Flora', 'Items in no time', 'Oggetti in un lampo', '#8b5a2b', '#c6ea5a', [3, 2, 3, 3, 5]],
+].map(([id, ruolo, nome, en, it, tinta, bordo, barre]) => ({ id, ruolo, nome: [nome, nome], detto: [en, it], tinta, bordo, barre, vel: DOTI.vel[barre[0] - 1], spinta: DOTI.spinta[barre[1] - 1], der: DOTI.der[barre[2] - 1], man: DOTI.man[barre[2] - 1], peso: DOTI.peso[barre[3] - 1], ogg: DOTI.ogg[barre[4] - 1], acc: 1 }));
