@@ -14,7 +14,7 @@ const REGOLE = {
   // v = velocità di base (mai sopra 1); meta = metri davanti a te a cui punta il più forte, scala = metri fra l'uno e l'altro, giu = quanto alza il piede chi è scappato.
   // attacca = quanto spesso un avversario che ti è accanto prova a speronare
   // ponte = quanto il gioco ti tiene lontano dal bordo; sbaglia = probabilità che un avversario cada a ogni passaggio
-  difficolta: { facile: { passo: .87, v: .88, ogg: .5, min: 0, max: .3, meta: -8, scala: 16, giu: .1, ponte: .8, sbaglia: .05, attacca: .12 }, normale: { passo: .95, v: .95, ogg: .8, min: 0, max: .8, meta: -4, scala: 12, giu: .11, ponte: .35, sbaglia: .03, attacca: .4 }, difficile: { passo: 1, v: 1, ogg: 1, min: .1, max: 1, meta: 12, scala: 9, giu: .04, ponte: 0, sbaglia: .02, attacca: .7 } },
+  difficolta: { facile: { passo: .87, v: .98, ogg: .5, min: 0, max: .3, meta: -8, scala: 16, giu: .1, ponte: .8, sbaglia: .05, attacca: .12 }, normale: { passo: .95, v: .95, ogg: .8, min: 0, max: .8, meta: -4, scala: 12, giu: .11, ponte: .35, sbaglia: .03, attacca: .4 }, difficile: { passo: 1, v: 1, ogg: 1, min: .1, max: 1, meta: 12, scala: 9, giu: .04, ponte: 0, sbaglia: .02, attacca: .7 } },
   // CONTRASTI: niente sorteggio. Conta quanto si viene addosso (velocità e angolo) e il peso dei due: il più leggero vola via di più, anche se è lui ad attaccare.
   // minimo = m/s sotto cui è solo una strisciata; rimbalzo = forza della spinta; dura = quanto in fretta si smorza; pausa = secondi fra due botte della stessa coppia; premio = turbo a chi butta giù qualcuno; tregua = secondi in cui nessuno ti attacca dopo una caduta
   urti: { minimo: 2.2, rimbalzo: 2.3, massimo: 15, dura: 2.4, pausa: .45, tregua: 12, premio: .9 },
